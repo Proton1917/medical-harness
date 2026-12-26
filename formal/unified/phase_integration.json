@@ -1,0 +1,555 @@
+[
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "仅留传子与传所胜的有向边，须再给多少脏时对应才能定位？",
+    "status": "已证明",
+    "assumptions": [
+      "肝心脾肺肾按生序取五位。保留两类有向边的并集，允许任意重命名。"
+    ],
+    "result": "直接相邻又能以两步到达的恰是所胜。保留边的映射全是平移，恰五个自同构，任给一对脏时对应便唯一。连方向一起舍去则成为完全图。",
+    "proofs": [
+      "recover_edges",
+      "powers",
+      "centralizer",
+      "automorphisms",
+      "anchor",
+      "reverse_test"
+    ],
+    "local": [
+      "NJ53.3",
+      "SW03.18",
+      "SW08.27",
+      "SW21.20",
+      "SW21.21",
+      "SW21.22"
+    ],
+    "sources": [],
+    "limits": [
+      "结论限于这两类明列边。保留方向未决定七传的字义。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "五积三位及玉机真藏论、藏气法时论、痹论的所指能否共用一张表？",
+    "status": "已证明",
+    "assumptions": [
+      "以五十三难所胜表固定单一函数。按角色取正逆方向，仅对所指位置作跨篇对应。",
+      "甚季以前期不愈为条件，持季保留不死限制。痹取杂至、时令、持续与复感，至阴试配脾位。"
+    ],
+    "result": "所胜函数的零、三、一、四、二次幂分别给本位、子、所胜、所不胜、母。五脏全部吻合。受气来源、当传目标、甚日干位各可单独取遍五值，联合只许五组。两侧独立补全时恰需五个共享值。",
+    "proofs": [
+      "derive",
+      "names",
+      "generated",
+      "separates",
+      "joint_iff",
+      "conservative",
+      "least_interface"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ53.12",
+      "NJ53.13",
+      "NJ53.14",
+      "NJ53.15",
+      "NJ53.16",
+      "SW19.37",
+      "SW19.38",
+      "SW19.40",
+      "SW19.41",
+      "SW21.20",
+      "SW21.21",
+      "SW21.22",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27",
+      "SW21.28",
+      "SW42.8",
+      "SW42.17",
+      "SW42.19",
+      "SW42.21",
+      "SW31.20",
+      "SW31.21",
+      "SW31.22",
+      "SW31.23",
+      "SW31.24"
+    ],
+    "sources": [],
+    "limits": [
+      "功效、留结、死亡与前后经过不能由位置推出。长夏和季夏只共用脾位。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "刺热篇所胜日可一概取当传脏的日干吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "对照本位日干与传所胜目标的日干。气逆单列，戊已与戊己先逐字核对。"
+    ],
+    "result": "五例甚日皆配所不胜，大汗日皆配本位。取所胜目标则五例全失。采王注气王胜邪解。气逆死日中肾条的戊已按已有校读作戊己才与其甚日同干。",
+    "proofs": [
+      "names",
+      "fever"
+    ],
+    "local": [
+      "SW21.20",
+      "SW21.21",
+      "SW21.22",
+      "SW31.20",
+      "SW31.21",
+      "SW31.22",
+      "SW31.23",
+      "SW31.24",
+      "SW31.26"
+    ],
+    "sources": [
+      "《重广补注黄帝内经素问》顾从德复宋刊本等，刺热篇王注“氣王日為所勝，王則勝邪” https://jicheng.tw/tcm/book/重廣補注黃帝內經素問/index.html",
+      "张介宾《类经》天启四年会稽张氏本等，四十四五脏热病刺法“氣王之日，即所勝也” https://jicheng.tw/tcm/book/類經/index.html",
+      "《素问吴注》北京大学图书馆扫描本，刺热篇“甲乙為木，肝當王也，故大汗” https://jicheng.tw/tcm/book/素問吳註/index.html",
+      "丹波元简《素问识》皇汉医学丛书本等，刺热篇“簡按今從高說。而存下文。” https://jicheng.tw/tcm/book/素問識/index.html"
+    ],
+    "limits": [
+      "不凭汗日预断现实汗出。两处总句存删有异，逐脏核对不依赖两句同存。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "取五积三脏为检索条件，能从病传日数复原细站的归类吗？",
+    "status": "已证明",
+    "assumptions": [
+      "保留两篇时刻、末候与起病处对齐的整组。合并同类相邻站，日数保留。只问指定三脏模板的后段有无确切日数。"
+    ],
+    "result": "625 种归属中八种符合所胜或留在本位。固定提问必取贲豚列一、三、五日及痞气列五日或八日。按前答选问时三问足够，两问不够。另给三十五难腑属后仅贲豚列三日能在这种问法下区分两解。",
+    "proofs": [
+      "Windows.permitted",
+      "Windows.tables",
+      "Windows.equivalent",
+      "Windows.transport",
+      "Windows.complete",
+      "Windows.realized_choices",
+      "Windows.tests",
+      "Windows.stationary",
+      "Windows.recovers",
+      "Windows.two_fail",
+      "Windows.assigned"
+    ],
+    "local": [
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "SW65.9",
+      "SW65.10",
+      "SW65.11",
+      "SW65.12",
+      "SW65.13",
+      "LS42.3",
+      "NJ30.23",
+      "NJ53.3",
+      "NJ53.12",
+      "NJ53.13",
+      "NJ53.14",
+      "NJ53.15",
+      "NJ53.16"
+    ],
+    "sources": [],
+    "limits": [
+      "胃组未通过两篇全程时标对照。肾组时称两读均验。资料未列某站不能判定患者没有受病。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "仅给戊己和五积来传方向，肝至脾间隔能否唯一？",
+    "status": "前提不足",
+    "assumptions": [
+      "当传者按风论日干定位。要求肺、肝、脾同段相邻，原站逐段计日。"
+    ],
+    "result": "从心起病经肺肝至脾，肝至脾为五日。从肺起病则一日。从肝起病虽另有三日，未明载同段肺来。所有合格归类与时称下，按干检索和按来路直接查找容许相同的病程答案。",
+    "proofs": [
+      "Arrival.timings",
+      "Arrival.full_pairs",
+      "Windows.inverse_lookup",
+      "Windows.preserve",
+      "Windows.narrows"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ53.12",
+      "NJ77.3",
+      "JG01A.2",
+      "JG01A.3",
+      "SW21.21",
+      "SW42.8",
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "LS42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "间隔来自两篇病传。没有把五十六难受阻的当传者改写成已经受邪。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "预断、实脾、未受与实际首次传入的记录何时能同用？",
+    "status": "已证明",
+    "assumptions": [
+      "脾旺例外独立给定。按同人同次对齐，本病初诊未入脾。首次发生的累计判断只依此前行动，并保留既有预防判断。"
+    ],
+    "result": "实脾气转实脾与实脾转补脾不能同时强加。精确首达日须为正，较早首达日前计划相同则首达同日，且不能沿相同行动前缀进入明确未入的观察窗。条件充分，任意多个计划均可构造病史。",
+    "proofs": [
+      "Arrival.extension",
+      "Arrival.realizing",
+      "Arrival.schedule",
+      "Arrival.exact_window",
+      "Arrival.same_course"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ53.12",
+      "NJ77.3",
+      "JG01A.2",
+      "JG01A.3",
+      "SW21.21",
+      "SW42.8",
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "LS42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "只问首次累计传入。未把日干直接视作脾旺、未受，更未将治疗要求视为已经施治。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "在戊己对应的两段中，首日必传与截至首日未受能同立吗？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同一病邪、受事、观察窗与处置安排。病传到脾站解作首次入脾，初诊是第零日，试设预断一步为一日。",
+      "保留实脾气转实脾，分开实脾与补脾。"
+    ],
+    "result": "只给初诊未入时一、五日都可。给截至首日未入后只余五日。再强制首日内兑现则无解。撤去截止首日的未入或首日必传任一项可恢复实例。",
+    "proofs": [
+      "Arrival.possible_days",
+      "Windows.liver_window",
+      "Windows.narrows"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ53.12",
+      "NJ77.3",
+      "JG01A.2",
+      "JG01A.3",
+      "SW21.21",
+      "SW42.8",
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "LS42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "首日时限和跨篇同诊均为试设，未判定原书彼此矛盾。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "同取肝传脾的方向，先实脾指征是否就能从虚实唯一决定？",
+    "status": "前提不足",
+    "assumptions": [
+      "只比较肝虚与肝实，脾旺例外撤去这一项指征。按尤注取治肝实一枝，李注按通节治肝虚试读。"
+    ],
+    "result": "例外之外，两说分别取肝实与肝虚。两支合并覆盖旧题近指读法，未给指征不等于另立禁令。",
+    "proofs": [
+      "commentaries",
+      "external_edges"
+    ],
+    "local": [
+      "JG01A.2",
+      "JG01A.3",
+      "NJ53.3",
+      "NJ77.3"
+    ],
+    "sources": [
+      "尤怡《金匮要略心典》遂初堂本第一篇“故治肝實者。先實脾土。” https://jicheng.tw/tcm/book/金匱要略心典/index.html",
+      "李彣《金匮要略广注》旧钞本第一篇“通節皆治肝虛之法也” https://jicheng.tw/tcm/book/金匱要略廣註/index.html",
+      "《金匮悬解》经元书室本卷一脏腑经络一“克其所勝，故以病傳之。” https://jicheng.tw/tcm/book/金匱懸解/index.html"
+    ],
+    "limits": [
+      "这两种限定是分读对照。金匮悬解明注引难经，不作独立来源计数。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "中运条件结果和司天淫胜病本能否恢复同天化与同地化？",
+    "status": "已证明",
+    "assumptions": [
+      "甲子起算，按太、少分取太过受邪脏位或不及盛行气位。另取司天并有对应淫胜时的病本位。",
+      "保留岁表太少、两火和起刻的区别。"
+    ],
+    "result": "三十组压成二十五对位置。病本在心、肺位时两项同位才是天符，其他病本要求第一项为第二项的子位。六十岁天符十二、同天符六、同岁会六逐岁核合。同地化恰须在肝肺、脾肺两格补问少阴。全复原岁次还要辨清其余两火及起刻。",
+    "proofs": [
+      "Years.texts",
+      "Years.realization",
+      "Years.fibres",
+      "Years.recover_year",
+      "Years.same_iff",
+      "Years.held_out_years",
+      "Years.minimal",
+      "Years.ambiguous_years"
+    ],
+    "local": [
+      "SW05.12",
+      "SW05.13",
+      "SW05.14",
+      "SW05.15",
+      "SW05.16",
+      "SW66.19",
+      "SW66.21",
+      "SW68.38",
+      "SW68.39",
+      "SW68.40",
+      "SW68.41",
+      "SW68.42",
+      "SW68.43",
+      "SW68.44",
+      "SW68.45",
+      "SW69.10",
+      "SW69.11",
+      "SW69.12",
+      "SW69.13",
+      "SW69.14",
+      "SW69.16",
+      "SW69.17",
+      "SW69.18",
+      "SW69.19",
+      "SW69.20",
+      "SW71B.11",
+      "SW71B.12",
+      "SW71B.14",
+      "SW71B.16",
+      "SW71B.18",
+      "SW74B.11",
+      "SW74B.12",
+      "SW74B.13",
+      "SW74B.14",
+      "SW74B.15",
+      "SW74B.16"
+    ],
+    "sources": [],
+    "limits": [
+      "复核纪名与条件分支。未据纪年断言达到淫胜或个人发病。校读两组曾用上临段作旁证。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "不分太过和不及，一律把两项位置相同视作天符是否可行？",
+    "status": "已反驳",
+    "assumptions": [
+      "与按太少分向的方案共用同一岁次、日干和司天表。"
+    ],
+    "result": "直比仍取十二岁，却漏丁巳、丁亥、乙卯、乙酉、己丑、己未，误取己卯、己酉、辛巳、辛亥、癸丑、癸未。",
+    "proofs": [
+      "Years.same_iff",
+      "Years.held_out_years"
+    ],
+    "local": [
+      "SW05.12",
+      "SW05.13",
+      "SW05.14",
+      "SW05.15",
+      "SW05.16",
+      "SW66.19",
+      "SW66.21",
+      "SW68.38",
+      "SW68.39",
+      "SW68.40",
+      "SW68.41",
+      "SW68.42",
+      "SW68.43",
+      "SW68.44",
+      "SW68.45",
+      "SW69.10",
+      "SW69.11",
+      "SW69.12",
+      "SW69.13",
+      "SW69.14",
+      "SW69.16",
+      "SW69.17",
+      "SW69.18",
+      "SW69.19",
+      "SW69.20",
+      "SW71B.11",
+      "SW71B.12",
+      "SW71B.14",
+      "SW71B.16",
+      "SW71B.18",
+      "SW74B.11",
+      "SW74B.12",
+      "SW74B.13",
+      "SW74B.14",
+      "SW74B.15",
+      "SW74B.16"
+    ],
+    "sources": [],
+    "limits": [
+      "只反驳此种用结果位置的替换。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "九种完整位置函数可同时化成常位移的极大族有哪些？",
+    "status": "已证明",
+    "assumptions": [
+      "全表只用同一坐标重排。五个方向加移热、移寒及日干对首、次干改问主岁两列，每列自身取固定参数。"
+    ],
+    "result": "平移模型有两个极大族，五个基本方向组成一族，本位与移热组成另一族。改用一次函数且保留所胜，可再容纳两列日岁换问，七列为最大。移热与移寒仍受阻。",
+    "proofs": [
+      "obstruction",
+      "one_chart",
+      "attained",
+      "restricted",
+      "all_families",
+      "incomparable",
+      "Affine.forces_shift",
+      "Affine.fails",
+      "Affine.maximal"
+    ],
+    "local": [
+      "NJ53.3",
+      "SW08.27",
+      "SW19.37",
+      "SW21.20",
+      "SW21.21",
+      "SW21.22",
+      "SW35.48",
+      "SW35.49",
+      "SW66.19"
+    ],
+    "sources": [],
+    "limits": [
+      "只比较所列九种函数。一次函数去掉保留所胜条件后的全部极大组合另由程序穷举。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "允许逐格选择后，九列中有多少格能在同一坐标下同作平移？",
+    "status": "已证明",
+    "assumptions": [
+      "每列各选一个固定位移，全表共用一个置换，九个函数每个五格。"
+    ],
+    "result": "最多三十二格，达到时坐标归一后必为生序。逐格穷举得到三万二千七百一十四个按包含关系极大的格集，其中五十个达到上界。",
+    "proofs": [
+      "PartialRows.best_iff",
+      "PartialRows.normalized",
+      "PartialRows.six",
+      "PartialRows.maximum",
+      "PartialRows.witness"
+    ],
+    "local": [
+      "NJ53.3",
+      "SW08.27",
+      "SW19.37",
+      "SW21.20",
+      "SW21.21",
+      "SW21.22",
+      "SW35.48",
+      "SW35.49",
+      "SW66.19"
+    ],
+    "sources": [],
+    "limits": [
+      "上界与构造由 Lean 证明，极大格集数量及达到上界的格集数量由复算程序枚举。不能据此舍弃不合格。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "将肺初受视作邪源，能直接据所胜套用到逆传心包吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "比较从受者求来处和从发者求去处。心包投到心位只限试算来向。"
+    ],
+    "result": "心所胜为肺，心病从肺来按五十难取微邪。若从肺正向传所胜，去处为肝。微邪也不能直接触发心疟原方各支。温病三书匹配到五处五行直连词，覆盖三种相胜方向，未得到脏间传变的逐字直连句。",
+    "proofs": [
+      "heart",
+      "external_edges",
+      "Reverse.orientation"
+    ],
+    "local": [
+      "NJ48.10",
+      "NJ48.12",
+      "NJ48.14",
+      "NJ48.16",
+      "NJ48.18",
+      "NJ48.21",
+      "NJ48.22",
+      "WB01G.16",
+      "WB01G.17",
+      "WB02A.5",
+      "NJ53.3"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本卷三叶香岩外感温热篇“火本剋金，而肺邪反傳於心，故曰逆傳也。” https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "《温热论》中医笈成据温热经纬节录并参周氏医学丛书，篇首“首先犯肺，逆傳心包。” https://jicheng.tw/tcm/book/溫熱論/index.html",
+      "柳宝诒《温热逢源》北京大学图书馆扫描本全书，限定两式零命中 https://jicheng.tw/tcm/book/溫熱逢源/index.html",
+      "《难经集注》守山阁本等参校，五十难丁注“心病肺脈來乘。故云微邪。” https://jicheng.tw/tcm/book/難經集註/index.html",
+      "滑寿《难经本义》日本宽永十年刊本等，五十难“傷寒為微邪，從所勝而來，火勝金也。” https://jicheng.tw/tcm/book/難經本義/index.html"
+    ],
+    "limits": [
+      "另读原文才见逆传心包。检索同向不证明病程、方药或因果，温热论与温热经纬有节录关系。"
+    ]
+  },
+  {
+    "module": "PhaseSynthesis",
+    "chapter": "五行与病传的共同结构.md",
+    "question": "哪组解释会排除王氏逆传入营的整类病程？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "要求有一条已判肺病逆传的病程，取王氏包络内陷入营支。",
+      "以初受肺为邪源，包络按心位取来处，采徐注微邪不能深入，同一邪在本支入营即计作深入。"
+    ],
+    "result": "四项全开时，能扩充的恰为全程没有这类营分事件的原位置史与分层史。逆传实例无解，但初受后不传仍有见证。任撤一项，每一份原病程均可扩充。",
+    "proofs": [
+      "Reverse.orientation",
+      "Reverse.scope_iff",
+      "Reverse.image",
+      "Reverse.sharp"
+    ],
+    "local": [
+      "NJ48.10",
+      "NJ48.12",
+      "NJ48.14",
+      "NJ48.16",
+      "NJ48.18",
+      "NJ48.21",
+      "NJ48.22",
+      "WB01G.16",
+      "WB01G.17",
+      "WB02A.5"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本卷三叶香岩外感温热篇王按“《難經》從所勝來者為微邪，章氏引為逆傳心包解，誤矣！” https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "徐大椿《难经经释》浙江大学图书馆扫描本、徐氏医书八种重刊本，五十难“臟氣既受制於我，則邪氣亦不能深入，故為微邪。” https://jicheng.tw/tcm/book/難經經釋/index.html"
+    ],
+    "limits": [
+      "王按与徐注归属分开。未裁决入营是否就是徐氏所论深入，未把脉来乘当作肺邪已经实传。"
+    ]
+  }
+]

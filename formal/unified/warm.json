@@ -1,0 +1,619 @@
+[
+  {
+    "module": "Defence",
+    "chapter": "卫气营血与三焦.md",
+    "question": "同一套读法下任意多诊能否共同补全四个分层问题？",
+    "status": "已证明",
+    "assumptions": [
+      "各诊固定同人、同次和跨文对应",
+      "未施加跨诊传变律"
+    ],
+    "result": "可补全恰好要求没有一诊同时有吴氏血分肯定和对齐的叶文血分明否。存在四问肯定及血分明否的共同见证。",
+    "proofs": [
+      "compatible",
+      "joint_iff",
+      "forced_iff",
+      "witnesses"
+    ],
+    "local": [
+      "WB01B.48",
+      "WB01E.10",
+      "WB01E.12"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“舌心干，四邊色紅，中心或黃、或白者，此非血分也。” https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“初傳，絳色中兼黃白色，此氣分之邪未盡也” https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉章释“凡溫病初感，發熱而微惡寒者，邪在衛分” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "卫分一项采用章注，未证明各家唯一古义。"
+    ]
+  },
+  {
+    "module": "Defence",
+    "chapter": "卫气营血与三焦.md",
+    "question": "仅用太阴伏暑、口渴及是否明记无汗，能否恢复血分肯定依据？",
+    "status": "已反驳",
+    "assumptions": [
+      "上焦篇第38至41条各取主支"
+    ],
+    "result": "第38与39条粗资料相同，血分肯定依据不同。四条中加舌色即可区分。",
+    "proofs": [
+      "row_keys",
+      "four_rows",
+      "no_position_decoder"
+    ],
+    "local": [
+      "WB01E.9",
+      "WB01E.10",
+      "WB01E.11",
+      "WB01E.12",
+      "WB01E.13",
+      "WB01E.14",
+      "WB01E.15",
+      "WB01E.16"
+    ],
+    "sources": [],
+    "limits": [
+      "不合并有汗与汗多。"
+    ]
+  },
+  {
+    "module": "Defence",
+    "chapter": "卫气营血与三焦.md",
+    "question": "伏暑白舌支能否断定没有血分？",
+    "status": "前提不足",
+    "assumptions": [
+      "对未提供的反证保持开放"
+    ],
+    "result": "白舌两支都有血分真、假两种模型。中焦篇暑温蔓延三焦也不能只凭舌象回填分层前件。",
+    "proofs": [
+      "white_open",
+      "spread_guard"
+    ],
+    "local": [
+      "WB01E.9",
+      "WB01E.13",
+      "WB02E.15"
+    ],
+    "sources": [],
+    "limits": [
+      "未证明每人均只能属一分。"
+    ]
+  },
+  {
+    "module": "Defence",
+    "chapter": "卫气营血与三焦.md",
+    "question": "吴氏入营可否与叶氏气分余邪同立？",
+    "status": "已证明",
+    "assumptions": [
+      "四项前件齐全",
+      "对齐同次外感入营，另给初传与兼色"
+    ],
+    "result": "气与营同有依据。撤去入营对应，气分可真可假。",
+    "proofs": [
+      "mixed_transfer",
+      "separate",
+      "mixed_controls"
+    ],
+    "local": [
+      "WB01B.48",
+      "WB01B.49"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“初傳，絳色中兼黃白色，此氣分之邪未盡也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "兼色的范围有异读，不能由舌绛一项直接补齐。"
+    ]
+  },
+  {
+    "module": "Defence",
+    "chapter": "卫气营血与三焦.md",
+    "question": "能否保留初传兼色例又规定入营排除气分余邪？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同一个初传入营且兼色的外感病例",
+      "同次气营互斥"
+    ],
+    "result": "强制两项均有依据，互斥使该设例无解。",
+    "proofs": [
+      "no_exclusive_stage"
+    ],
+    "local": [
+      "WB01B.48",
+      "WB01B.49"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“初傳，絳色中兼黃白色，此氣分之邪未盡也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "只排除该读法的互斥要求。"
+    ]
+  },
+  {
+    "module": "Defence",
+    "chapter": "卫气营血与三焦.md",
+    "question": "四边红作舌赤的冲突由哪些条件触发？",
+    "status": "已证明",
+    "assumptions": [
+      "固定两条局部规则及假设外感背景",
+      "只开放12项开关，无独立舌赤证据"
+    ],
+    "result": "4096种开关中仅全开相抵，任撤一项有模型。",
+    "proofs": [
+      "rim_test",
+      "exact_obstruction"
+    ],
+    "local": [
+      "WB01E.5",
+      "WB01E.11",
+      "WB01E.12"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“舌心干，四邊色紅，中心或黃、或白者，此非血分也。” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "伏暑与外感范围交叠及舌部替换均为试设。"
+    ]
+  },
+  {
+    "module": "WarmCourse",
+    "chapter": "卫气营血的病程.md",
+    "question": "限定外感病程能否分别恢复位置史和分层史？",
+    "status": "已证明",
+    "assumptions": [
+      "以初受为0，肺、胃脾、心包、下部湿阻及瘀滞为共同事件",
+      "下行经中焦，血分只取气分湿热久入血分"
+    ],
+    "result": "对任意长允许史，两种投影分别恰好覆盖本节定义的各自局部模型。",
+    "proofs": [
+      "positions_sound",
+      "layers_sound",
+      "recover_positions",
+      "recover_layers",
+      "old_sound"
+    ],
+    "local": [
+      "WB01A.7",
+      "WB02A.5",
+      "WB03H.14"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“雄按”论“是由上焦氣分以及中、下二焦者為順傳”及“是以內陷營分者為逆傳也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "仅单向接回旧 Stages，未声称恢复原书全部历史。"
+    ]
+  },
+  {
+    "module": "WarmCourse",
+    "chapter": "卫气营血的病程.md",
+    "question": "两份指定历史何时有共同解释？",
+    "status": "已证明",
+    "assumptions": [
+      "位置史保留心包和不治、俱急、逆传条件",
+      "同人同发作同时间轴"
+    ],
+    "result": "六项对应加各自局部规则是必要充分条件。任意部分观察可以附加在两边。",
+    "proofs": [
+      "aligned",
+      "maximal_image",
+      "joint_image",
+      "completion"
+    ],
+    "local": [
+      "WB02A.5",
+      "WB02B.2",
+      "WB03G.3",
+      "WB03H.14"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“雄按”论“是由上焦氣分以及中、下二焦者為順傳”及“是以內陷營分者為逆傳也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "没有把任意营病解释成心包。"
+    ]
+  },
+  {
+    "module": "WarmCourse",
+    "chapter": "卫气营血的病程.md",
+    "question": "共同扩充是否需要窥见完整投影的未来？",
+    "status": "已证明",
+    "assumptions": [
+      "两份已经相容的事件投影在此前相同"
+    ],
+    "result": "存在逐时刻可构造的最大肺和湿阻扩充，前段五类事件相同。",
+    "proofs": [
+      "fill_recovers",
+      "maximal_lift",
+      "prefix_lift"
+    ],
+    "local": [
+      "WB02A.5",
+      "WB03G.3",
+      "WB03H.14"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“雄按”论“是由上焦氣分以及中、下二焦者為順傳”及“是以內陷營分者為逆傳也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "完整投影不等同残缺诊录，未证明在线预报能力。"
+    ]
+  },
+  {
+    "module": "WarmCourse",
+    "chapter": "卫气营血的病程.md",
+    "question": "能否凭全部投影唯一辨明肺余邪？",
+    "status": "前提不足",
+    "assumptions": [
+      "允许多处同见"
+    ],
+    "result": "同投影可有无肺事件。单边位置史和单边分层史也都不足以恢复另一边。",
+    "proofs": [
+      "same_positions",
+      "same_layers",
+      "not_identified"
+    ],
+    "local": [
+      "WB02B.2",
+      "WB02K.69"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“雄按”论“是由上焦氣分以及中、下二焦者為順傳”及“是以內陷營分者為逆傳也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "需另给区分性的肺部证据。"
+    ]
+  },
+  {
+    "module": "WarmCourse",
+    "chapter": "卫气营血的病程.md",
+    "question": "下行入血需要哪一次中焦气分事件？",
+    "status": "已证明",
+    "assumptions": [
+      "中焦晚于初受，下部事件严格晚于某个中焦事件"
+    ],
+    "result": "任意可用中间时点均可作唯一前驱。整段明确无中焦与该血分事件不相容。",
+    "proofs": [
+      "cross_time",
+      "endpoints",
+      "example_ok",
+      "prior_gap"
+    ],
+    "local": [
+      "WB02A.5",
+      "WB03H.14"
+    ],
+    "sources": [
+      "《温病条辨》CM069 卷二第1条问答“始上焦，終下焦。” https://jicheng.tw/tcm/book/溫病條辨_1/index.html"
+    ],
+    "limits": [
+      "时标无固定日数，前驱假设不适用全部下焦。"
+    ]
+  },
+  {
+    "module": "WarmCourse",
+    "chapter": "卫气营血的病程.md",
+    "question": "所有入营都要先有气分吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "保留直接逆传的完整允许历史"
+    ],
+    "result": "初受后可以直接逆传，也可不传。若将伏气先血作为首次血分前确实无气分，任何保留两项资料的映射均不能扩入本域。",
+    "proofs": [
+      "direct_ok",
+      "cannot_require_qi",
+      "latent_obstruction"
+    ],
+    "local": [
+      "WB01C.2",
+      "WB01D.54"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“雄按”论“是由上焦氣分以及中、下二焦者為順傳”及“是以內陷營分者為逆傳也” https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“若伏氣溫病，自里出表，乃先從血分而後達於氣分。” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "未记气分不足以证明没有气分。"
+    ]
+  },
+  {
+    "module": "WarmCourse",
+    "chapter": "卫气营血的病程.md",
+    "question": "加下焦第55条和66条的完整记录后能否恢复事件史？",
+    "status": "已证明",
+    "assumptions": [
+      "在两侧局部规则和六项对应外，加第55条三焦气分及第66条血分约束"
+    ],
+    "result": "仍给出精确联合像。前者可三焦同见而终无血分，后者的血分有中焦气分前驱。",
+    "proofs": [
+      "lower_notes",
+      "recorded_image",
+      "diffuse_live",
+      "records_live"
+    ],
+    "local": [
+      "WB03G.2",
+      "WB03G.3",
+      "WB03H.13",
+      "WB03H.14"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“再論氣病有不傳血分，而邪留三焦” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "两条分别有例，未把两个例子推作同一人。"
+    ]
+  },
+  {
+    "module": "Probe",
+    "chapter": "背景与新增证据.md",
+    "question": "当前无新增与任意允许延伸下无新增有何区别？",
+    "status": "已证明",
+    "assumptions": [
+      "同一模型域上的条件取交",
+      "后续条件对指定自反传递关系向上封闭"
+    ],
+    "result": "稳定无新增恰要求每一模型有保留原答案及后续证据的替代模型。若允许任意限制则等同背景蕴含。",
+    "proofs": [
+      "increments",
+      "free_iff",
+      "stable_iff",
+      "unrestricted",
+      "cut"
+    ],
+    "local": [
+      "WB03H.14"
+    ],
+    "sources": [
+      "OpenAI, Simultaneous adelic comparison and arithmetic tensor geometry, 2026-12-14, §4, Definitions 4.5, 4.8, 4.17, Lemma 4.9, ATG 385-3."
+    ],
+    "limits": [
+      "迁移比较方法，未套用张量值或窗的结论。"
+    ]
+  },
+  {
+    "module": "Probe",
+    "chapter": "背景与新增证据.md",
+    "question": "已有明否时，能否保留本次下行入血的解释？",
+    "status": "已证明",
+    "assumptions": [
+      "只允许此前逐时刻的中焦和气分明否"
+    ],
+    "result": "当前无新增仅需非空候选集仍非空，所有同类延伸都无新增要求一个候选也不丢。",
+    "proofs": [
+      "append",
+      "clears_union",
+      "positive_iff",
+      "negative_live",
+      "now_iff",
+      "always_iff",
+      "protocol_iff"
+    ],
+    "local": [
+      "WB02A.5",
+      "WB03H.14"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“雄按”论“是由上焦氣分以及中、下二焦者為順傳”及“是以內陷營分者為逆傳也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "若改变病程或测量机制需重新检验。"
+    ]
+  },
+  {
+    "module": "Probe",
+    "chapter": "背景与新增证据.md",
+    "question": "排除入血来路需要哪些最少补证？",
+    "status": "已证明",
+    "assumptions": [
+      "时点固定且每项明否只覆盖一个时点一个判断"
+    ],
+    "result": "每个候选点恰取中焦或气分的一条明否，候选域之外不补。k个候选点有2的k次方种极小集，每组k项。",
+    "proofs": [
+      "cover_iff",
+      "congrNotes",
+      "minimum_family",
+      "select_eq"
+    ],
+    "local": [
+      "WB02A.5",
+      "WB03H.14"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“雄按”论“是由上焦氣分以及中、下二焦者為順傳”及“是以內陷營分者為逆傳也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "不适用于区间检查，不构成临床方案。"
+    ]
+  },
+  {
+    "module": "Probe",
+    "chapter": "背景与新增证据.md",
+    "question": "无中焦与无气分能在所有后续资料下互替吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "允许补上同一时点的肺经气分资料"
+    ],
+    "result": "同类明否延伸时对入血问题互替，改为任意资料则存在肺经气分反例。",
+    "proofs": [
+      "interchangeable",
+      "broader_followup"
+    ],
+    "local": [
+      "WB01B.9",
+      "WB01B.10",
+      "WB03H.14"
+    ],
+    "sources": [],
+    "limits": [
+      "限选定分支，中焦必属气分非全书规则。"
+    ]
+  },
+  {
+    "module": "Probe",
+    "chapter": "背景与新增证据.md",
+    "question": "两项分别没有增量的证据合并后仍然没有增量吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "初传与兼色分别取证",
+      "下行时段有两个候选点"
+    ],
+    "result": "舌诊两项合取才强制气分余邪。跨诊两项分别排除各一候选，合用才排除入血支。",
+    "proofs": [
+      "jointly_needed",
+      "tongue_answers",
+      "tongue_gain"
+    ],
+    "local": [
+      "WB01B.48",
+      "WB01B.49",
+      "WB03H.14"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“初傳，絳色中兼黃白色，此氣分之邪未盡也” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "限指定证据范围，未知不作明否。"
+    ]
+  },
+  {
+    "module": "Epidemic",
+    "chapter": "疫病与病位.md",
+    "question": "疫病的附加读法何时仍有模型？",
+    "status": "已证明",
+    "assumptions": [
+      "温疫外感设例，按原书分别记录浮越、伏处、脉与法",
+      "可撤胃腑、营及同脉对应"
+    ],
+    "result": "消去新增病位后得到精确像，给出至少一条联合历史存在的充要条件。",
+    "proofs": [
+      "project",
+      "extend",
+      "image_iff",
+      "sparse_ok",
+      "possible_iff"
+    ],
+    "local": [
+      "WB01A.5",
+      "WB01A.7",
+      "WB02A.3",
+      "SH05A.2"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，上卷〈原病〉“內不在臟腑，外不在經絡”及“今邪在膜原者” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，上卷〈溫疫初起〉“其脈不浮不沉而數”及“此邪熱浮越於經” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“若舌白如粉而滑，四邊色紫絳者，溫疫病初入膜原，未歸胃腑”及章释“舌本紫絳，熱閉營中” https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，下卷〈應下諸證〉“白砂苔”段“邪雖入胃，不能變黃” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "不覆盖所有分传及其他疫病说。"
+    ]
+  },
+  {
+    "module": "Epidemic",
+    "chapter": "疫病与病位.md",
+    "question": "有解是否足以保持原有全部病程？",
+    "status": "已反驳",
+    "assumptions": [
+      "旧模型只额外给吴瑭中焦首条触发条件，初受时不触发首条"
+    ],
+    "result": "可构造同一条卫初受、营内陷而尚未归胃、后至中焦气分的病程，但不能延拓所有旧模型。撤胃营两桥后该例恢复保守。",
+    "proofs": [
+      "full_iff",
+      "sources",
+      "sequence_live",
+      "four_views",
+      "strict_image",
+      "detached"
+    ],
+    "local": [
+      "WB01A.7",
+      "WB02A.3",
+      "WB02A.5",
+      "SH05A.2"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，上卷〈溫疫初起〉“其脈不浮不沉而數”及“此邪熱浮越於經” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“若舌白如粉而滑，四邊色紫絳者，溫疫病初入膜原，未歸胃腑”及章释“舌本紫絳，熱閉營中” https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "设例并非传世医案。"
+    ]
+  },
+  {
+    "module": "Epidemic",
+    "chapter": "疫病与病位.md",
+    "question": "能否合并经上浮越、原邪所客和太阳提纲？",
+    "status": "已反驳",
+    "assumptions": [
+      "吴氏二三日完整支，同次同位对齐脉候"
+    ],
+    "result": "原邪不在经，浮脉提纲与明给不浮相抵。若肺与膜原都作同一唯一客处，脏腑属性又相抵。",
+    "proofs": [
+      "no_collapse",
+      "no_unique_guest"
+    ],
+    "local": [
+      "SH05A.2",
+      "WB01A.7",
+      "WB01A.11",
+      "LS78.10"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，上卷〈原病〉“內不在臟腑，外不在經絡”及“今邪在膜原者” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，上卷〈溫疫初起〉“其脈不浮不沉而數”及“此邪熱浮越於經” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "膜原与募原未作跨语境等同。"
+    ]
+  },
+  {
+    "module": "Epidemic",
+    "chapter": "疫病与病位.md",
+    "question": "四边紫绛和白苔能否单独定营与胃？",
+    "status": "前提不足",
+    "assumptions": [
+      "分别检查章释和独立白砂苔例外"
+    ],
+    "result": "接受章释且另给舌本、病类、对应后才强制营内陷。已入胃的白砂苔例推翻见白必未传胃。",
+    "proofs": [
+      "annotation_controls",
+      "sand_exception"
+    ],
+    "local": [
+      "WB02A.3"
+    ],
+    "sources": [
+      "王士雄《温热经纬》北京大学图书馆扫描本，卷三〈葉香岩外感溫熱篇〉“若舌白如粉而滑，四邊色紫絳者，溫疫病初入膜原，未歸胃腑”及章释“舌本紫絳，熱閉營中” https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，下卷〈應下諸證〉“白砂苔”段“邪雖入胃，不能變黃” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "不得由白色独自认定白砂苔。"
+    ]
+  },
+  {
+    "module": "Epidemic",
+    "chapter": "疫病与病位.md",
+    "question": "桂枝解肌是否与强汗禁令必然相抵？",
+    "status": "前提不足",
+    "assumptions": [
+      "把同次、同法及指征升为最终许可各作独立条件"
+    ],
+    "result": "完整禁令和指征加三个对应全开才相抵。",
+    "proofs": [
+      "method_iff"
+    ],
+    "local": [
+      "WB01A.12",
+      "WB01A.13"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本，国家图书馆扫描本，上卷〈溫疫初起〉“強發其汗” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "初起与二三日不能自动对齐。"
+    ]
+  }
+]

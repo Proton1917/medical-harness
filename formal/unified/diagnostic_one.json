@@ -1,0 +1,449 @@
+[
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "人迎、脉口的等级与躁，能否按同一算法接入十八难的十二经分部？",
+    "status": "已证明",
+    "assumptions": [
+      "按 LSA.2221.a，仅将终始、禁服一至三盛与相应倍次按序对读，躁归手，其余归足",
+      "以同一经名核十八难每部四经，手心主据经脉篇对读手厥阴"
+    ],
+    "result": "一二三盛及上中下部均从零编号，手记一、足记零。部号等于手足值减盛级对三取余。十二经逐项核对，六个粗名、全部细名和每部四经都能反向恢复。",
+    "proofs": [
+      "Channels.source_tables",
+      "Channels.forbidden_text",
+      "Channels.routes_exact",
+      "Channels.distinguish",
+      "Channels.joint_iff",
+      "Channels.onto_each"
+    ],
+    "local": [
+      "SW08.41",
+      "LS08.9",
+      "LS47.26",
+      "LS47.27",
+      "NJ16.19",
+      "NJ22.8",
+      "LS10.3",
+      "LS10.4",
+      "LS10.5",
+      "LS10.6",
+      "LS10.7",
+      "LS10.8",
+      "LS10.9",
+      "LS10.10",
+      "LS10.11",
+      "LS10.12",
+      "LS10.13",
+      "LS10.14"
+    ],
+    "sources": [],
+    "limits": [
+      "没有把病经所属部别直接认作身体病位或取脉位置",
+      "四倍、俱盛、春夏秋冬微大常例另论，不凭旧文确定现代测量比值"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "十二经反查的全部极小补证是什么，能否用于共用病史的多次记录？",
+    "status": "已证明",
+    "assumptions": [
+      "限定较盛处、盛级、躁与否和独立给出的十八难部别四栏",
+      "同人同诊同取法，躁与不躁作完整二值，未记允许补全"
+    ],
+    "result": "全部极小组都是较盛处加其余三项中的任意两项。每个粗名尚需至少两个可区分值，一个二值量即足。由部别和等级重建整组手足再验回全部限制，等价于搜索同一批完整记录。",
+    "proofs": [
+      "Channels.all_minimal",
+      "Channels.bit_required",
+      "Channels.bit_attained",
+      "Channels.cohort_iff",
+      "Channels.completion_profiles"
+    ],
+    "local": [
+      "SW08.41",
+      "LS08.9",
+      "LS47.26",
+      "LS47.27",
+      "NJ16.19",
+      "NJ22.8"
+    ],
+    "sources": [],
+    "limits": [
+      "仅当部别独立可得才构成新证据",
+      "允许躁时足支也成立会失去由躁唯一确定所查支的保证"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "任一较盛处、等级和部别的开放记录都能补成确定的躁或不躁吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "试表另要求同人同病、同时段、同取法、等级对应，腕处另要求寸口与脉口对齐",
+      "独立所记部别与病经同指且限一部"
+    ],
+    "result": "十八种组合中十二种仅余一个躁值，六种仍可不填而两种补值都失败。原有据联合不含这些额外要求。按另读让躁时足支也有依据，从躁恢复手足的唯一性不再有保证。",
+    "proofs": [
+      "Channels.alternative",
+      "Channels.completion_profiles",
+      "Channels.cohort_iff"
+    ],
+    "local": [
+      "SW08.41",
+      "LS08.9",
+      "LS47.26",
+      "LS47.27",
+      "NJ16.19",
+      "NJ22.8"
+    ],
+    "sources": [],
+    "limits": [
+      "这是文本条件之间的矛盾，尚无实测病例验证这些校准与同指"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "用经脉篇的心痛能否唯一恢复是动、所生病或发病先后？",
+    "status": "前提不足",
+    "assumptions": [
+      "按十二经两栏中句读分开的心痛定位",
+      "仅在同次配脉、已知该条目适用时比较盛级和部别"
+    ],
+    "result": "心痛见于手少阴是动、足少阴和手心主所生病。脉口二盛仍留前两条，补躁或有据的部别可区分。二十二难的先后另要求气留不行、血壅不濡。",
+    "proofs": [
+      "Channels.two_roles",
+      "Channels.bit_attained"
+    ],
+    "local": [
+      "NJ22.2",
+      "NJ22.3",
+      "NJ16.19",
+      "LS08.9",
+      "LS10.7",
+      "LS10.10",
+      "LS10.11",
+      "LS10.12",
+      "LS47.27"
+    ],
+    "sources": [],
+    "limits": [
+      "不合并心胁痛等邻近词",
+      "未从所生病栏的所主对象推定邪实际在血或临床病程次序"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "两家三部九候的部名之间是否有非常值的共同判断？",
+    "status": "已反驳",
+    "assumptions": [
+      "只按两篇均可定位的六个经名接续",
+      "要求某判断可以单凭任一家部名恢复"
+    ],
+    "result": "六处把两种部名连在一起，任意共同判断必为常值。并取两家部名只剩手太阴和手阳明相撞，加阴阳即可辨别。",
+    "proofs": [
+      "Channels.nine_positions",
+      "Channels.common_trivial",
+      "Channels.residual"
+    ],
+    "local": [
+      "NJ16.18",
+      "NJ16.19",
+      "NJ16.21",
+      "SW19.63",
+      "SW19.65",
+      "SW19.67"
+    ],
+    "sources": [],
+    "limits": [
+      "素问上部额颊耳三处没有纳入六经对接，未把天地人换成浮中沉"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "十难的十变与灵枢六十病形合读，保全两种整答最少需要分几类？",
+    "status": "已证明",
+    "assumptions": [
+      "以脏脉、形、程度三项对齐",
+      "十难设例只读施受，灵枢取整条病形，空项保留未列"
+    ],
+    "result": "共有八键，合计六十二键，去空项各自精确投回旧表。消瘅五键和瘛疭两键在病形栏重见，十难区分后者，整答共五十八类。任意忠实编码须分清五十八个代表，只合并消瘅五键可达到界。",
+    "proofs": [
+      "Forms.table_projection",
+      "Forms.exact_fibers",
+      "Forms.onto_left",
+      "Forms.onto_right",
+      "Forms.necessary",
+      "Forms.attainable"
+    ],
+    "local": [
+      "NJ08.8",
+      "NJ08.9",
+      "LS04.7"
+    ],
+    "sources": [],
+    "limits": [
+      "十变未在全表当患者通则",
+      "脾脉微急后沃沫在全表另有时相条件，合并整答的类数不适用于逐症逐时查询"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "能从消瘅或瘛疭反查脏脉吗，按候法等级补证的成本是多少？",
+    "status": "前提不足",
+    "assumptions": [
+      "仅在五难完整候法已与待查脏脉独立一一校准时，以五档的相邻分界作二元提问"
+    ],
+    "result": "瘛疭两候选可用六菽与九菽之间的一界区分。消瘅五候选在固定提问下须全四界，依前答选问最坏三次且不能降为两次。现有材料未建立个体上的一一校准。",
+    "proofs": [
+      "Forms.exact_fibers",
+      "Forms.weights",
+      "Forms.all_boundaries",
+      "Forms.adaptive",
+      "Forms.two_inadequate"
+    ],
+    "local": [
+      "NJ04.12",
+      "SH02.12",
+      "LS04.7"
+    ],
+    "sources": [],
+    "limits": [
+      "至骨未给菽数",
+      "提问次数不等于诊脉操作次数，也未证实每个人只在一档有反应"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "按至骨一项能否互补伤寒论肾气、五难肾部、素问腰脊痛身痹的条件？",
+    "status": "已证明",
+    "assumptions": [
+      "只共享同次按至骨动作，举指所见与按时脉气多少分栏",
+      "来实、来疾两读各自固定"
+    ],
+    "result": "三项是否获本条支持的联合投影恰为后两项各要求已有第一项的按至骨条件。只给按至骨不足以推出其余两项。按时气少与举指来实可分时同立。",
+    "proofs": [
+      "Methods.depth_source",
+      "Methods.bone_projection",
+      "Forms.weights"
+    ],
+    "local": [
+      "SH02.12",
+      "NJ04.12",
+      "SW17.36"
+    ],
+    "sources": [],
+    "limits": [
+      "不将三书的归属、气和病候合成同一临床诊断"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "一脉多病在虚邪搏于皮肤间的段落要保留哪些区别？",
+    "status": "已证明",
+    "assumptions": [
+      "固定虚邪在皮肤间，只比较气往来行、留而不去、卫气不行的三项触发依据",
+      "把三项各自可给证作为逻辑试验域"
+    ],
+    "result": "三项分别涉及痒、痹、不仁。要恢复整组回答，必须区分全部八组给证，限制行留互斥后须另定范围。",
+    "proofs": [
+      "Methods.one_vessel",
+      "Methods.separate_skin"
+    ],
+    "local": [
+      "LS74.22",
+      "LS74.23",
+      "LS74.24"
+    ],
+    "sources": [],
+    "limits": [
+      "未把三项独立给证当成生理独立，未穷尽本篇病形或所有脉的义项"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "反脉随左右和邪客经的对侧判断在什么条件下不能合用？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "男得女脉或女得男脉，已记所得侧",
+      "邪客于经并已记同侧盛",
+      "同次同一处病且病侧至多一个"
+    ],
+    "result": "十九难支持同侧，缪刺论支持对侧。上述加强下四种男女左右组合都相抵。逐项撤去或换成两种观察分处两侧，均有模型。允许多值病位时可取两项并集。",
+    "proofs": [
+      "Side.sex_table",
+      "Side.collision"
+    ],
+    "local": [
+      "NJ19.3",
+      "NJ19.5",
+      "SW63.6",
+      "LS47.35"
+    ],
+    "sources": [],
+    "limits": [
+      "常脉本身不触发反支，尺恒盛弱不单独确诊男女脉",
+      "五色的部位、经络移易和治疗取侧另有条件"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "允许不完全的跨人观察时，怎样判断诊法的取向能否固定？",
+    "status": "已证明",
+    "assumptions": [
+      "一个节点代表已对齐的单侧病位或一种诊法，边值为观察侧",
+      "固定同侧或对侧的读法可连接到共同基准"
+    ],
+    "result": "任意规模有共同赋值当且仅当每条闭路异或为零。相对方向能识别当且仅当两点连通。两人两法的四格可各人单独成立而合用受阻，撤任一格均可补。",
+    "proofs": [
+      "Side.path_value",
+      "Side.common_iff",
+      "Side.identified",
+      "Side.rectangle"
+    ],
+    "local": [
+      "NJ19.5",
+      "SW63.6",
+      "LS47.35"
+    ],
+    "sources": [],
+    "limits": [
+      "取向自由的比较不能替代经文已给的方向",
+      "不同病位能否同指仍须独立证明"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "右胁积气与结脉两种命名可否跨书反推？",
+    "status": "前提不足",
+    "assumptions": [
+      "区分有积气的题域、实测积气、得肺脉结、明确不得肺脉、右手应见",
+      "只比较缓数互斥时两处按时止识别的路径"
+    ],
+    "result": "单给积气不能判肺脉结或右手当沉伏。将首支肺脉结接成同诊实得肺脉，才与第二支的明否冲突。无常数与缓、复来条件不同，难经结可同仲景这条结或促分别有据。",
+    "proofs": [
+      "Methods.stops_source",
+      "Methods.stops_projection"
+    ],
+    "local": [
+      "NJ16.23",
+      "NJ16.24",
+      "NJ16.25",
+      "NJ16.27",
+      "SH01.11"
+    ],
+    "sources": [],
+    "limits": [
+      "原联合表保留从结脉到所见的方向",
+      "未穷尽阴阳盛及其他条文的命名途径"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "十八难伏结改读浮结，哪些补全会改变原有不应判断？",
+    "status": "已证明",
+    "assumptions": [
+      "按 NJ.126.1 比较外无痼疾一句，内外四个不应条件并列",
+      "结伏、伏结、浮结均为单独记录的原称"
+    ],
+    "result": "两读结果相异当且仅当结伏与积聚同值、明无痼疾且伏结与浮结不同。两读的完整无触发条件分别保留。",
+    "proofs": [
+      "Methods.stops_source",
+      "Methods.discord_iff"
+    ],
+    "local": [
+      "NJ16.27"
+    ],
+    "sources": [],
+    "limits": [
+      "此为补全后原称的比较，不由单个结、浮、伏合成复合名"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "前大后小读始末或寸尺，怎样对全体固定读法？",
+    "status": "已证明",
+    "assumptions": [
+      "一呼一吸各三至，已记前后大小相反",
+      "在对比中明确每一时相三处大小相同，另试不同输入",
+      "全体共享一个二选一读法"
+    ],
+    "result": "同相三处大小同允许始末异，排除把大小相反读作同相寸尺。一般二读下，任意多例有共同读法等价于含自身的任意两例可合读。两例可各自有解而联合失败。",
+    "proofs": [
+      "Methods.sequence_sources",
+      "Methods.position_or_time",
+      "Methods.independent",
+      "Methods.fixed_reading",
+      "Methods.individually_not_joint"
+    ],
+    "local": [
+      "NJ14.9",
+      "SH01.22",
+      "SW25.36"
+    ],
+    "sources": [],
+    "limits": [
+      "各三至不能省",
+      "同一病程的未知量须先合成联合输入，未由模型断定唯一古义"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "上下部与三处悉不见、时一小见能否按同一时刻推断？",
+    "status": "已反驳",
+    "assumptions": [
+      "额外假设上下部对应寸尺，区分初不见与后尺偶见",
+      "保留平脉法的下利、再举头和十四难的不吐条件"
+    ],
+    "result": "初不见与后尺偶见可合，尺偶见时寸可有也可无。压为同刻则尺同时有无而矛盾，不能越过时点直接断预后。",
+    "proofs": [
+      "Methods.sequence_sources",
+      "Methods.intermittent"
+    ],
+    "local": [
+      "NJ14.11",
+      "SH02.13"
+    ],
+    "sources": [],
+    "limits": [
+      "未确定原文的实际间隔或把难治直接当死亡"
+    ]
+  },
+  {
+    "module": "Multiplicity",
+    "chapter": "病与脉的多重对应.md",
+    "question": "仲景三处同等与灵枢两处同等是否导致预后冲突？",
+    "status": "已证明",
+    "assumptions": [
+      "比较同次寸口关尺大小浮沉迟数与人迎寸口大小浮沉",
+      "难以痊愈、终将痊愈分别提问"
+    ],
+    "result": "固定同一寸口读数仍可实现四种比较结果。只有另加同一时段难已排斥当愈，并且两前件都齐时才相抵。全表按阴阳和平、预后难已、结果难已三个目标核八组给证。",
+    "proofs": [
+      "Methods.sequence_sources",
+      "Methods.independent_equality",
+      "Methods.prognosis"
+    ],
+    "local": [
+      "SH01.22",
+      "LS47.31",
+      "LS74.5"
+    ],
+    "sources": [],
+    "limits": [
+      "与实际恢复率和恢复时间无关，未把同源两段当作两批独立患者"
+    ]
+  }
+]

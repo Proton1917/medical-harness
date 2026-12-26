@@ -1,0 +1,70 @@
+[
+  {
+    "module": "SliceBound",
+    "chapter": "对角提取的线性上界.md",
+    "question": "三种方向的切片混合相加并允许相消，能否给出单位对角长度的统一上界？",
+    "status": "已证明",
+    "assumptions": [
+      "系数在同一个域内。每项由一方的向量乘另两方的一张矩阵，方向与因子可逐项不同。",
+      "三方在同一组不重复的下标上构成单位对角方块。"
+    ],
+    "result": "若三个方向分别有 r、s、t 项，单位对角方块的边长至多为 r+s+t。任取非零主元可消去一项，同时至多损失一个对角位置。全零因子可直接略去。",
+    "proofs": ["three_rows_bound", "diagonal_bound", "diagonal_block_bound", "block_after_elimination", "eliminate_total", "eliminate_head", "shear_zero"],
+    "local": ["SH20.35@2", "SH06A.45@2", "WB02A.4@29", "SH15.14@1", "SH20.16@4", "JG13.6@4"],
+    "sources": [
+      "OpenAI, Euclidean geometry in the asymptotic spectrum of tensors, 2026-11-24, build/prices.tex 9–20, https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf#page=7"
+    ],
+    "limits": ["借用对角与局部线性映射的定义。上界另以消元证明，要求对角上和对角外的系数都严格符合等式。"]
+  },
+  {
+    "module": "SliceBound",
+    "chapter": "对角提取的线性上界.md",
+    "question": "三张局部坐标表覆盖全部非零位置时，允许各方对本方全部坐标作线性组合，还受表长之和限制吗？",
+    "status": "已证明",
+    "assumptions": [
+      "每个非零位置至少有一个坐标落在对应表内。三张表可重叠覆盖。",
+      "每方独立施行一个域上线性映射，联合输出为单位对角。"
+    ],
+    "result": "按表序只取尚未覆盖的位置即可得到切片分解。各方线性映射把每项变成同向的一项或零。可提取的对角长度至多为三张表的长度之和。",
+    "proofs": ["support_bound", "covered_slices", "layer_entry", "linear_bound", "restrict_total", "Slice.image_entry"],
+    "local": ["SH20.35@2", "SH06A.45@2", "WB02A.4@29", "SH15.14@1", "SH20.16@4", "JG13.6@4"],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11, build/main.tex 166–183, https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=1"
+    ],
+    "limits": ["未允许跨方共同施行任意线性映射。多列应用的表长须按实际允许的整行另计。"]
+  },
+  {
+    "module": "SliceBound",
+    "chapter": "对角提取的线性上界.md",
+    "question": "单列恰有一方整份未记，另两方记录相同，能提取的最大对角长度是多少？",
+    "status": "已证明",
+    "assumptions": [
+      "每一份非空记录都允许三种缺录位置，系数均为 1，其他位置系数为 0。",
+      "至少有三份互异的非空记录。明否仍是已记录的信息。"
+    ],
+    "result": "最大长度恰为 3。三方分别只用整份未记这一坐标就能覆盖全部支持。选三份不同记录并分别配给三种缺位，各方取三格，27 个输出位置恰好留下三个对角项。",
+    "proofs": ["single_bound", "single_attained"],
+    "local": ["SH20.35@2", "SH06A.45@2", "WB02A.4@29", "SH15.14@1", "SH20.16@4", "JG13.6@4"],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11, build/main.tex 303–334, https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=3"
+    ],
+    "limits": ["单列取等不能直接给出多列最优值。留存方式是试设，原文没有给出三方的缺录频率。"]
+  },
+  {
+    "module": "SliceBound",
+    "chapter": "对角提取的线性上界.md",
+    "question": "若三个切割的矩阵秩都与完全一致的记录表相同，能否提取同样长的对角？",
+    "status": "已反驳",
+    "assumptions": [
+      "按共同观察的基准读法，22 项三值给证中准入 28,410,835,860 份，含一份整串未记。取有理数域。",
+      "比较一方缺录、另两方相同的单列数组与同样大小的单位对角数组。"
+    ],
+    "result": "每个切割都有覆盖全部行的单位子矩阵。完全一致的表可直接保留全部 28,410,835,860 个编号，一方缺录的表可取 3 个，无法取回全部编号。",
+    "proofs": ["record_gap", "single_cuts", "diagonal_cuts", "single_bound", "single_attained"],
+    "local": ["SH20.35@2", "SH06A.45@2", "WB02A.4@29", "SH15.14@1", "SH20.16@4", "JG13.6@4"],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11, build/main.tex 303–334, https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=3"
+    ],
+    "limits": ["具体编号数来自 Interface.enumerated 与共同观察输入的筛选。不同禁下范围或不同记录制度须重算支持。该反例不判定实际病例或疗效。"]
+  }
+]

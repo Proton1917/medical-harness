@@ -1,0 +1,524 @@
+[
+  {
+    "module": "Population",
+    "chapter": "生命历程与妇儿.md",
+    "question": "女子与男子的前三期能否共用步长公式？",
+    "status": "已证明",
+    "assumptions": [
+      "女七男八，年龄按原文岁数。",
+      "乳牙用月，换齿、第二期和真牙用岁。"
+    ],
+    "result": "四个位置取步长的 1、1、2、3 倍，去掉乳牙月还原《素问》前三期。换齿岁数在此族中确定其余位置。",
+    "proofs": [
+      "namedSchedules",
+      "identify",
+      "originalAges",
+      "originalStages"
+    ],
+    "local": [
+      "SW01.8",
+      "SW01.9",
+      "WB06A.7"
+    ],
+    "sources": [],
+    "limits": [
+      "《素问》未列乳牙月。男子精通与天癸至只对齐岁数。"
+    ]
+  },
+  {
+    "module": "Population",
+    "chapter": "生命历程与妇儿.md",
+    "question": "两组能否共用同一个绝对换齿岁数？",
+    "status": "已反驳",
+    "assumptions": [
+      "保留两列明文年龄。"
+    ],
+    "result": "同一数不能同时等于 7 和 8。",
+    "proofs": [
+      "noSingleCalendar"
+    ],
+    "local": [
+      "SW01.8",
+      "SW01.9",
+      "WB06A.7"
+    ],
+    "sources": [],
+    "limits": [
+      "没有把文本常程解释为逐人实测值。"
+    ]
+  },
+  {
+    "module": "Population",
+    "chapter": "生命历程与妇儿.md",
+    "question": "吴氏乳牙月和十变之后齿生能否指同一初萌日？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "吴氏七月或八月。",
+      "十变后严格迟于 320 日。",
+      "同一事件。",
+      "月长上界 31 日，放宽到下一个月末。"
+    ],
+    "result": "最迟 279 日与至少 321 日冲突。四项开关只在全部取用时无解。",
+    "proofs": [
+      "firstToothConflict",
+      "exactCore"
+    ],
+    "local": [
+      "WB06A.7"
+    ],
+    "sources": [
+      "中医笈成《小兒藥證直訣》卷上《變蒸》，宋刊大字本配补本及清武英殿聚珍本，“三百二十日十變生胃。其發不食，腸痛而吐乳。此後乃齒生” https://jicheng.tw/tcm/book/小兒藥證直訣/index.html"
+    ],
+    "limits": [
+      "齿生是否指同一次初萌尚待文献裁定。",
+      "未把附方或病后落齿当作初萌资料。"
+    ]
+  },
+  {
+    "module": "Population",
+    "chapter": "生命历程与妇儿.md",
+    "question": "同日读法至少要把年龄界放宽多少？",
+    "status": "已证明",
+    "assumptions": [
+      "允许闭区间内任一日，十变之后严格大于 320 日。",
+      "两组使用同一额外日数。"
+    ],
+    "result": "每月按至多 31 日算，月数上界须达 11。男女同时可满足的共同额外日数至少为 73。",
+    "proofs": [
+      "overlap",
+      "monthThreshold",
+      "marginExact"
+    ],
+    "local": [
+      "WB06A.7"
+    ],
+    "sources": [
+      "中医笈成《小兒藥證直訣》卷上《變蒸》，宋刊大字本配补本及清武英殿聚珍本，“三百二十日十變生胃。其發不食，腸痛而吐乳。此後乃齒生” https://jicheng.tw/tcm/book/小兒藥證直訣/index.html"
+    ],
+    "limits": [
+      "该差值只是比较两种文本时间表的容差。"
+    ]
+  },
+  {
+    "module": "Population",
+    "chapter": "生命历程与妇儿.md",
+    "question": "仅知年龄能否断无子或从晚年所见断真经？",
+    "status": "前提不足",
+    "assumptions": [
+      "沿用《素问》七七段合取条件和《金匮》原表。",
+      "外观、作者诊断、既往半产和实际生子分开。"
+    ],
+    "result": "年龄不能单独命中所问条文的完整条件。晚年似经被作者判作非经，未获得过 49 岁真经复行或受孕的确证。",
+    "proofs": [
+      "historyMatters",
+      "apparentIsInsufficient"
+    ],
+    "local": [
+      "SW01.8",
+      "SW01.12",
+      "SW01.14",
+      "JG22.15",
+      "JG22.18"
+    ],
+    "sources": [
+      "中医笈成《傅青主女科》上卷《年老經水復行十九》《年未老經水斷二十八》，同治八年湖北崇文书局开雕本，电子文本 CM102。“有似行經而實非經也”“有年未至七七而經水先斷者” https://jicheng.tw/tcm/book/傅青主女科/index.html"
+    ],
+    "limits": [
+      "未涵盖全部妇科医案。道者能生不是一次已发生的生育。"
+    ]
+  },
+  {
+    "module": "Constitution",
+    "chapter": "地域体质与人群.md",
+    "question": "单有区域标签能否给出个体结论？",
+    "status": "已反驳",
+    "assumptions": [
+      "按《异法方宜论》原表同时核方向与生活条件，保留皆、多的区别。"
+    ],
+    "result": "东方单项不命中痈疡条，补齐滨水食鱼嗜咸才命中。中央条仍是群体预期。",
+    "proofs": [
+      "regionalTable"
+    ],
+    "local": [
+      "SW12.4",
+      "SW12.7",
+      "SW12.8",
+      "SW70B.2",
+      "SW70B.8"
+    ],
+    "sources": [
+      "中医笈成《丹溪心法》卷一《中風一》及《中寒二》附录，明嘉靖十八年刊本、万历二十九年吴勉学刊本。“西北二方，亦有真為風所中者，但極少爾。” https://jicheng.tw/tcm/book/丹溪心法/index.html"
+    ],
+    "limits": [
+      "同州高下未测。后世外感总体与中风中的外中者分母不同。"
+    ]
+  },
+  {
+    "module": "Constitution",
+    "chapter": "地域体质与人群.md",
+    "question": "肉不坚者何时必得风和痹两种易感判断？",
+    "status": "已证明",
+    "assumptions": [
+      "同人同部位同一基线窗。",
+      "采用粗理兼皮不致密通向疏理的读法。"
+    ],
+    "result": "所有允许解释都推出双倾向，当且仅当有粗理，且直接疏理和皮不致密二者至少有一项。撤去补充关系可分离两项判断。",
+    "proofs": [
+      "least",
+      "forcedPair",
+      "bridgeMatters"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "若另需腘肉不坚而无分理，须限缩层或补证。易感不等于实际患病。"
+    ]
+  },
+  {
+    "module": "Constitution",
+    "chapter": "地域体质与人群.md",
+    "question": "暑热衣厚时汗出能否代替基线疏理或外伤风证据？",
+    "status": "已反驳",
+    "assumptions": [
+      "时相开闭和基线分开。",
+      "漏泄路径保留热饮食后汗出、外伤风及腠理开。"
+    ],
+    "result": "同见开与汗出，基线疏理仍可有别。缺外伤风时这一漏泄条件不全。",
+    "proofs": [
+      "openNotLoose",
+      "sweatNotEnough"
+    ],
+    "local": [
+      "LS33.15",
+      "LS15.16",
+      "LS78.11",
+      "LS42.17"
+    ],
+    "sources": [],
+    "limits": [
+      "未排除其他开闭或汗出的原因。"
+    ]
+  },
+  {
+    "module": "Constitution",
+    "chapter": "地域体质与人群.md",
+    "question": "肉不坚层的强制双倾向人数能由边际量恢复到什么程度？",
+    "status": "已证明",
+    "assumptions": [
+      "m 人中 a 人直接见疏理、b 人粗理、c 人粗理兼皮不致密。",
+      "同一人去重。"
+    ],
+    "result": "恰为 max(c,a+b−m) 到 min(b,a+c) 的全部整数。端点不等时再查有粗理而无皮不致密记录者中直接疏理的人数即够。",
+    "proofs": [
+      "sharpBounds",
+      "identifiable",
+      "oneCell",
+      "wrongCell"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "直接疏理兼粗理总人数一般不够。计数对象为阳性证据。"
+    ]
+  },
+  {
+    "module": "Constitution",
+    "chapter": "地域体质与人群.md",
+    "question": "独立层可以合计而后丢弃分层信息吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "分层互斥、条件同义，固定各层原边际。"
+    ],
+    "result": "各层上下界逐层相加给出全体可行整数。只留下合池边际会引入虚假重叠。",
+    "proofs": [
+      "inInterval",
+      "stratified",
+      "poolingLoss"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "同人跨季重复记录不满足按人互斥条件。"
+    ]
+  },
+  {
+    "module": "Constitution",
+    "chapter": "地域体质与人群.md",
+    "question": "后世形色医案能否直接验证两种易感？",
+    "status": "前提不足",
+    "assumptions": [
+      "郑案的当时实脉与作者解释的本脉分层，詹公病前和复诊分开。"
+    ],
+    "result": "郑案脉层强行同值会矛盾。所查两案均缺同部位的成套体质记录。",
+    "proofs": [
+      "pulseLayers"
+    ],
+    "local": [
+      "LS42.16",
+      "LS42.17",
+      "LS42.20",
+      "LS56.19"
+    ],
+    "sources": [
+      "中医笈成《格致餘論》日本钞本及文渊阁四库本，《治病先觀形色然後察脈問證論》浦江郑案“脈本不實，涼藥所致。”《痎瘧論》詹公案“惟胃氣未完，又天寒汗未透。”https://jicheng.tw/tcm/book/格致餘論/index.html"
+    ],
+    "limits": [
+      "后世肥人未与《灵枢》肥、膏直接对齐。缺少可验证的独立基线。"
+    ]
+  },
+  {
+    "module": "Marginal",
+    "chapter": "边际与共同取值.md",
+    "question": "所有删去单轴的边际相同会丢掉哪一项？",
+    "status": "已证明",
+    "assumptions": [
+      "任意有限个二值属性，每次消去一个坐标并保留其余全部坐标。"
+    ],
+    "result": "每格差恰为全零格差乘该格的奇偶符号。反向亦成立。非负性界定所有可行步长，两类符号各有零格恰是已可行表唯一的条件。",
+    "proofs": [
+      "signUnit",
+      "flip",
+      "zeroSign",
+      "propagate",
+      "fullKernel",
+      "allowed",
+      "pinnedIff"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11，附录 A 定理 A.1 与字符分解，导论同秩例。本机 ATG/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex 第 310–334、6991–7043、7134–7156 行。"
+    ],
+    "limits": [
+      "四维以上此条件强于仅有两两边际。借用子群与陪集构造，未将矩阵秩当作人数。"
+    ]
+  },
+  {
+    "module": "Marginal",
+    "chapter": "边际与共同取值.md",
+    "question": "整数加权补验怎样才足以补回共同值？",
+    "status": "已证明",
+    "assumptions": [
+      "已给全部删一轴边际，问同一份表的整数权重和。"
+    ],
+    "result": "补验作用于奇偶符号表的读数非零，当且仅当对全部表都能唯一恢复。零响应的局部合计无区分力。",
+    "proofs": [
+      "response",
+      "testIff",
+      "invisible",
+      "localSwap",
+      "localFactor",
+      "addSame"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11，附录 A 定理 A.1 与字符分解，导论同秩例。本机 ATG/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex 第 310–334、6991–7043、7134–7156 行。"
+    ],
+    "limits": [
+      "可逆线性换基还须验证整数和非负。相反方向合计可能相消。"
+    ]
+  },
+  {
+    "module": "Marginal",
+    "chapter": "边际与共同取值.md",
+    "question": "三张两两表一样，强制双倾向人数必定相同吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "固定肉不坚，记录粗理、直接疏理和皮不致密。"
+    ],
+    "result": "奇偶两表各四人，完整两两边际一样，双倾向人数分别为 2 和 1。补这一联合问项足以恢复三维表。",
+    "proofs": [
+      "twins",
+      "screening",
+      "medicalTwins",
+      "matchesTwins"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "反例是按原文条件生成的逻辑表。"
+    ]
+  },
+  {
+    "module": "Marginal",
+    "chapter": "边际与共同取值.md",
+    "question": "三张两两表何时有同一张整数人数表？",
+    "status": "已证明",
+    "assumptions": [
+      "总数、各单项及两项同见数口径统一。"
+    ],
+    "result": "三项同见数落在逐格非负导出的闭区间内是充要条件。其余格可逐项构造，双倾向人数为两个相关两项同见数之和减三项同见数。",
+    "proofs": [
+      "reconstruct",
+      "existence"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "只能恢复分组计数。"
+    ]
+  },
+  {
+    "module": "Marginal",
+    "chapter": "边际与共同取值.md",
+    "question": "两人各单项均一人、两项均不重叠可以共存吗？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同批两人有三个各一人的阳性记录，两两同见人数为零。"
+    ],
+    "result": "三份互斥阳性记录不能分给同一批两人，三张局部表虽各自可行却无联合表。",
+    "proofs": [
+      "noJoint"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "更换判读口径或观察总体不是同一问题。"
+    ]
+  },
+  {
+    "module": "MarginalRank",
+    "chapter": "边际与共同取值.md",
+    "question": "只有两两表时，任意人数恢复全表最少补查几条？",
+    "status": "已证明",
+    "assumptions": [
+      "查询为事先固定的整数线性读数。",
+      "全部二值组合允许，人数无预设上限。"
+    ],
+    "result": "最少条数等于三项以上恰好同见的格数，即 2 的 n 次方减 1、n 和 n 选 2。整数消元给下界，逐查高阶格达到下界。",
+    "proofs": [
+      "composition",
+      "kernel",
+      "lowerBound",
+      "observeLinear",
+      "minimum",
+      "attained",
+      "fourMin"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "四项是 5 条。特定禁格、固定规模或单个目标的最小值可不同。"
+    ]
+  },
+  {
+    "module": "MarginalRank",
+    "chapter": "边际与共同取值.md",
+    "question": "补齐高阶原格后，怎样判定所有输入确实可实现？",
+    "status": "已证明",
+    "assumptions": [
+      "低阶给同见人数，高阶给恰好该组合人数，均为整数。"
+    ],
+    "result": "三轮同步逆代恢复全表，存在非负整数表当且仅当每个解码格非负。",
+    "proofs": [
+      "higher",
+      "recover",
+      "inversion",
+      "feasible"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "须先核各张表的分母、单位、单项人数与同人关系。"
+    ]
+  },
+  {
+    "module": "MarginalRank",
+    "chapter": "边际与共同取值.md",
+    "question": "已知总人数上限时一条补验能否恢复整表？",
+    "status": "已证明",
+    "assumptions": [
+      "各格非负，已知人数上限 H，允许以 H+1 为底数的精确整数权重。"
+    ],
+    "result": "将高阶格按位编码一条即足够。允许根据总数选底数会改变固定权重限制。",
+    "proofs": [
+      "packLinear",
+      "unpack",
+      "boundedRecovery"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "不容许浮点近似和溢出，不能从没有同人记录的旧边际中反求编码。"
+    ]
+  },
+  {
+    "module": "MarginalRank",
+    "chapter": "边际与共同取值.md",
+    "question": "只给两两表，人数最少达到多少才可能出现歧义？",
+    "status": "已证明",
+    "assumptions": [
+      "样本按人记录，坐标是二值证据。至少三个属性，保留任意两项的全部取值人数。"
+    ],
+    "result": "若至多 k 项读数全同仍有更长组合不同，两批各至少有 2 的 k 次方人。故三人以内无歧义，四人奇偶名单全验两两相同，三项全阳性人数为 0 和 1。",
+    "proofs": [
+      "splitHits",
+      "splitDifference",
+      "sizeBound",
+      "threeUnique",
+      "fourSharp"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "人数指名单长度。没有将三项全阳性当作真正患病。"
+    ]
+  },
+  {
+    "module": "MarginalRank",
+    "chapter": "边际与共同取值.md",
+    "question": "四项时补问双倾向总数是否能取代全表？",
+    "status": "已反驳",
+    "assumptions": [
+      "肉不坚、粗理、直接疏理、皮不致密分别记录。"
+    ],
+    "result": "固定肉不坚时，六张两两表相同而双倾向人数可为 2 或 1。将同样两表置于未记肉不坚层，双倾向同为零而整表不同。",
+    "proofs": [
+      "twoWorlds",
+      "control"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20"
+    ],
+    "sources": [],
+    "limits": [
+      "未记肉不坚不能判作肉坚。"
+    ]
+  }
+]

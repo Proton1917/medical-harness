@@ -1,0 +1,295 @@
+[
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "一组处置机会何时能严格排序，未记时哪项可以最先？",
+    "status": "已证明",
+    "assumptions": [
+      "固定同人、病程和事件身份，有限图的边指严格先后",
+      "每点可选标签非空且能独立取值，空值表示这一处未施所问治法"
+    ],
+    "result": "可排序恰好要求无有向环。两点可以任取一方在先，恰好要求两向均无路径。某法能最先，恰好有一处容许此法且其全部严格前驱均可为空。",
+    "proofs": [
+      "Order.clock_iff",
+      "Order.earliest",
+      "Order.reversible",
+      "Order.first_iff",
+      "Order.idle_iff"
+    ],
+    "local": [
+      "SH06A.39",
+      "SH06B.6",
+      "SH06C.27",
+      "SH07B.22"
+    ],
+    "sources": [],
+    "limits": [
+      "未把同时关系拆成严格先后。标签有共同参数时应先固定参数。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "只记汗下两法的种类和次数能保持逆否吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "沿 SH.469.1 取本当先行的读法，固定同一决定的原定先行法",
+      "比较同一汗下对，实际首项取已施法"
+    ],
+    "result": "原定与实作相反才为逆。汗先下后与下先汗后的种类和次数相同，逆否相反。前段完全未记和明确两法均未施也可由同一后段区分。",
+    "proofs": [
+      "FirstAct.old_table",
+      "FirstAct.reversed",
+      "FirstAct.missing_is_open"
+    ],
+    "local": [
+      "SH06C.24"
+    ],
+    "sources": [],
+    "limits": [
+      "若将本读作已施，须再找原定先后的依据。评价未涉及疗效。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "更换有缺项的处置记录后，逆否是否能在所有前后文中保持？",
+    "status": "已证明",
+    "assumptions": [
+      "每段可实现且可独立拼接，固定原定先行法",
+      "记录未施、汗先、下先是否各有可能"
+    ],
+    "result": "三项有结合的合成规则。若一段必有实施，另一段能最先的每法均须能在该段最先，双向检验恰判可交换性。只查两种逆否可能性，七种非空集合恰分六类。再问能否未实施可分七类。",
+    "proofs": [
+      "FirstAct.join_exact",
+      "FirstAct.join_assoc",
+      "FirstAct.split",
+      "FirstAct.exchange",
+      "FirstAct.replacement",
+      "FirstAct.richer",
+      "Occurrence.dependence"
+    ],
+    "local": [
+      "SH06C.24",
+      "SH06A.39",
+      "SH06B.6"
+    ],
+    "sources": [],
+    "limits": [
+      "共同未知量不许分段另选取值。复诊判断还需要相应症候与时点。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "十处原段前件合并后，能否指定为同一对汗下事件？",
+    "status": "已证明",
+    "assumptions": [
+      "每段取一组原有完整前件，固定受诊者和原表共同量",
+      "只投影指定一汗一下的相对次序，保留各自适用条件"
+    ],
+    "result": "1,024 种组合中，384 种同给渴与不渴，640 种有旧表见证。限定同一事件对后剩 79 种，含空组。余下 561 种若可另指事件，只承载两向先后恰须三次。",
+    "proofs": [
+      "Occurrence.capacity",
+      "Occurrence.fixed_pair",
+      "Visits.old_guards"
+    ],
+    "local": [
+      "SH06A.39",
+      "SH06B.5",
+      "SH06B.6",
+      "SH06B.7",
+      "SH06C.27",
+      "SH07A.18",
+      "SH07A.41",
+      "SH07B.7",
+      "SH07B.40",
+      "JG02A.6"
+    ],
+    "sources": [],
+    "limits": [
+      "整表计数由 unified_sequence.py 复核。三次仅为次序问题的界，未包含重汗总次数、烧针、日期或全部反应。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "十处汗下病史都固定到同一实作位，原规定输入通过就能保留全部旧输入吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "按完整前件把对应方向写入第90条实作，所有病程共用同一组选法",
+      "保留原条内适用范围，另核能否重取实作与逆否"
+    ],
+    "result": "全开时 10,134 个规定输入均通过，原三支仍受阻。允许重取实作和逆否时，22 对有共同见证却要求反向，恰有 82 种选法能扩充，极大组为汗先四处、下先六处、61与137及147三处。若要保留另给的实作，唯有空选法能保全全部旧输入。",
+    "proofs": [
+      "Policy.extend_iff",
+      "Policy.frontier",
+      "Policy.explicit"
+    ],
+    "local": [
+      "SH06C.24",
+      "SH06A.39",
+      "SH06B.5",
+      "SH06B.6",
+      "SH06B.7",
+      "SH06C.27",
+      "SH07A.18",
+      "SH07A.41",
+      "SH07B.7",
+      "SH07B.40",
+      "JG02A.6"
+    ],
+    "sources": [],
+    "limits": [
+      "保留性针对原表其余量及指定十处试接，不断言真实同指、穷尽全部条文或全部读法。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "若十处的已知先后均须保留，固定分组至少要几个记录位置？",
+    "status": "已证明",
+    "assumptions": [
+      "原段的前件与来源另存，每个位置同一份资料至多记录一种先后",
+      "要求预先固定分派并适用于所有原表解释"
+    ],
+    "result": "两处足够且除互换名称外唯一。第45条可与六处下先分别同给，第60条可与四处汗先分别同给，迫使四处汗先与六处下先分组。穷举1,024种分派只余两种。",
+    "proofs": [
+      "Policy.two_slots"
+    ],
+    "local": [
+      "SH06A.39",
+      "SH06B.5",
+      "SH06B.6",
+      "SH06B.7",
+      "SH06C.27",
+      "SH07A.18",
+      "SH07A.41",
+      "SH07B.7",
+      "SH07B.40",
+      "JG02A.6"
+    ],
+    "sources": [],
+    "limits": [
+      "最小数只对该表示成立，不计事件总次数，也不凭状态分组认定事件同一。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "能否从冒、误下或复下的建议推定又实际下过？",
+    "status": "前提不足",
+    "assumptions": [
+      "分别取第93条及158条的第一段完整前件",
+      "复下建议、实际复下、下一支适用身份分开"
+    ],
+    "result": "原表能推出冒或下利日数十行，续接所需的冒家、误下痞利者等身份仍可取两值。给足复下建议一支也不能确定实际复下。第158条另有后句明载复下，须据该句另给。",
+    "proofs": [
+      "Visits.old_guards",
+      "Occurrence.capacity"
+    ],
+    "local": [
+      "SH06C.27",
+      "SH07B.22"
+    ],
+    "sources": [],
+    "limits": [
+      "两侧见证见全表脚本。没有否认后文另载的处置。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "把第164条表未解与表解后的观察压入同一时点会怎样？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "受诊者、伤寒大下后、复发汗、心下痞、恶寒，与表解观察同给",
+      "保留原表26524及53310"
+    ],
+    "result": "先得表未解再与表解相抵。固定受诊者，五项给证各撤一项均可满足。撤去26524或53310亦可，单撤攻痞禁令仍矛盾。分诊时初诊禁、后诊许可各有完整见证。",
+    "proofs": [
+      "Visits.old_guards",
+      "Visits.two_visits"
+    ],
+    "local": [
+      "SH07B.40"
+    ],
+    "sources": [],
+    "limits": [
+      "只证明两个观察时点可分开安置，未由初诊预言必会表解。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "第214条次日禁令要保留哪些既往资料，才能换代表继续补证？",
+    "status": "已证明",
+    "assumptions": [
+      "受诊者及共同量固定，只取26956八个前件的子集",
+      "只补复诊三项和可补录所有原证分别判定"
+    ],
+    "result": "原表256种输入中仅全给一组能推出次日禁令。对任意此类合取，补到上限仍都不足或已有相关资料完全相同时，后续问题才同答。五项既往资料的32种记录在两种补证范围下分别分为2类和32类。",
+    "proofs": [
+      "Visits.old_guards",
+      "Visits.continuation_iff"
+    ],
+    "local": [
+      "SH08C.13"
+    ],
+    "sources": [],
+    "limits": [
+      "只检验能否推出禁令，不预测病情及服药后果。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "小承气汤一服后、承气汤一升后和次日的三个续服决定能否合并？",
+    "status": "已证明",
+    "assumptions": [
+      "转气正反分别给证，另两禁令前件各自可给或省去",
+      "要求同一续服决定上的更服建议与禁止相斥"
+    ],
+    "result": "保持三处独立、仅两禁令同指、当次与次日同指、当次与小承气汤一服后同指、全部同指时，八组中相容数依次为8、8、6、6、5。",
+    "proofs": [
+      "Visits.old_guards",
+      "Visits.coexist_iff",
+      "Visits.repeat_iff"
+    ],
+    "local": [
+      "SH08C.12",
+      "SH08C.13"
+    ],
+    "sources": [],
+    "limits": [
+      "不以无冲突判定承气汤和小承气汤同方同次。"
+    ]
+  },
+  {
+    "module": "ActionSequence",
+    "chapter": "处置次序与病程保持.md",
+    "question": "两方的复服反应能否直接承接到愈？",
+    "status": "前提不足",
+    "assumptions": [
+      "《伤寒论》147条方本与《金匮》疟病篇《外台秘要》附方分开",
+      "同一复服，反应可否作为本次已见观察另设条件"
+    ],
+    "result": "《伤寒论》原律缺汗出仍两可。《金匮》附方原律给反应却未使复服汗出观察自动成立。试加该次反应到观察的一向对应才可接到愈。撤去两条原律或此对应任一处均恢复两可。",
+    "proofs": [
+      "Visits.response_open",
+      "Visits.response_iff"
+    ],
+    "local": [
+      "SH07A.41",
+      "SH07A.43",
+      "SH07A.44",
+      "JG04.23",
+      "JG04.24",
+      "JG04.25"
+    ],
+    "sources": [],
+    "limits": [
+      "两方牡蛎与甘草的原量不同。未裁定必然汗出或条件读法，未据文本断言实际药效。"
+    ]
+  }
+]

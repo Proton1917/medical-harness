@@ -1,0 +1,57 @@
+[
+  {
+    "module": "LocalWires",
+    "chapter": "三条边的局部接线.md",
+    "question": "每一方只看本方缺录位置和本方记录，能否恢复所属分割与两组有序取值，再还原本方原行？",
+    "status": "已证明",
+    "assumptions": [
+      "三方共用一张固定等分保留表，各方掩码在表中唯一确定分割，三方的合法重配仍在保留表内",
+      "每方只按本方缺录位置查表，另两方的缺录集分别确定本方两组可读位置，同组按原列号升序取值"
+    ],
+    "result": "查表放行的行与块号及两个长 m 的标签一一对应。两个方向都能原样恢复，无需读取他方记录或给缺录位置填默认字母。六列交错算例中三方的编号对依次为 (6,1)、(1,5)、(6,5)。",
+    "proofs": ["lookup_iff", "same_block", "column_hit", "slot_column", "column_slot", "written", "read_ok", "write_read", "read_write", "encode_decode", "decode_encode", "encode_injective", "encode_covers", "six_columns"],
+    "local": ["SH20.35@2", "SH06A.45@2", "WB02A.4@29", "SH15.14@1", "SH20.16@4"],
+    "sources": [],
+    "limits": [
+      "可逆性只涉及本方准入的原行。缺录方没有据此获得另两方共见的内容。",
+      "条文与注文用于定位共用的观察条件，整串缺录方式是另行试设。整串未记与明否分开。"
+    ]
+  },
+  {
+    "module": "LocalWires",
+    "chapter": "三条边的局部接线.md",
+    "question": "长 3m 的三方记录经各方独立筛选后，剩余关系是否恰等于逐块的三条等值边？",
+    "status": "已证明",
+    "assumptions": [
+      "每列恰一方整串未记，其余两方记录同一个非空串，允许各列自由组合",
+      "每方各缺 m 列，保留表 L 在全部有序等分表中构成诱导匹配",
+      "准入的非空记录串用 q 个字母编号"
+    ],
+    "result": "筛后恰有 |L| 个不混配的块。每块三方分别读 (i,j)、(j,k)、(i,k)，i、j、k 各可任取 q^m 个值。逐列合法性等价于块号相同及每条边在两端的编号相等。三列时 012 与 120 两块确能同时保留。",
+    "proofs": ["valid_iff", "agree_iff", "kept", "oriented", "direct_sum", "filtered_iff", "number_expand", "expand_number", "expand_injective", "wire_injective", "wire_covers", "wire_iff", "finite_wiring", "blockAt_injective", "blockAt_onto", "two_blocks"],
+    "local": ["SH20.35@2", "SH06A.45@2", "WB02A.4@29", "SH15.14@1", "SH20.16@4"],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11, p. 3, build/main.tex 303–334, https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=3",
+      "OpenAI, Euclidean geometry in the asymptotic spectrum of tensors, 2026-11-24, §5.1, build/ew.tex 121–138, https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf#page=24"
+    ],
+    "limits": [
+      "Lean 验证局部双射和逐项支持关系。合法项系数都为 1 时可直接读出张量直和。",
+      "块内每方只有两个标签。进一步要求各方都能认出三元组时，仍需块内筛选。若有跨列病程约束，须重新检验自由组合。"
+    ]
+  },
+  {
+    "module": "LocalWires",
+    "chapter": "三条边的局部接线.md",
+    "question": "仅凭各方的缺录掩码在保留表内唯一，能否保证三方独自放行后不出现其他合法分割？",
+    "status": "已反驳",
+    "assumptions": [
+      "三列分别缺一方，准入字母至少一种，保留分割为 012、120、201",
+      "每方只检查本方掩码是否出现在保留表中"
+    ],
+    "result": "三方分别认出 012、120、201，所有有记录的位置取同一个字母。三个局部查表都能通过，逐列合法，合成的 021 却未被选中。仅有掩码唯一性不足以排除混配。",
+    "proofs": ["unique_masks_insufficient", "two_blocks"],
+    "local": ["SH06A.45@2", "WB02A.4@29"],
+    "sources": [],
+    "limits": ["这项反例撤去的是诱导匹配中对合法重配的要求。两块的构造仍成立。"]
+  }
+]

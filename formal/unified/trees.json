@@ -1,0 +1,375 @@
+[
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "哪些局部条件能保住任意大小的理论树上每家允许的全部模型？",
+    "status": "已证明",
+    "assumptions": [
+      "每个节点经有限步到达根，无统一深度或分支上界",
+      "全部共同要求已放入局部模型或父子关系"
+    ],
+    "result": "全投影恢复恰好要求每条边双向支持。只要求向下支持时，根有模型等价于整体有模型。精确恢复同时保留本家联合判断的可达性和非空必然性。",
+    "proofs": [
+      "all_projections_iff",
+      "possible_iff_root",
+      "conservative"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "抽象树判据在两书五苓散条上实例化。没有证明所有学说已按此成树，也未假定病名可以互换。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "已接入的若干理论能把整组旧解释一起保留下来吗？",
+    "status": "已证明",
+    "assumptions": [
+      "旧节点连通且已选值逐边相容",
+      "含根时逐边向下支持，否则采用双向支持"
+    ],
+    "result": "既有局部模型可以整组原样延伸，旧子树本身可无限。按坐标重叠接入时，存在同一个共同赋值保留这些行。",
+    "proofs": [
+      "extend_from_root",
+      "extend_connected",
+      "connected_join"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "不连通的不同旧赋值仍可能要求中间节点取相反值。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "只验向下支持，或逐个旧值可扩充，能否取消其余条件？",
+    "status": "已反驳",
+    "assumptions": [
+      "在自然数链上取布尔值",
+      "分别考察只允许子值为假和每条边要求相等"
+    ],
+    "result": "第一例两个根值都可扩充，非根的真值却丢失。第二例第零和第二个节点分别可取真、假，两项不能同给。",
+    "proofs": [
+      "outward_only",
+      "disconnected_pins"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "这是条件不可直接撤去的数学反例。原典用于说明接入问题，不主张病例形成这两条链。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "完整恢复失败时，能否刻画剩余的最大部分？",
+    "status": "已证明",
+    "assumptions": [
+      "只在树上约束父子关系",
+      "保留值必须在每个邻点都有同样保留的支持值"
+    ],
+    "result": "所有整体模型在各节点的投影组成唯一最大的稳定子族，其他稳定子族逐点包含于它。",
+    "proofs": [
+      "largest_stable"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "结论按包含比较，不保证有限轮删除算法得到它，也不声称相容是释读选择的唯一准则。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "什么条件能保证只验邻边就足以拼出全部共同坐标？",
+    "status": "已证明",
+    "assumptions": [
+      "同一坐标的值域和参照已固定，每条边同时核验整个重叠",
+      "固定一棵候选连接树，要求结论对该范围内任意局部表成立"
+    ],
+    "result": "每一坐标的出现位置须连通，且这也充分。局部行逐边相合时有唯一共同赋值。条件失败时，二值列、每表一行就可能逐边通过而整体无解。",
+    "proofs": [
+      "running_iff_binary",
+      "join_exact",
+      "universal_join_iff"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "普遍必要性限固定的树。某些实际表可在结构条件失败时偶然有解。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "组合后的节点、原体系与跨病例参数能否分层验收？",
+    "status": "已证明",
+    "assumptions": [
+      "坐标满足连续交集条件",
+      "逐输入在同一参数下验向下支持，完整恢复时另验向上支持"
+    ],
+    "result": "是否有解可归约到根。同一参数覆盖所有允许输入也可归约到根。全部投影恢复时，原局部理论在组合节点内的精确投影等价于它在共同模型上的精确投影。",
+    "proofs": [
+      "join_possible",
+      "join_projections_iff",
+      "within_node_iff",
+      "uniform_iff_root"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "分组不能遗漏跨组的额外限制。旧表任一失去双向支持的边须另验。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "任意有限组各有见证时，何时保证有固定参数和无穷共同模型？",
+    "status": "已证明",
+    "assumptions": [
+      "有限检验删除若干项仍通过",
+      "树上每一固定父值的下一步可经有限检验限制为有限个值，根值能固定或经有限检验限于有限表"
+    ],
+    "result": "通过所有有限检验的固定根值可扩至整棵树。根也可用有限表限制时，有限可满足等价于整体可满足。有限完整参数表如无共同候选，反例输入数至多为表长。",
+    "proofs": [
+      "finite_choice",
+      "small_obstruction",
+      "fixed_root_iff",
+      "finite_to_global"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "每个校读项的候选有限，仍须核实跨例完整参数表是否有限。不能放宽到任意自然时间结构。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "若每个有限检验各有解，就一定能在原数域上接成无穷病程吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "值域固定为标准自然数",
+      "第一例每步减一，第二例根固定为零而第一步任取自然数，此后每步减一"
+    ],
+    "result": "首例根值至少为前缀长度，每个有限前缀能选值却无共同根值。次例每次有限检验都能用同一根值，仍没有无穷解。",
+    "proofs": [
+      "prefix_iff",
+      "compactness_limits"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "这里检验开放时间或共用计数的逻辑外推，不赋予任何条文逐步减一的医学含义。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "有环时，两两合用保留对方所有行，能否保证整组相容？",
+    "status": "已反驳",
+    "assumptions": [
+      "三个二值关系分别要求前两对相等、第三对不等"
+    ],
+    "result": "任取两表均可恢复它们各自全部行，三个条件同时使用则矛盾。三个两表见证同时验证逐撤一项后的恢复性。",
+    "proofs": [
+      "triangle"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06B.44",
+      "JG13.6",
+      "WB01A.20",
+      "WB01D.17"
+    ],
+    "sources": [],
+    "limits": [
+      "反例只排除一般性的两两充分主张。三书的实测冲突另有条文和证据。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "每条对应均已证双向可逆时，环路上的接入条件是什么？",
+    "status": "已证明",
+    "assumptions": [
+      "任何两点可经有限路径相连",
+      "每条边有保持所需结构的互逆换算"
+    ],
+    "result": "给定根值可扩充恰好要求每条有限闭路保持这个值，且一旦可扩充，延伸唯一。全部投影恢复恰好要求根上所有闭路变换恒等。",
+    "proofs": [
+      "retrace",
+      "follow",
+      "circuit_iff",
+      "network_projections_iff",
+      "determined_at_root"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "可逆性在本章为独立假设。两书第71条与第13.4条的四候对齐没有给出两套判断的可逆换算。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "太阳病域内，两书五苓散条能否共享完整四候资料，能否据此互推条文适用性？",
+    "status": "已证明",
+    "assumptions": [
+      "同诊且脉浮取原称，微热和消渴合取对齐金匮条件",
+      "第71条采用承接发汗后的读法，另列若字另起的读法"
+    ],
+    "result": "两个旧投影都能恢复，恰好要求每份允许的整批四候资料都能接上一组合法病史。承接读法触发恰须四候齐且发汗后，另起时只需四候齐。四候齐的两个历史给出反向判别所缺的条件。",
+    "proofs": [
+      "Wuling.running",
+      "Wuling.books_iff",
+      "Wuling.projection_iff_history",
+      "Wuling.triggers",
+      "Wuling.same_signs_different_trigger"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [
+      "《金匮玉函经》辨太阳病形证治第三，电子本第193段“令胃中和則愈，若脈浮，小便不利，微熱消渴者，與五苓散主之。” https://jicheng.tw/tcm/book/金匱玉函經/index.html",
+      "《医宗金鉴·订正仲景全书伤寒论注》辨太阳病脉证并治上篇，电子本第121段“倘與之飲，胃仍不和，若脈浮，小便不利，微熱消渴者” https://jicheng.tw/tcm/book/醫宗金鑑/訂正仲景全書傷寒論註/index.html"
+    ],
+    "limits": [
+      "结论只及两处方支的前件，不合并方本、剂量或给药事件。两种读法分开用于全部记录。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "多份记录共引同一发汗史，哪些触发集合可行，最少应补查什么？",
+    "status": "已证明",
+    "assumptions": [
+      "发汗后的共指、明给和明否均独立确定，其余病史坐标允许自由补值",
+      "四候给证固定，采用第71条承接读法"
+    ],
+    "result": "可行集合在已知肯定和已知排除给出的上下界内，且共指同一条件的四候齐记录必须同触发或同不触发。给证相容时，必须且只需补查至少有一次四候齐的未定病史坐标。共引同一条件的多份记录只需查一次。",
+    "proofs": [
+      "Wuling.shared_answers",
+      "Wuling.answer_interval",
+      "Wuling.least_prior",
+      "Wuling.shared_or_separate"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "若另有诊次间病程约束，最少补证可能改变。未记并不表示此前未发汗。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "加入吴氏禁汗后，原来两书各自的观察模型何时仍全部保留？",
+    "status": "已证明",
+    "assumptions": [
+      "吴氏禁令适用范围固定，只有同人、同一病程、同次决定、同法、同部位和受事的行动才比较",
+      "当次最终建议和最终许可各自与禁令互斥，两个前件分别开关"
+    ],
+    "result": "每份旧四候资料都要有可接病史，且每次适用禁令不得撞上四候俱全的最终建议或脉浮的最终许可。冲突与此前是否已经发汗无关。",
+    "proofs": [
+      "Wuling.action_iff",
+      "Wuling.preserve_after_ban",
+      "Wuling.remaining_clash"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06B.44",
+      "JG13.6",
+      "WB01A.20",
+      "WB01D.17"
+    ],
+    "sources": [],
+    "limits": [
+      "判断限三条行动要求和两个旧观察投影。没有断定吴氏所有温病情形都应采用同一禁令，也没有断定五苓散被禁。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "撤第51条最终许可能否消除这组同诊输入的全部汗法冲突？",
+    "status": "已反驳",
+    "assumptions": [
+      "固定有据联合原模型的共用量、受诊者与太阳病，六项证据各取肯定、明否、未记",
+      "同次主动发汗，第13.4条仍给宜汗，银翘散方论仍给禁汗"
+    ],
+    "result": "原表729列有81列受阻。仅撤第51条许可律仍有3列受阻，均为四候及吴氏温病齐、发汗后任取。仅撤金匮宜汗律仍有81列。两律同撤或只撤吴氏禁令，所列输入无阻。",
+    "proofs": [
+      "Wuling.remaining_clash",
+      "Wuling.action_iff"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06B.44",
+      "JG13.6",
+      "WB01A.20",
+      "WB01D.17"
+    ],
+    "sources": [],
+    "limits": [
+      "反证依赖有据联合的规则范围。撤项用于定位，不改采纳表。整表复算见 formal/tools/unified_trees.py。"
+    ]
+  },
+  {
+    "module": "TreeExtension",
+    "chapter": "新理论的接入与无穷拼合.md",
+    "question": "只凭条文适用性之间的包含，能否决定两处五苓散后件的一切同时取值？",
+    "status": "前提不足",
+    "assumptions": [
+      "一向规则给出必要满足的后件，容许另有依据",
+      "两个方支后件分开编码，同时试加四种取值"
+    ],
+    "result": "完整表729列里81列无解，2列只可同真，4列金匮后件为真而伤寒后件两可，642列四种配对都有见证。五个配置连同基础输入共18,225次求解，另复核原10,134个规定输入及共享值，逐列符合所列规则下的取值判据。",
+    "proofs": [
+      "Wuling.joint_targets",
+      "Wuling.triggers"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06B.44",
+      "JG13.6",
+      "WB01A.20",
+      "WB01D.17"
+    ],
+    "sources": [],
+    "limits": [
+      "单个可取值不能作为实际给药证据。有限重放只涵盖所列六项的变化，不替代古义、临床疗效或人群检验。"
+    ]
+  }
+]

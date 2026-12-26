@@ -1,0 +1,311 @@
+[
+  {
+    "module": "Classification",
+    "chapter": "六经三焦与脏腑.md",
+    "question": "三套归属能否由同一诊次共同推出？",
+    "status": "已证明",
+    "assumptions": [
+      "同人同诊同义，面目俱赤只向面赤投影",
+      "保留十六难假令与心脉，八项全具取是、全无取非，另补四项正证"
+    ],
+    "result": "第181条末句、吴氏中焦篇首条和十六难心例可以同立。部分证据先验非空，再在每个相容补全上核对正反界。",
+    "proofs": [
+      "consistent",
+      "possible_iff",
+      "exact_bounds",
+      "partial_record",
+      "joint_forced"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH08E.11",
+      "WB02A.3",
+      "NJ16.6"
+    ],
+    "sources": [],
+    "limits": [
+      "同诊为设例，原普通外给域没有所补四项正证。"
+    ]
+  },
+  {
+    "module": "Classification",
+    "chapter": "六经三焦与脏腑.md",
+    "question": "两个阳明能否互相替代？",
+    "status": "已反驳",
+    "assumptions": [
+      "吴氏中焦阳明温病属于温病",
+      "第384条历经后不愈只在明确为本次复核时排除仲景阳明"
+    ],
+    "result": "两方向各有另一方明确排除的实例和另一方未定的实例。T 原表未纳入这两条对应，T+ 才有相应排除。",
+    "proofs": [
+      "opposed_and_unknown",
+      "onset_exclusion",
+      "onset_vs_current"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH08E.11",
+      "WB02A.3",
+      "NJ16.6",
+      "SH13.5",
+      "WB01A.3",
+      "WB01A.7"
+    ],
+    "sources": [],
+    "limits": [
+      "湿温只排除中焦篇首条的适用，现诊不在上焦不能否定上焦起病。"
+    ]
+  },
+  {
+    "module": "Classification",
+    "chapter": "六经三焦与脏腑.md",
+    "question": "第384条复核明否与仲景三候能否同诊同立？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "复核正是所问诊次，末句命名与复核的归属所指相同"
+    ],
+    "result": "三候取阳明而复核排除阳明。分开时点仍可保留两项判断。",
+    "proofs": [
+      "same_review_conflict",
+      "blocked_review"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH13.5"
+    ],
+    "sources": [],
+    "limits": [
+      "未把复核明否移到前诊。"
+    ]
+  },
+  {
+    "module": "Classification",
+    "chapter": "六经三焦与脏腑.md",
+    "question": "从一个病名保证另一家肯定归属，最少补哪些证据？",
+    "status": "已证明",
+    "assumptions": [
+      "仲景第181条末句单读，另取第243条服前",
+      "吴氏首条通常支分列十三项，包括类属与明否例外"
+    ],
+    "result": "T、T+ 各有无来源标签均复核。仲景四项的16种选择中，三候全或食谷欲呕单项足够。吴氏8192种选择中只有十三项全给足够。",
+    "proofs": [
+      "all_menus_possible",
+      "omit_j",
+      "omit_w",
+      "restore_j_iff",
+      "restore_w_iff",
+      "supplement_cover"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH08E.11",
+      "WB02A.3",
+      "NJ16.6"
+    ],
+    "sources": [],
+    "limits": [
+      "限所列候选和肯定方向，不是全部医籍的最小诊断要求。"
+    ]
+  },
+  {
+    "module": "Classification",
+    "chapter": "六经三焦与脏腑.md",
+    "question": "只给吴氏阳明温病能否补足十六难心例的面赤？",
+    "status": "前提不足",
+    "assumptions": [
+      "仍有假令、心脉与其余七候",
+      "待比较病名是否反推首条的面目俱赤"
+    ],
+    "result": "给同诊面目俱赤可决定归心。仅给病名则肯否各有模型，强读第三条注文才足以反推。",
+    "proofs": [
+      "transfer_face",
+      "joint_transfer",
+      "label_alone",
+      "strong_reverse",
+      "alignment_matters",
+      "heart_controls"
+    ],
+    "local": [
+      "WB02A.3",
+      "WB02A.17",
+      "NJ16.6"
+    ],
+    "sources": [],
+    "limits": [
+      "未证每一个同名病例都面目俱赤。"
+    ]
+  },
+  {
+    "module": "Classification",
+    "chapter": "六经三焦与脏腑.md",
+    "question": "同一发作两种转属经过均可达到共同终点吗？",
+    "status": "已证明",
+    "assumptions": [
+      "明确太阳病发汗及相应病机，另段吴氏未治顺传",
+      "同一发作的严格先后，独立确认转属或传至所在后诊"
+    ],
+    "result": "四诊复制表213549条律。两种经过各有4组仲景、吴氏归属可行，撤跨诊对应各8组。转至中焦不单独保证阳明温病。",
+    "proofs": [
+      "ordered_transfer",
+      "scope_guard",
+      "segment_rule",
+      "paths",
+      "different_orders",
+      "middle_without_label",
+      "packed_visits"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH13.5",
+      "WB02A.3",
+      "WB02A.5",
+      "WB02B.2",
+      "NJ16.6"
+    ],
+    "sources": [],
+    "limits": [
+      "未涵盖逆传、所有时间间隔及实际病程频率。"
+    ]
+  },
+  {
+    "module": "Classification",
+    "chapter": "六经三焦与脏腑.md",
+    "question": "增加类属关系后，旧规定列均有解能否保证脉浮例也有解？",
+    "status": "已反驳",
+    "assumptions": [
+      "普通受诊者、脉浮、吴氏阳明温病，病名可传给温病",
+      "第51条作最终许可，银翘散方论作同次同法通禁"
+    ],
+    "result": "T+ 重算10134个规定输入都可补全。第15835列见证新增31项。另给脉浮则相冲，三项输入、四条律逐撤均有模型。反证由专题全表程序和 Lean 回放核验。",
+    "proofs": [
+      "inherited_ban"
+    ],
+    "local": [
+      "SH06A.45",
+      "WB01A.20",
+      "WB01D.17",
+      "WB02A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "具体冲突用规则25168、53771、36068、53688重放。两种限读下另有37047禁令。"
+    ]
+  },
+  {
+    "module": "LabelTensor",
+    "chapter": "分类的共同读数.md",
+    "question": "两种转属经过合看，单家序列与两两记录能否各自恢复全部答案？",
+    "status": "已证明",
+    "assumptions": [
+      "沿用同人四诊两种安排及三条有向对应，将两条轨迹所有相容答案合并"
+    ],
+    "result": "八个真实可行答案。逐家独立组合产生十二个，按家或按诊保留两两投影可准确重建。仲景与吴氏各自可恢复的共同读数只能为常量。",
+    "proofs": [
+      "pair_join",
+      "separate_failure",
+      "no_common"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH13.5",
+      "WB02A.3",
+      "WB02A.5",
+      "WB02B.2",
+      "NJ16.6"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，382-1，2026-12-11 版，build/main.tex 第175–185、310–334、1760–1766、2547–2554、7191–7207行。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf"
+    ],
+    "limits": [
+      "只对这两条设例成立，不外推到其他观察菜单。"
+    ]
+  },
+  {
+    "module": "LabelTensor",
+    "chapter": "分类的共同读数.md",
+    "question": "每诊存一个二值读数能否无损区分八个答案？",
+    "status": "已反驳",
+    "assumptions": [
+      "本诊仅看本诊分类，允许任意二值函数",
+      "若可先读发汗时点则另行比较"
+    ],
+    "result": "第二诊至少要三个值。固定抽取需四个原位置。先查独立病史再回读两位则三位足够，且全部八种都能实现。",
+    "proofs": [
+      "one_bit_short",
+      "three_exact",
+      "recover",
+      "all_digits",
+      "observations_short"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH13.5",
+      "WB02A.3",
+      "WB02A.5",
+      "WB02B.2",
+      "NJ16.6"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，382-1，2026-12-11 版，build/main.tex 第175–185、310–334、1760–1766、2547–2554、7191–7207行。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf"
+    ],
+    "limits": [
+      "每次病史仍容许四个补全，事后编码不替代诊察。"
+    ]
+  },
+  {
+    "module": "LabelTensor",
+    "chapter": "分类的共同读数.md",
+    "question": "日期遗失的同一张观察单能否按家或按诊两两拼合？",
+    "status": "已反驳",
+    "assumptions": [
+      "同一人三次复诊各缺一项",
+      "同一张单据同时补不更衣、面目俱赤和脐上按诊，日期只能取其中一个"
+    ],
+    "result": "十二项联合补全实有七种，按家或诊次留全两两投影都多出全否。错人或故意拆散日期后可行集合才增至八种。",
+    "proofs": [
+      "all_proper",
+      "zero_rejected",
+      "constant_readout"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH08E.11",
+      "WB02A.3",
+      "NJ16.6"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，382-1，2026-12-11 版，build/main.tex 第175–185、310–334、1760–1766、2547–2554、7191–7207行。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf"
+    ],
+    "limits": [
+      "病例为取自条文判据的逻辑设例。日期和同一性须独立核实。"
+    ]
+  },
+  {
+    "module": "LabelTensor",
+    "chapter": "分类的共同读数.md",
+    "question": "各家在共享索引固定后可各自选择，至少需要多少个索引值？",
+    "status": "已证明",
+    "assumptions": [
+      "每张单据有n个候选落点，g组独立日期，每组至少一次记录",
+      "仅日期所指项强制为真，余项任意"
+    ],
+    "result": "按日期向量构造即达到下界 n 的 g 次方。单据有三个日期时至少三值。复用同一日期和另选独立日期有不同联合后果。",
+    "proofs": [
+      "by_day_exact",
+      "minimum_shared",
+      "same_not_independent"
+    ],
+    "local": [
+      "SH08A.5",
+      "SH08E.11",
+      "WB02A.3",
+      "NJ16.6"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，382-1，2026-12-11 版，build/main.tex 第175–185、310–334、1760–1766、2547–2554、7191–7207行。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf"
+    ],
+    "limits": [
+      "额外约束排除单项见证时下界需另验。未借用阿贝尔子群的谱公式。"
+    ]
+  }
+]

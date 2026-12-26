@@ -1,0 +1,471 @@
+[
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "逐处替换药味何时足以支持同时替换？",
+    "status": "已证明",
+    "assumptions": [
+      "查询包含相关前后药列及适用背景。"
+    ],
+    "result": "单处替换在全部背景中保持答案，恰好等价于任意多位置同时替换保持答案。仅在单味上同答不足。",
+    "proofs": [
+      "substitute_iff",
+      "alone_insufficient"
+    ],
+    "local": [
+      "BC000.8"
+    ],
+    "limits": [
+      "不据此认定具体药味临床等效。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "旋花根的利小便能否由根移给主药？",
+    "status": "前提不足",
+    "assumptions": [
+      "沿用本草主药与部位分列的记录模型。"
+    ],
+    "result": "保留原表的模型可以令主药有或没有该项。抹平部位的任何编码都会丢失至少一个模型的答案。",
+    "proofs": [
+      "root_required"
+    ],
+    "local": [
+      "BC046.16"
+    ],
+    "limits": [
+      "未判定真实功效。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "单味资料能否决定配合许可，独立加分能否判三味等分？",
+    "status": "已反驳",
+    "assumptions": [
+      "相畏或相杀关系与有毒已给，宜制允许单独变化。",
+      "等分查询允许各味份数取任意正整数，评分各自独立后求和比阈值。"
+    ],
+    "result": "前一类确定函数在宜制两种补全上同输入异答。后一类无法同时通过四组份数。",
+    "proofs": [
+      "two_requirements",
+      "no_unary_decoder",
+      "no_additive_threshold"
+    ],
+    "local": [
+      "BC000.8",
+      "BC241.35",
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "limits": [
+      "未把十枣汤三味认作相畏或相杀，未检验临床协同。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "药名、比例与加减次序保留多少处方信息？",
+    "status": "已证明",
+    "assumptions": [
+      "比例比较限同量纲同单位的正整数。",
+      "加减暂按对某味写量或去掉解释。"
+    ],
+    "result": "相对一味的全部比例和该味绝对量足以恢复用量。两次操作可交换恰当对象不同或写值相同。等名等枚数仍有炮制差异。",
+    "proofs": [
+      "scale_anchor",
+      "ratio_only",
+      "preparations",
+      "edit_order",
+      "onion_order",
+      "recipient"
+    ],
+    "local": [
+      "SH05B.17",
+      "SH05B.59",
+      "SH11B.59",
+      "SH07B.6"
+    ],
+    "limits": [
+      "未把钱匕折成钱，未推广至累加或共煎。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "两书十枣汤的条件可以互换吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "同次给药，下后病未除与未下均按字面。"
+    ],
+    "result": "四种量词校读均不消除触发条件差异。下否未记改为未下会删去可行的联合答案。",
+    "proofs": [
+      "triggers_iff",
+      "four_records",
+      "silence_control",
+      "collation_boundary"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "limits": [
+      "原文没有因此明禁另一支。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "两书各自列尽再服的必要条件时，哪些观察有冲突？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同一反应且次日要求相同。",
+      "两条正向之外另取双向条件。"
+    ],
+    "result": "已下未除或明确未下均无法同立。全部允许观察只剩已下已除。仅取两条正向时可覆盖全部输入。两方向的极小反证分别有五项与四项。",
+    "proofs": [
+      "joint_iff",
+      "largest_domain",
+      "universal_iff",
+      "answer_iff",
+      "minimal_obstructions"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "limits": [
+      "必要性是试设，不将无要求读作明禁。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "病仍在而下否未记，合用两书能否推出共同要求？",
+    "status": "已证明",
+    "assumptions": [
+      "独立复察病仍在，两书正向规则均适用，反应和动作对齐。"
+    ],
+    "result": "下后读法下能推出，两条规则单用均不足。撤去五项前提之一即允许否定。下少异文有已下不属少的反模型。",
+    "proofs": [
+      "transfer_iff",
+      "variant_iff",
+      "variant_projection",
+      "variant_domain",
+      "variant_separates"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "limits": [
+      "未核定同次作用域与量少标准。"
+    ],
+    "sources": [
+      "《註解傷寒論》太阳篇第152条对读“若下少病不除者”，康平与玉函异文见 formal/tools/global_books/sh_causes.py 第238至240行。"
+    ]
+  },
+  {
+    "module": "Medication",
+    "chapter": "方药配伍与剂次.md",
+    "question": "两处停后服和十枣汤次日判断能否跨服次共用？",
+    "status": "已反驳",
+    "assumptions": [
+      "生姜半夏汤取呕止，桂枝汤取初服汗出且病瘥。",
+      "每次给药反应允许独立给证。"
+    ],
+    "result": "恢复所有停止判断要求索引在适用事件上单射。错接同一制本另一次反应可改变次日模型的存在性。",
+    "proofs": [
+      "stop_projection",
+      "cinnamon_agreement",
+      "dose_key_iff",
+      "two_doses",
+      "window",
+      "swapped_response"
+    ],
+    "local": [
+      "JG17A.60",
+      "JG17B.17",
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "limits": [
+      "候选决策日不代表次日已服药。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "Materia",
+    "chapter": "本草与方书外推.md",
+    "question": "本草明言相反，是否至少一味在本经记有毒？",
+    "status": "已反驳",
+    "assumptions": [
+      "按甘草、海藻两个主药名对读。"
+    ],
+    "result": "本经两条均记无毒，陶氏与汪氏均有相反明文。",
+    "proofs": [
+      "names_agree",
+      "attribution",
+      "toxicity_not_required"
+    ],
+    "local": [
+      "BC001.11",
+      "BC141.36"
+    ],
+    "limits": [
+      "仅指文字，未认定药物安全。"
+    ],
+    "sources": [
+      "梁陶弘景《本草经集注》序录下甘草、海藻条，中医笈成电子本。 https://jicheng.tw/tcm/book/本草經集註/index.html",
+      "清汪昂《本草备要》草部甘草、海藻、甘遂条，1947年广益书局《增批本草备要》本。 https://jicheng.tw/tcm/book/本草備要/index.html"
+    ]
+  },
+  {
+    "module": "Materia",
+    "chapter": "本草与方书外推.md",
+    "question": "相反的药味是否绝不在同一药列出现？",
+    "status": "已反驳",
+    "assumptions": [
+      "只读主体药列，不并入方歌或其他方。"
+    ],
+    "result": "预选海藻玉壶汤主列为甘草节。补查通气散坚丸明确同列甘草、海藻。",
+    "proofs": [
+      "lists",
+      "co_listed"
+    ],
+    "local": [
+      "BC000.8",
+      "BC141.36"
+    ],
+    "limits": [
+      "预选方单用不足。补查为探索性对读。"
+    ],
+    "sources": [
+      "明陈实功《外科正宗》卷二瘿瘤论、卷四制炒诸药，1617年崇川陈氏刊本。 https://jicheng.tw/tcm/book/外科正宗/index.html",
+      "清汪昂《本草备要》草部甘草、海藻、甘遂条，1947年广益书局《增批本草备要》本。 https://jicheng.tw/tcm/book/本草備要/index.html"
+    ]
+  },
+  {
+    "module": "Materia",
+    "chapter": "本草与方书外推.md",
+    "question": "处方许可与配伍禁令合用时有何一般障碍？",
+    "status": "已证明",
+    "assumptions": [
+      "固定处方情境、原料对应、最终许可与明禁相斥。"
+    ],
+    "result": "全部许可集合恰位于必要许可和禁止集之补之间。冲突情境是任何例外读法至少要覆盖的集合。左右可同时收窄时，极大对应恰好互为对方的最大允许范围。",
+    "proofs": [
+      "maximal_iff",
+      "extend",
+      "greatest_iff",
+      "joint_iff",
+      "interval_iff",
+      "switches",
+      "exceptions_iff"
+    ],
+    "local": [
+      "BC000.8",
+      "JG12A.25"
+    ],
+    "limits": [
+      "数学上需要例外不能证明其有文献依据。"
+    ],
+    "sources": [
+      "梁陶弘景《本草经集注》序录下甘草、海藻条，中医笈成电子本。 https://jicheng.tw/tcm/book/本草經集註/index.html",
+      "明陈实功《外科正宗》卷二瘿瘤论、卷四制炒诸药，1617年崇川陈氏刊本。 https://jicheng.tw/tcm/book/外科正宗/index.html"
+    ]
+  },
+  {
+    "module": "Materia",
+    "chapter": "本草与方书外推.md",
+    "question": "甘草诸制法与所选四味的禁配有多少极大可行对应？",
+    "status": "已证明",
+    "assumptions": [
+      "分开甘草、炙甘草与甘草节。",
+      "试验《金匮》保留或去甘草，另取胡洽转引是否采纳。"
+    ],
+    "result": "未采转引时分别四种、两种，采纳后分别五种、三种。四种配置均无最大方案。",
+    "proofs": [
+      "cooccurrences",
+      "right_formula",
+      "four_ranges",
+      "covered",
+      "all_maximal",
+      "no_greatest",
+      "actual_iff"
+    ],
+    "local": [
+      "JG12A.25",
+      "JG12B.5"
+    ],
+    "limits": [
+      "未直接取得胡洽原书，不把转引作独立观察。"
+    ],
+    "sources": [
+      "清汪昂《本草备要》草部甘草、海藻、甘遂条，1947年广益书局《增批本草备要》本。 https://jicheng.tw/tcm/book/本草備要/index.html",
+      "明陈实功《外科正宗》卷二瘿瘤论、卷四制炒诸药，1617年崇川陈氏刊本。 https://jicheng.tw/tcm/book/外科正宗/index.html"
+    ]
+  },
+  {
+    "module": "Materia",
+    "chapter": "本草与方书外推.md",
+    "question": "唐代甘遂半夏汤及东垣加味能否改变禁配限制？",
+    "status": "已证明",
+    "assumptions": [
+      "另取两张唐代药列并保留各自制法。",
+      "炒海藻能否对应与是否选加分别审查。"
+    ],
+    "result": "再取两传本时《金匮》去留不再单独决定该边。东垣或加海藻分支可严格缩小对应范围。",
+    "proofs": [
+      "more_pairs",
+      "unaffected",
+      "extra_limits",
+      "optional_separates"
+    ],
+    "local": [
+      "JG12A.25"
+    ],
+    "limits": [
+      "转引有源流，未判定炮制后禁配范围。"
+    ],
+    "sources": [
+      "唐孙思邈《备急千金要方》卷十八咳嗽第五及痰饮第六，元刊黑口十二行本。 https://jicheng.tw/tcm/book/備急千金要方/index.html",
+      "唐王焘《外台秘要》卷八悬饮、留饮方与卷九十咳方，1640年程氏经余居刊本。 https://jicheng.tw/tcm/book/外臺秘要/index.html",
+      "李杲《兰室秘藏》卷下疮疡门散肿溃坚汤，明初叶刊巾箱本。 https://jicheng.tw/tcm/book/蘭室秘藏/index.html"
+    ]
+  },
+  {
+    "module": "Materia",
+    "chapter": "本草与方书外推.md",
+    "question": "《千金》下后不可与能否与两书次日要求同立？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同次下后，悬饮背景，禁令覆盖次日，终局要求与禁令相斥。",
+      "已下且量少，病仍在。"
+    ],
+    "result": "下后与下少两种读法都被阻断。改为此前另一次下法并明确此前未下则有共同模型。",
+    "proofs": [
+      "tomorrow_answers",
+      "tomorrow_domain",
+      "both_readings",
+      "prior_matters"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "limits": [
+      "下后所指与持续时段均未唯一确定。"
+    ],
+    "sources": [
+      "唐孙思邈《备急千金要方》卷十八咳嗽第五及痰饮第六，元刊黑口十二行本。 https://jicheng.tw/tcm/book/備急千金要方/index.html",
+      "唐王焘《外台秘要》卷八悬饮、留饮方与卷九十咳方，1640年程氏经余居刊本。 https://jicheng.tw/tcm/book/外臺秘要/index.html"
+    ]
+  },
+  {
+    "module": "RecipeFactors",
+    "chapter": "方药组合的可分性.md",
+    "question": "所有局部投影何时足以唯一恢复原表？",
+    "status": "已证明",
+    "assumptions": [
+      "只保留各项出现过的值，合并重复行。"
+    ],
+    "result": "所有相容拼接落在表内且每行有独占读数，二者共同构成充要条件。2,751药位拆成药目、量、处理再两两合并，会多166种药位，88种逐一删去不可察觉。",
+    "proofs": [
+      "unique_iff"
+    ],
+    "local": [
+      "JG07.30",
+      "SH06A.10",
+      "SH08E.13"
+    ],
+    "limits": [
+      "局部定理由 Lean 证明。整表枚举由 formal/tools/unified_recipes.py 重放。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "RecipeFactors",
+    "chapter": "方药组合的可分性.md",
+    "question": "本草三个单独切分的最大标记数是否足以三项同拆？",
+    "status": "已反驳",
+    "assumptions": [
+      "味、性、毒性记录分开，缺记保留。",
+      "同标记两侧可独立取值，三侧同拆时要求共同使用相同的标记。"
+    ],
+    "result": "365条主药有52种取值，双分割最少9、8、3个，共同独立分拆恰需11个。",
+    "proofs": [
+      "closed_iff",
+      "lower_bound",
+      "split_upper",
+      "boxes_upper",
+      "cuts",
+      "simultaneous",
+      "crossed",
+      "gap"
+    ],
+    "local": [
+      "BC079.4",
+      "BC241.9",
+      "BC305.4"
+    ],
+    "limits": [
+      "仅指已录三项的关系覆盖，不把数值视作线性秩或医学类别。"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry (2026), §§1–2, build/main.tex 第175–190、305–334、436–456行，https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf"
+    ]
+  },
+  {
+    "module": "RecipeFactors",
+    "chapter": "方药组合的可分性.md",
+    "question": "有序制本药列可以只从两两药目恢复吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "524制本按药位数分组，保留位置和角色，不读方名。"
+    ],
+    "result": "485种药目列两两拼多九种，另两种可删。三位可唯一恢复。若每位另给用量，或按方名分组，两位足够。",
+    "proofs": [
+      "unique_iff"
+    ],
+    "local": [
+      "SH06B.63",
+      "SH06C.5",
+      "JG09.32"
+    ],
+    "limits": [
+      "脚本全表计算。未恢复原句、剂次或处方后果。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "RecipeFactors",
+    "chapter": "方药组合的可分性.md",
+    "question": "同名且药位相同的记录最少还需几项文本观察才能区分？",
+    "status": "已证明",
+    "assumptions": [
+      "候选固定为既有287种方文关系是否出现和药列是否有各字。"
+    ],
+    "result": "515种签名分开524处需四项。十二组最小方案中八组两两观察仍可恢复，四组各有一处错配。",
+    "proofs": [
+      "unique_iff"
+    ],
+    "local": [
+      "SH07B.14",
+      "SH22.44",
+      "SH05B.35",
+      "SH22.21"
+    ],
+    "limits": [
+      "数量由脚本检验。文本记录可分不说明医学上存在差异。"
+    ],
+    "sources": []
+  }
+]

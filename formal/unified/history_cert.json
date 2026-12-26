@@ -1,0 +1,161 @@
+[
+  {
+    "module": "HistoryCertificate",
+    "chapter": "病史恢复的维数证书.md",
+    "question": "怎样在任意有限病程表上证明逐诊线性更新已经达到最小维数？",
+    "status": "已证明",
+    "assumptions": [
+      "整段记录次数按同一函数映到有理数，且只有零次对应零。各门共用一套坐标，每种诊察记号固定线性更新。",
+      "选列逐个有三角见证，每种尚含未选列的原始行都有已选独占列。"
+    ],
+    "result": "全部病史和续诊的切割矩阵都可由已选列恢复，三角子阵排除更低维的任意有理线性表示。计数取非负值时，初值、更新和末端读出也可以全用非负数。一般有限表即便未能取等，也可从所有非零位置选三角见证给下界，并用全体非零列给出可实现上界。",
+    "proofs": [
+      "all_counts",
+      "origins",
+      "coverage",
+      "all_columns",
+      "triangular_bound",
+      "covered_columns",
+      "lower",
+      "upper_for",
+      "certificate",
+      "nonnegative",
+      "lower_ready",
+      "upper_ready",
+      "bounds"
+    ],
+    "local": [],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11 预印本，主文 TeX 第303至334、435至456行，切割秩与共享指标。",
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉陈案第2段“身熱咳嗽”“自汗渴飲”、第14段“履夷出險” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉胡案第9段“熱勢較盛於前”、第21段“溫邪雖退” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第75段“舌黃身熱胸痞”、第78段“先寒後熱”、第80段“寒退熱存” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "选列判据为充分条件。整行归一化会改变格值的定义，须另作确定状态计算。"
+    ]
+  },
+  {
+    "module": "HistoryCertificate",
+    "chapter": "病史恢复的维数证书.md",
+    "question": "两次扫描再选独占列，是否总能在给出三角下界时同时恢复所有列？",
+    "status": "已反驳",
+    "assumptions": [
+      "在任意有限表上检验这套选列方法。"
+    ],
+    "result": "同一门收录00、01、10、11、11五条串，首诊为0和1的两行后缀支集重叠。所选列通过三角检验，未通过覆盖检验。通用程序仍返回下界3、上界7。",
+    "proofs": [
+      "cover_failure",
+      "unresolved_interval"
+    ],
+    "local": [],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11 预印本，主文 TeX 第303至334、435至456行，切割秩与共享指标。"
+    ],
+    "limits": [
+      "这是判据边界的数学反例，没有将构造串当作病例。"
+    ]
+  },
+  {
+    "module": "HistoryCertificate",
+    "chapter": "病史恢复的维数证书.md",
+    "question": "去疑四门逐诊恢复记录，要求全部系数非负会多用几个坐标？",
+    "status": "已证明",
+    "assumptions": [
+      "每诊只读身热与汗出，未定和明否分开。四门72组216诊，伤寒门七处断开，得到79段。",
+      "原次数和仅问出现两种输出分别检验。"
+    ],
+    "result": "两种输出都不需增加维数。去疑合查最少48维，去疑分门最少63维。两门合查46维，四门原序合查53维。下界还允许负系数。",
+    "proofs": [
+      "four_books",
+      "first_minimum",
+      "continuous_minimum",
+      "pooled_minimum",
+      "separate_minimum",
+      "positive_machines"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉陈案第2段“身熱咳嗽”“自汗渴飲”、第14段“履夷出險” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉胡案第9段“熱勢較盛於前”、第21段“溫邪雖退” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第75段“舌黃身熱胸痞”、第78段“先寒後熱”、第80段“寒退熱存” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "非负矩阵没有归一化要求。未验证独立患者或临床转移概率。"
+    ]
+  },
+  {
+    "module": "HistoryCertificate",
+    "chapter": "病史恢复的维数证书.md",
+    "question": "若只传一个离散标记，恢复全部续诊支持或相对频率至少需要多少种状态？",
+    "status": "已证明",
+    "assumptions": [
+      "计入空病史，未见病史另计。频率按同一门同一前缀下各后缀次数归一化。"
+    ],
+    "result": "四门去疑合查支持54种、频率55种，分门两者均67种。原两门合查均47种，四门原序合查均58种。已核对等价关系、代表覆盖和任意充分编码的下界。",
+    "proofs": [
+      "compare_rows",
+      "state_iff",
+      "classes",
+      "observed_iff",
+      "state_certificate",
+      "pooled_states",
+      "separate_states",
+      "first_states",
+      "continuous_states"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉陈案第2段“身熱咳嗽”“自汗渴飲”、第14段“履夷出險” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉胡案第9段“熱勢較盛於前”、第21段“溫邪雖退” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第75段“舌黃身熱胸痞”、第78段“先寒後熱”、第80段“寒退熱存” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "仅计当前固定书面资料的已见历史。最少回看字段的全部极小组仍由另章程序枚举。"
+    ]
+  },
+  {
+    "module": "HistoryCertificate",
+    "chapter": "病史恢复的维数证书.md",
+    "question": "同一病史能否用张、王两门的两个后缀次数，恢复吴书伤寒门的一个后缀次数？",
+    "status": "已证明",
+    "assumptions": [
+      "保留七处去疑断点。x为热汗皆未定，p为热肯定汗未定，q为热汗皆肯定。每一后缀均须在段末恰好结束。"
+    ],
+    "result": "对任意已见或未见病史，伤寒门后缀p的次数等于张书后缀q接六次x的次数乘二，再加王书后缀p接四次x的次数。",
+    "proofs": [
+      "cross_book"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉陈案第2段“身熱咳嗽”“自汗渴飲”、第14段“履夷出險” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉胡案第9段“熱勢較盛於前”、第21段“溫邪雖退” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第75段“舌黃身熱胸痞”、第78段“先寒後熱”、第80段“寒退熱存” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "等式只联系固定切割表的书面记录，不能解释病机或因果。"
+    ]
+  },
+  {
+    "module": "HistoryCertificate",
+    "chapter": "病史恢复的维数证书.md",
+    "question": "分门恢复等式是否在保留伤寒门原序时仍成立？",
+    "status": "已反驳",
+    "assumptions": [
+      "保留同一批判读和后缀问题，只撤去七处断点。"
+    ],
+    "result": "空病史时，伤寒门第78、80段从两段合为一段，恰一诊有热而汗未定的段数从2变为0。张、王两列给出的右侧仍为2。",
+    "proofs": [
+      "cross_lost"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉陈案第2段“身熱咳嗽”“自汗渴飲”、第14段“履夷出險” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉胡案第9段“熱勢較盛於前”、第21段“溫邪雖退” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第75段“舌黃身熱胸痞”、第78段“先寒後熱”、第80段“寒退熱存” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "原书连续性仍有疑点。该反例不足以判定两段一定分属不同病程。"
+    ]
+  }
+]

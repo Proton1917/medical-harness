@@ -1,0 +1,295 @@
+[
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "同时保持两种纵长、共同的大径比与分段小计，哪些数可恢复？",
+    "status": "已证明",
+    "assumptions": [
+      "四行按胃、小肠、回肠、广肠次序，纵长和横径分别量取",
+      "用正有理比，径用一寸六十格，容量用一合二十四格",
+      "口至胃段与胃以下不重计，后段小肠小计与首答相同"
+    ],
+    "result": "小肠长须为 3200 分，胃定大径比为 3，后三径依次为 50、80、160 个横向单位，后段小肠水为 1528 个容量格。反向赋值同时成立。",
+    "proofs": [
+      "source_rows",
+      "ratio_iff",
+      "joint_rows",
+      "joint_witness"
+    ],
+    "local": [
+      "LS30.7",
+      "LS30.8",
+      "LS30.11",
+      "LS30.12",
+      "NJ42.3",
+      "LS30.6",
+      "LS30.9",
+      "LS30.13",
+      "NJ42.5",
+      "NJ42.6"
+    ],
+    "sources": [
+      "《难经集注》卷四四十二难杨注，四部丛刊本卷四 3b 至 4a，项目已核“三分有二為太半。有一為少半。” https://www.kanripo.org/text/KR3e0003/004#004-3b",
+      "《针灸甲乙经》文渊阁本卷二《骨度肠度肠胃所受》第七“長三丈二尺（一作三尺）” https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《难经本义》四十二难，项目校读 NJ.250.1 所据中医笈成电子本“水六升三合合之大半” https://jicheng.tw/tcm/book/難經本義/index.html"
+    ],
+    "limits": [
+      "按采用的长度与分数读法。围数的测法、真圆断面、实测精度均未定。未将所列总量强作求和结果。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "按长度对齐后，能否只靠方向词恢复小肠和回肠的回向？",
+    "status": "已反驳",
+    "assumptions": [
+      "采用同一组纵长，把左环和左右回试作同一种方向，要求翻译对两行相同"
+    ],
+    "result": "按四个互异长度配行有唯一解，两个左环分别遇左回与右回，同一个方向函数不能兼顾。保留部位可分记。",
+    "proofs": [
+      "match_length",
+      "direction_test"
+    ],
+    "local": [
+      "LS30.8",
+      "NJ42.3",
+      "NJ42.5",
+      "NJ42.6"
+    ],
+    "sources": [],
+    "limits": [
+      "未证回肠与大肠、广肠与肛门同义。左环还可能指位置或起处。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "骨度与本藏的长短判断何时能用同一个参照？",
+    "status": "已证明",
+    "assumptions": [
+      "同人同时对齐回肠与大肠的纵长，长短相对同一正整数参照",
+      "天枢至横骨按分计，只取两篇触发长短的条件"
+    ],
+    "result": "能配出长度，恰要求超过 65 分或皮缓且腹里大这一组，和不足 65 分或皮急这一组不同时成立。阈值本身不决定个体长度。",
+    "proofs": [
+      "relative_iff",
+      "relative_release"
+    ],
+    "local": [
+      "LS13.17",
+      "LS13.18",
+      "LS47.15",
+      "LS47.16",
+      "NJ42.3",
+      "NJ42.5"
+    ],
+    "sources": [],
+    "limits": [
+      "未对齐厚薄、缓急本身或小肠，亦未给出人体共同比例。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "按长度乘径方推所列受量，可以少于四个系数吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "以四段明列小计为量，系数为有理数，长、径单位和径的含义在各行固定"
+    ],
+    "result": "任意分组能用同组同系数恢复各行，恰要求组内交叉乘积相等。明列四段两两不等，三组不够，四组有见证。",
+    "proofs": [
+      "fit_iff",
+      "coefficients",
+      "four_required"
+    ],
+    "local": [
+      "LS30.7",
+      "LS30.8",
+      "LS30.11",
+      "LS30.12",
+      "NJ42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "每行单设系数没有独立预测力。未限定所有可能的几何函数。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "只要求每寸所受随径不减，所有可行分组与所允许的小肠受量是什么？",
+    "status": "已证明",
+    "assumptions": [
+      "纵长用寸，采用径数主读，单位容量为一合二十四分之一，维持另三段小计",
+      "同组允许任意非减函数"
+    ],
+    "result": "完整表能配出函数恰要求小肠、回肠分组不同。单组时若放开小肠受量，全部可能值为 0 到 6400 格，所列 7288 格超出 37 合。两行逆序对所试长度、直径和小肠水量异读仍成立。",
+    "proofs": [
+      "lower_le",
+      "curve_iff",
+      "rate_exact",
+      "two_groups",
+      "pair_releases",
+      "small_range",
+      "robust_order",
+      "water_range"
+    ],
+    "local": [
+      "LS30.7",
+      "LS30.8",
+      "LS30.11",
+      "LS30.12",
+      "NJ42.3",
+      "NJ42.5"
+    ],
+    "sources": [],
+    "limits": [
+      "未据分组构造生理类型。异读包络只用于反证。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "只撤小肠小计，九斗与八斗两种总数能否通过非减检验？",
+    "status": "已证明",
+    "assumptions": [
+      "精确求和，另三段和长度径数固定，仅小肠小计可变，四行共用同一非减函数"
+    ],
+    "result": "总量可行范围为 14835 至 21235 格。九斗正文及复算数均超界。八斗异文需小肠 6192 格，若水不变则谷须为 194 又 1/3 合，异于原列 240 合。",
+    "proofs": [
+      "total_range",
+      "variant_trial"
+    ],
+    "local": [
+      "LS30.7",
+      "LS30.8",
+      "LS30.11",
+      "LS30.12",
+      "NJ42.3",
+      "LS30.13"
+    ],
+    "sources": [],
+    "limits": [
+      "八斗异文通过本项不等于校勘成立。未按太素另一组分项重建。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "胃中留量、肠胃合存和各段同时全满能否相互替换？",
+    "status": "已反驳",
+    "assumptions": [
+      "同人同时胃与肠胃合存各为谷 4800、水 3600 格，分量非负可加",
+      "另试胃已空、三段容量按列数且只限总量"
+    ],
+    "result": "起初两处留量同值强制肠中两项为零。无损转入后小肠可分配 1965 至 7288 格。三肠同时全满要求另给入 5323 格再加损失量。",
+    "proofs": [
+      "initial_stock",
+      "distribution",
+      "first_part",
+      "transfer_range",
+      "all_full",
+      "fill_trials"
+    ],
+    "local": [
+      "LS30.11",
+      "LS30.12",
+      "LS30.13",
+      "NJ42.3",
+      "NJ42.9",
+      "SW08.62"
+    ],
+    "sources": [],
+    "limits": [
+      "实、满、虚未作无条件数值翻译，转入仅查末态容量。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "广肠未列水量，能否同时满足回肠系数和分量守恒？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "广肠另容水 w 格，谷水不可换占，胃中留量无损全部转入三肠",
+      "回肠与广肠须共用长乘径方的系数，基准容量格为一合二十四分之一"
+    ],
+    "result": "几何要求 w 为 5，分量要求 w 至少为 272。各自可行，合用无解，任意整数倍细分仍矛盾。后段另两种水量读法把门槛改成 240 或 312 格。",
+    "proofs": [
+      "missing_water",
+      "separate_iff",
+      "component_threshold",
+      "geometry_and_transfer",
+      "different_water",
+      "refined_obstruction"
+    ],
+    "local": [
+      "LS30.11",
+      "LS30.12",
+      "LS30.13",
+      "NJ42.3",
+      "NJ42.9",
+      "NJ42.5"
+    ],
+    "sources": [],
+    "limits": [
+      "w 未由经文给出，保留水谷换占或先有排出的不同问题。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "已知每次排出总量，能否决定随后胃中余量可否全入肠？",
+    "status": "前提不足",
+    "assumptions": [
+      "七日十四次，每次扣 600 格，谷水分别守恒，无补入及其他损耗",
+      "沿用分量上限，广肠另容水 w 格，问每个时点的容量可行性"
+    ],
+    "result": "第 k 次累计水量 r 的界内每个整数都可延成完整历史。转入恰需 r 加 w 至少 272 格。若 w 小于 272，第 1 至 8 次都有可和不可两支，第 9 次后含当次每条历史均可。",
+    "proofs": [
+      "trajectory",
+      "at_time",
+      "transfer_quantifiers",
+      "same_total_two_histories"
+    ],
+    "local": [
+      "LS30.11",
+      "LS30.12",
+      "LS30.13",
+      "NJ42.8",
+      "NJ42.9"
+    ],
+    "sources": [],
+    "limits": [
+      "没有真实排出比例、时长或转运速度依据。不能由账面耗尽推出死亡。"
+    ]
+  },
+  {
+    "module": "VolumeGeometry",
+    "chapter": "形量与容量.md",
+    "question": "哪些逐次记录恰够回答所有时点及所有广肠容水量的联合问题？",
+    "status": "已证明",
+    "assumptions": [
+      "十四次账的总量和各分量守恒，每次累计水量可单独读取",
+      "固定一条历史后同时检验所有非负整数 w，读数取累计排水与 272 的较小者"
+    ],
+    "result": "全部答案相同恰等于前八次截断读数相同。从零开始不减且不超过 272 的前八次序列全部可延，逐撤任一处都有两条其余处相同、该次答案相反的完整历史。",
+    "proofs": [
+      "all_supplies",
+      "prefix_iff",
+      "each_needed"
+    ],
+    "local": [
+      "LS30.11",
+      "LS30.12",
+      "LS30.13",
+      "NJ42.8",
+      "NJ42.9"
+    ],
+    "sources": [
+      "OpenAI, Simultaneous adelic comparison and arithmetic tensor geometry, 2026-12-14 版，第 4.2 至 4.3 节“Supply and the cut rule”，只借用所有扩展下比较读数的提问方法 https://github.com/openai/math/blob/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf#page=36"
+    ],
+    "limits": [
+      "最少只针对这些逐次读数。未涉及独立临床检验次数或所有可能的编码。"
+    ]
+  }
+]

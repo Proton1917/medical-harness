@@ -1,0 +1,263 @@
+[
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "两处“中風”命名依据和 WHO 的证、病、症能同时取哪些值？",
+    "status": "已证明",
+    "assumptions": [
+      "另有太阳病与阳明病两处背景的独立依据。第2条取发热、汗出、恶风、脉缓，第190条取能食。",
+      "1399取前两句，1758取首句的三项析取。第1条浮是否供本诊使用、delayed是否按缓、cold/wind是否须并见三项各固定一读。",
+      "1758首句的hemiplegia按803的身体一侧不能自主运动读。相同表现只在同人同次同义时共用。"
+    ],
+    "result": "设A为第2条条件齐，P为1399描述齐，D为1758首句至少一项出现，Y为803。必有Y推出D。缓合读且寒风并见时P推出A。浮已给、缓合读且寒风任选时A推出P。三种限制合起来足够，能食另取。各读法下五项联合答案恰有18或24种。若只知D，Y可真可假。",
+    "proofs": [
+      "exact_image",
+      "exact_domain",
+      "retains",
+      "symptom_direction"
+    ],
+    "local": [
+      "SH05A.2",
+      "SH05A.3",
+      "SH08B.5",
+      "JG05.2"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 546–551、803、1399、1758，第77、178、244页，“半身不遂”“太阳中风证”“中风病”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "结论针对指定描述，未据此确诊或赋予ICD编码。未假定所有补全都在临床出现。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "第2条的命名条件和1399能双向推出吗？连同第190条及1758能否成组互算？",
+    "status": "已反驳",
+    "assumptions": [
+      "另有太阳病与阳明病两处背景的独立依据。第2条取发热、汗出、恶风、脉缓，第190条取能食。",
+      "1399取前两句，1758取首句的三项析取。第1条浮是否供本诊使用、delayed是否按缓、cold/wind是否须并见三项各固定一读。"
+    ],
+    "result": "三个开关按浮已给、缓合读、寒风并见排列。前件全域上第2条条件保证1399恰限于110，反向恰限于011、111。两个方向不能同立。整组互算在八读中均失败。",
+    "proofs": [
+      "directions",
+      "no_translation"
+    ],
+    "local": [
+      "SH05A.2",
+      "SH05A.3",
+      "SH08B.5"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 1399、1758，第178、244页，“Taiyang wind attack pattern”“Wind stroke”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "未穷尽异本和其他观察协议。没有从本题推断同一人不能兼有两类判断。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "只保留合并的“中风”和两个现代描述结果，还要几个附记值才能保存古典来源？",
+    "status": "已证明",
+    "assumptions": [
+      "另有太阳病与阳明病两处背景的独立依据。第2条取发热、汗出、恶风、脉缓，第190条取能食。",
+      "1399取前两句，1758取首句的三项析取。第1条浮是否供本诊使用、delayed是否按缓、cold/wind是否须并见三项各固定一读。",
+      "合并时只记两条“中風”前件是否至少一条满足，允许两条同时有据。"
+    ],
+    "result": "仅太阳、仅阳明、两者俱全三种来源可共享同一现代向量。任何二值附记都不足，三值附记加上合并位可以完整解码。",
+    "proofs": [
+      "three_enough",
+      "two_insufficient"
+    ],
+    "local": [
+      "SH05A.2",
+      "SH05A.3",
+      "SH08B.5"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 1399、1758，第178、244页，“Taiyang wind attack pattern”“Wind stroke”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "附记保存的是出处，不允许用作观察或病机依据。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "只准补查原始记录栏时，能恢复对方整组判断的最少信息是什么？",
+    "status": "已证明",
+    "assumptions": [
+      "另有太阳病与阳明病两处背景的独立依据。第2条取发热、汗出、恶风、脉缓，第190条取能食。",
+      "1399取前两句，1758取首句的三项析取。第1条浮是否供本诊使用、delayed是否按缓、cold/wind是否须并见三项各固定一读。",
+      "补问栏预先固定，所有允许记录共用同一解码。合读时缓与delayed只计一栏，按缓取值。"
+    ],
+    "result": "每个方向和读法均有唯一最小栏组。基准读法正向九栏、反向五栏。浮已给且缓合读时，若寒风任选则正向七栏、反向只需恶风与能食。若要求并见则正向只需恶寒及1758三项，反向五栏。正文列出八组上下界及逐撤见证。",
+    "proofs": [
+      "forward_minimum",
+      "backward_minimum",
+      "least",
+      "forward_ok",
+      "backward_ok",
+      "forward_pairs",
+      "backward_pairs"
+    ],
+    "local": [
+      "SH05A.2",
+      "SH05A.3",
+      "SH08B.5"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 803、1399、1758，第77、178、244页，“半身不遂”“太阳中风证”“中风病”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "全体栏指文中11种记录。可变问序、检查费用和有误差的测量未纳入本界。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "完整观察能否独自裁定1399中的cold/wind和delayed应怎样读？",
+    "status": "前提不足",
+    "assumptions": [
+      "同一条记录给发热、汗出、恶风、浮、缓和delayed，明确不恶寒。",
+      "889浮脉、891迟脉、907缓脉分列。1399的delayed未写脉候编号。"
+    ],
+    "result": "即使两处脉候值都已对齐，斜线取任一或并见仍得相反的匹配结果。事件信息不能替代读法证据。delayed与古文脉缓的等价未定。",
+    "proofs": [
+      "slash_open",
+      "directions"
+    ],
+    "local": [
+      "SH05A.2",
+      "SH05A.3"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 727–728、889、891、907、1399，第69、88–91、178页，“aversion to cold/wind”“superficial and delayed”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "斜线并见只作敏感性试验，未建立独立的delayed测量阈值。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "古典命名允许别的依据时，前件之间的包含还能原样传给名称吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "另有太阳病与阳明病两处背景的独立依据。第2条取发热、汗出、恶风、脉缓，第190条取能食。",
+      "1399取前两句，1758取首句的三项析取。第1条浮是否供本诊使用、delayed是否按缓、cold/wind是否须并见三项各固定一读。",
+      "三条命名律只给充分条件，不另强加阳明中风与中寒互斥。"
+    ],
+    "result": "阳明两名至少一个为真，半身不遂保证1758首句有一项，缓合读且寒风并见时1399条件保证太阳中风名，三项限制合起来足够。前件层110中的正向包含到名称层即失效。原表128组基本观察全有解，另给三名肯否的1024组中496组相容。加浮投射后分别为64和248组。",
+    "proofs": [
+      "names_image",
+      "names_open"
+    ],
+    "local": [
+      "SH05A.2",
+      "SH05A.3",
+      "SH08B.5"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 803、1399、1758，第77、178、244页，“半身不遂”“太阳中风证”“中风病”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "肯定命名仍可由本组以外的依据给出。未以未触发推成明否。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "若保留第38条例，要求原称太阳中风同次必转入1399且必有汗，会发生什么？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "保留第38条首句的太阳中风范围及无汗，汗的记录同诊同义。",
+      "另试每次见该范围都转入1399，且转入必有汗。"
+    ],
+    "result": "四项合用矛盾，逐项撤去均有见证。正式表增加范围必汗的必要后果，128组基本观察仍全有解，原有496个有解命名组合只余368个，第38条首句完整前件受阻。另核16处非命名原称，只有第38条明确抵触汗出。第231条“不得汗”若另作无汗则多一处。",
+    "proofs": [
+      "conflict38",
+      "without_sweat"
+    ],
+    "local": [
+      "SH05A.3",
+      "SH08B.5",
+      "SH05B.1",
+      "SH06A.22",
+      "SH06B.53",
+      "SH06C.30",
+      "SH06C.41",
+      "SH06D.21",
+      "SH07A.34",
+      "SH07A.35",
+      "SH07B.3",
+      "SH07B.22",
+      "SH08B.4",
+      "SH08D.14",
+      "SH09.3",
+      "SH10.4",
+      "SH11A.11",
+      "SH12A.3"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 1399，第178页，“fever, aversion to cold/wind and sweating”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "只排除所试无例外转用。16处按首段投影，非独立病历，未判定实际临床共现。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "1758中的hemiplegia换成同名1761义，会改变判断和最少补证吗？",
+    "status": "已证明",
+    "assumptions": [
+      "主读取803的半身不遂。替代读取1761描述，分列独立既往中风、舌强、废用性肌萎缩三项。",
+      "在指定逻辑域中不额外限制六项表现和病史的组合。"
+    ],
+    "result": "两读一致恰在另有昏厥或口眼偏斜，或半身不遂与三项合取同值时。64种逻辑组合中7种仅主读满足，1种仅替代读满足。正向每组把半身不遂换成三栏，净增两栏，反向不变。",
+    "proofs": [
+      "agree_iff",
+      "different_senses",
+      "replacement_minimum",
+      "project_embed",
+      "alternative_minima"
+    ],
+    "local": [
+      "JG05.2",
+      "JG05.35",
+      "LS19.36"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 803、1758、1761，第77、244页，两条英文主名均为“Hemiplegia”，中文分别为“半身不遂”“风痱”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "首句优先按表现读，末句所列病种不强行同义。未把“痱”或“口不能言”直接当作舌强及废用性肌萎缩。"
+    ]
+  },
+  {
+    "module": "Coding",
+    "chapter": "病证分类标准与原词.md",
+    "question": "已知每诊的古典命名条件和1399描述，能否恢复整段曾见1758首句表现的判断及具体诊次？",
+    "status": "已证明",
+    "assumptions": [
+      "诊次集任意，不预设跨诊依赖。1758首句按突然昏厥、半身不遂、眼与口角偏斜中至少一项取值。"
+    ],
+    "result": "逐栏预先选定的补证足够判断整段是否曾见，恰当且仅当每诊这三栏都保留。任漏一栏都有反例。整段曾见也不能倒推出某一具体诊次曾见。",
+    "proofs": [
+      "episode_minimum",
+      "episode_not_visit"
+    ],
+    "local": [
+      "SH05A.3",
+      "SH08B.5"
+    ],
+    "sources": [
+      "World Health Organization. WHO international standard terminologies on traditional Chinese medicine, 2022, ISBN 978-92-4-004232-2，第2章 WGM2 548、549、1399、1758，第49、178、244页，“in a certain stage”“The whole process”。 https://iris.who.int/handle/10665/352306"
+    ],
+    "limits": [
+      "存在性问项只描述所给诊次。不对漏诊时段、连续病程或疾病的全过程作出诊断。"
+    ]
+  }
+]

@@ -1,0 +1,337 @@
+[
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "营气与夜卫走过五脏，能否合用一个仍能区分脏位的下一站读数？",
+    "status": "已反驳",
+    "assumptions": [
+      "营气按十二正经中有明确五脏所属的阴经取标记，心主、督脉另存。",
+      "夜卫取足少阴入肾后的五脏次序，两路从同一脏起问。"
+    ],
+    "result": "夜卫五条边和五十三难传所胜的脏位相同。营气与夜卫的五个后继全部不同。对任何值域，同时保留两路下一脏的同一读数必为常量。",
+    "proofs": [
+      "Travel.itineraries",
+      "Travel.night_from_relations",
+      "Travel.collapsed"
+    ],
+    "local": [
+      "LS15.6",
+      "LS10.3",
+      "LS10.14",
+      "NJ22.8",
+      "LS74.28",
+      "NJ53.3"
+    ],
+    "sources": [],
+    "limits": [
+      "仅比脏位次序，不传递预后。营气所经的全部部位另有分支。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "保留何种次序足以复原两条五脏路径？",
+    "status": "已证明",
+    "assumptions": [
+      "每次固定一路，按五脏标记的接续数计步。"
+    ],
+    "result": "连续两个位置唯一确定路别与起点并恢复任意长的投影路径。隔五步两路必同，余二时心肾同，余三时肝肺同，余一或四均不同。",
+    "proofs": [
+      "Travel.all_walks",
+      "Travel.periodic",
+      "Travel.distinguish",
+      "Travel.sampled"
+    ],
+    "local": [
+      "LS15.6",
+      "LS74.26",
+      "LS74.28",
+      "NJ22.8"
+    ],
+    "sources": [],
+    "limits": [
+      "标记间隔没有换算为时刻、宿分或长度。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "能从所藏、所舍与所主确定神气血形志五问的脏位吗？",
+    "status": "已证明",
+    "assumptions": [
+      "五问一一配五脏。形先不限脏位，其余须在本神所藏或所舍中同名。",
+      "形取对应脏所主作为所藏预测。"
+    ],
+    "result": "心肺肝脾肾依次唯一。撤四个具名条件中的任一个均可和形换位。五个所藏预测与调经论答语相符。每个原脏腑经络模型恰有一种扩充。",
+    "proofs": [
+      "inheritance",
+      "possibilities",
+      "solution",
+      "missing_anchor",
+      "held_storage",
+      "exact_extension",
+      "old_models",
+      "each_topic"
+    ],
+    "local": [
+      "LS08.6",
+      "SW21.46",
+      "SW21.47",
+      "SW62.6",
+      "SW62.8",
+      "NJ30.18",
+      "NJ42.4"
+    ],
+    "sources": [],
+    "limits": [
+      "只接脏位，不由所舍推出受伤或实际病人虚实。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "既已确定五问配属，十组虚实表现可以逐组互换吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "对齐虚与不足、实与有余。按原题保留泾与经，四支按四肢显示。"
+    ],
+    "result": "十组完整病候只合五组。腹胀在调经论形、志两组有余下出现，本神肾实只作胀，不能补部位。",
+    "proofs": [
+      "old_replies",
+      "held_signs",
+      "menus"
+    ],
+    "local": [
+      "LS08.6",
+      "SW62.10",
+      "SW62.16",
+      "SW62.22",
+      "SW62.28",
+      "SW62.34"
+    ],
+    "sources": [],
+    "limits": [
+      "文字差别不能判定一篇肯定另一篇否定。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "不同切词下，哪些病候可在任意联合状态保持，何时能反向恢复五问？",
+    "status": "已证明",
+    "assumptions": [
+      "候选只取两表实际出现的词，逐词比较全部行的正向要求。",
+      "逆向另从每篇仅出现一次且方向相同的词选证，不预给脏位。"
+    ],
+    "result": "按支肢是否合读、气项是否依顿号分读，最大共同词表分别有5、6、6、7项。最多留一问全无选词时唯一复原配对。两个开关都关则气、形可交换。",
+    "proofs": [
+      "support_iff",
+      "maximum",
+      "all_states",
+      "disjoint_words",
+      "comparison",
+      "recover_iff",
+      "alternatives",
+      "selectable",
+      "unbiased",
+      "recover_direct",
+      "Observation.tests"
+    ],
+    "local": [
+      "LS08.6",
+      "SW62.10",
+      "SW62.16",
+      "SW62.22",
+      "SW62.28",
+      "SW62.34"
+    ],
+    "sources": [],
+    "limits": [
+      "限指定问题及词项，选词的独立性只及不使用脏位答案。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "将意志思虑智的进程投向七神所藏，能还原哪一步？",
+    "status": "已证明",
+    "assumptions": [
+      "把连续活动读作此前各步均已发生，不设每人必经五步。"
+    ],
+    "result": "保留七神原名能知道是否已及意、志、智，补问思、虑两步缺一不可。只记所涉脏位时，智与意同属脾，连是否至智也不能恢复。",
+    "proofs": [
+      "roles",
+      "stages_exact",
+      "mind_projections",
+      "need_thought"
+    ],
+    "local": [
+      "LS08.3",
+      "NJ30.18"
+    ],
+    "sources": [],
+    "limits": [
+      "不引入现代意识量表，不解释其他心智活动的时长。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "气血与营卫的局部配对可替换到所有所舍问题吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "三十、三十二难按营卫对齐。再试将血投到营，气投到卫。"
+    ],
+    "result": "脉内外可还原两路，膈上不可。若血与营同码，血舍魂、荣舍意失去区别。补证能区分肝脾恰好足够，所主是否肉即一例。",
+    "proofs": [
+      "circulation",
+      "houses_iff",
+      "blood_cannot_replace",
+      "repair",
+      "tissue_question"
+    ],
+    "local": [
+      "NJ30.3",
+      "NJ30.9",
+      "LS15.14",
+      "LS08.6",
+      "SW21.47",
+      "SW42.31"
+    ],
+    "sources": [],
+    "limits": [
+      "没有把其他气、血语境一律代换，未认定温病分层与两路同义。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "两精相搏与两神相搏都按严格生成并双向认作同一事件，有无解释？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "两句各自取两输入严格先于输出，分别把所得精与神接回对方的一个输入。"
+    ],
+    "result": "四项合用形成严格闭路，撤任一项有模型。只将所得精接作另句输入之一，另可并存精先身、精先脑髓及天年五项，且有不同内部时点。",
+    "proofs": [
+      "birth_exact",
+      "development_image",
+      "varied_birth"
+    ],
+    "local": [
+      "LS08.3",
+      "LS30.2",
+      "LS10.2",
+      "LS50.16",
+      "SW08.36"
+    ],
+    "sources": [],
+    "limits": [
+      "先后与事件对齐是试设，原句未裁定同一对人或同一代。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "注肺脉和血和后注经脉可共用一次到达吗？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "顺行且血和、溢、皆盈，试把前注严格置于化血前，后注不早于化血，另要求两注同次。"
+    ],
+    "result": "三项合用冲突，逐撤均可满足。分次时按所列七事件的整数次序，中焦受气至化血至少三格，化血到注经脉至少两格。任何严格三时序放细三倍即可扩充。",
+    "proofs": [
+      "passage_image",
+      "preserving_order",
+      "two_entries"
+    ],
+    "local": [
+      "LS15.17",
+      "LS30.2",
+      "LS71.2",
+      "LS81.2",
+      "SW62.48"
+    ],
+    "sources": [],
+    "limits": [
+      "格是序号。未给正常、病时通用的速度或绝对时间。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "卫不入脉能否直接推广到营卫稽留的病时？",
+    "status": "前提不足",
+    "assumptions": [
+      "另试把稽留分读至卫气本身，且与痹论的脉内同义。"
+    ],
+    "result": "排除入脉与要求在内两组人时部位必须不交，此条件也足够。限定平时有模型，排除扩到同次稽留则无模型。",
+    "proofs": [
+      "guard_scope",
+      "sick_and_well"
+    ],
+    "local": [
+      "SW42.31",
+      "LS15.14",
+      "LS81.4"
+    ],
+    "sources": [],
+    "limits": [
+      "经脉之中和入脉的具体关系未由字面裁定。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "决气五组脱候能反向认出本表哪些前件被启用吗？",
+    "status": "已证明",
+    "assumptions": [
+      "只读本表强制写出的候，允许多个脱候前件合用。"
+    ],
+    "result": "十二项分属五组，旧表五个代表词足以恢复五个前件的联合启用。脉空虚属血脱，不能补造脉脱。",
+    "proofs": [
+      "Observation.anchors",
+      "Observation.diagnostic_word",
+      "Observation.consequences_exact"
+    ],
+    "local": [
+      "LS30.2",
+      "LS30.3",
+      "LS30.4"
+    ],
+    "sources": [],
+    "limits": [
+      "仅限规则要求的记录，病人实见另验。"
+    ]
+  },
+  {
+    "module": "Spirit",
+    "chapter": "精气营卫与形神.md",
+    "question": "同见腠理开与汗大泄，能反推津脱吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "将热境列出的整组表现用作独立条件后果。允许其他原因和未记，明否限同人同次。"
+    ],
+    "result": "两项都被热境覆盖，有无津脱容许的整组观察相同。另给明确不见汗大泄则排除该次津脱。四肢不用也可分别见于运化不行及脾气虚的说明中。",
+    "proofs": [
+      "Observation.compatible_iff",
+      "Observation.no_denials",
+      "Observation.same_heat",
+      "Observation.hidden_loss",
+      "Observation.cold_contrast",
+      "Observation.weakness"
+    ],
+    "local": [
+      "LS30.3",
+      "LS74.21",
+      "LS33.15",
+      "LS08.6",
+      "SW29.6",
+      "SW29.7",
+      "SW62.28",
+      "JG05.47"
+    ],
+    "sources": [],
+    "limits": [
+      "未把热境原文的沉默当成无津脱，未据此作临床诊断或疗效判断。"
+    ]
+  }
+]

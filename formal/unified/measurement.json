@@ -1,0 +1,548 @@
+[
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "六经全留时，三篇和少阴两读最细能共享什么判断？",
+    "status": "已证明",
+    "assumptions": [
+      "每格分血、气两分量，问法不随篇名或经名改变",
+      "少阴另试五音五味一格反读"
+    ],
+    "result": "任意共同问题都经由是否血气皆多恢复。要保留完整读数，两读共同最大范围为太阳、少阳、阳明。相反两项读数和对齐构成极小冲突。",
+    "proofs": [
+      "finest_amount",
+      "amount_iff",
+      "robust_names",
+      "alignment_core"
+    ],
+    "local": [
+      "SW21.51",
+      "LS64.23",
+      "LS78.8"
+    ],
+    "sources": [],
+    "limits": [
+      "限出现的三种读数，未识别实际血气量。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "肠胃六项、正文总数和精确求和能否同时成立？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "一合二十四格，大半取十六格",
+      "六分量各列一次，精确可加"
+    ],
+    "result": "分项22123格、原总数22120格。八条中撤任一条均有见证。总数余分换作十九格可合。",
+    "proofs": [
+      "capacity_core",
+      "whole_he"
+    ],
+    "local": [
+      "NJ42.3",
+      "LS30.11",
+      "LS30.12",
+      "LS30.13"
+    ],
+    "sources": [],
+    "limits": [
+      "不以三格差额确定容差，未判定传误原因。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "独立区间求和与共享余分能否同法处理？",
+    "status": "已反驳",
+    "assumptions": [
+      "格点为非负整数",
+      "独立区间与同一余分分别检验"
+    ],
+    "result": "独立时从总数区间反向构造分配。共享同一余分时，两包络相交仍无解。",
+    "proofs": [
+      "split_iff",
+      "band_exact",
+      "joint_band",
+      "dependent_fraction",
+      "free_radius"
+    ],
+    "local": [
+      "NJ42.3",
+      "LS30.12",
+      "LS30.13"
+    ],
+    "sources": [],
+    "limits": [
+      "区间重叠不保证依赖变量同取。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "小肠总数与约数能唯一给出谷水分量吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "前段其余量固定，强只表示超过",
+      "与八斗本总数另行联立"
+    ],
+    "result": "只知7288格有多种拆分。若另给水1528格则谷5760格。八斗本加可加性独立强制谷量194又三分之一合。",
+    "proofs": [
+      "grouped_iff",
+      "grouping_loss",
+      "vague_grain",
+      "eight_dou"
+    ],
+    "local": [
+      "NJ42.3",
+      "LS30.12"
+    ],
+    "sources": [
+      "《难经古义》四十二难“予私疑小腸二斗四升當是一斗九升強”，据项目算术校勘文献转引 https://jicheng.tw/tcm/book/難經古義/index.html"
+    ],
+    "limits": [
+      "疑读不据此改字。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "渐多能确定每一日痏数吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "初一、初二、十五、十六按四个明数",
+      "逐日严格增加与不减少分读"
+    ],
+    "result": "严格读唯一。弱读在初三至十四各日分别可取二至十五的任一整数，同一序列仍受次序约束。",
+    "proofs": [
+      "forced_count",
+      "lunar_examples",
+      "lunar_strict",
+      "weak_count"
+    ],
+    "local": [
+      "SW63.13"
+    ],
+    "sources": [],
+    "limits": [
+      "不外推十七日以后及气盛衰调整。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "复刺能否沿用异人、异次和未记病已的结果？",
+    "status": "已证明",
+    "assumptions": [
+      "同人同病程的较晚复议，按当时疼痛侧及月日",
+      "限十五、十六两明数"
+    ],
+    "result": "反侧、时序及身份须符合。明确病已排除继续。未记容许病已和不已。",
+    "proofs": [
+      "repeat_iff",
+      "repeat_examples"
+    ],
+    "local": [
+      "SW63.13"
+    ],
+    "sources": [],
+    "limits": [
+      "建议未必实施，仅限所引痹证。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "巨刺取右如何跨篇转用？",
+    "status": "已证明",
+    "assumptions": [
+      "同人同次巨刺，左按疼痛侧解",
+      "仅左痛、右脉病、手法对应三个开关"
+    ],
+    "result": "八组中三项齐备才有此路径。只知左侧资料存在两种所取判断模型。",
+    "proofs": [
+      "pain_route",
+      "side_open"
+    ],
+    "local": [
+      "SW62.71",
+      "LS04.27"
+    ],
+    "sources": [],
+    "limits": [
+      "患者同一为外加前提。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "针灸经脉与计量.md",
+    "question": "部位、补泻和深留数量可以互换吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "限手心主心病假例与经水中度六条分别查验"
+    ],
+    "result": "四组心病例不能只留穴位或补泻。六条足经表的深留次序相同，不能用恒定有理比例换算。",
+    "proofs": [
+      "heart_cases",
+      "need_both",
+      "foot_order"
+    ],
+    "local": [
+      "NJ78.6",
+      "LS11.35",
+      "LS11.37"
+    ],
+    "sources": [],
+    "limits": [
+      "不推出实际治疗方案。"
+    ]
+  },
+  {
+    "module": "Points",
+    "chapter": "取穴与量度.md",
+    "question": "两本足阳明及股十五名能否与原、合和左右计数同立？",
+    "status": "已证明",
+    "assumptions": [
+      "同篇冲阳、解谿按邻穴和角色对读",
+      "每名各配左右，原合分读"
+    ],
+    "result": "两本十五条数值与灸栏按名相符，左右得三十处。胃原冲阳与胃合三里可同立。",
+    "proofs": [
+      "editions",
+      "roles"
+    ],
+    "local": [
+      "SW56.29",
+      "SW60.37",
+      "NJ62.14",
+      "LS01.15",
+      "LS04.9"
+    ],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html"
+    ],
+    "limits": [
+      "总数不能单独证明逐穴两侧。"
+    ]
+  },
+  {
+    "module": "Points",
+    "chapter": "取穴与量度.md",
+    "question": "同一尺度下可以共享多少定位、刺深、留呼？",
+    "status": "已证明",
+    "assumptions": [
+      "膝至三里同段，足背方向对齐，针深共用分，留呼同单位",
+      "试将经水中度数逐穴对齐"
+    ],
+    "result": "比例被锚定。六分只合犊鼻、髀关，十呼只合冲阳，另八项缺呼数。神应经十项刺深五项吻合。",
+    "proofs": [
+      "locate_iff",
+      "exact_ranges",
+      "strongest",
+      "all_depths",
+      "joint_iff",
+      "joint_example"
+    ],
+    "local": [
+      "SW50.31",
+      "LS01.15",
+      "LS11.35",
+      "LS11.37"
+    ],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html"
+    ],
+    "limits": [
+      "未知可补不等于明载。未将中度数当普遍处方。"
+    ]
+  },
+  {
+    "module": "Points",
+    "chapter": "取穴与量度.md",
+    "question": "手三里、冲阳两段能否共用保序尺度？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同一对起讫点，手足同书共用严格保序尺",
+      "采用CM042陷谷字样"
+    ],
+    "result": "甲乙经二、三寸与神应经三、二寸顺序相反。四项原数逐撤可解。八段按比例有三个极大范围。",
+    "proofs": [
+      "scale_iff",
+      "ratio_ranges",
+      "segments",
+      "reversed_order",
+      "four_readings"
+    ],
+    "local": [],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html",
+      "《针灸大成》清康熙间李月桂德邻轩刻本等电子整理，卷三百穴法歌、胜玉歌注“家傳亦灸七壯” https://jicheng.tw/tcm/book/針灸大成/index.html"
+    ],
+    "limits": [
+      "不覆盖分部任意改变比例的假设。"
+    ]
+  },
+  {
+    "module": "Points",
+    "chapter": "取穴与量度.md",
+    "question": "仅据刺深能否恢复呼数及一经全部数？",
+    "status": "已反驳",
+    "assumptions": [
+      "不同读数的映射为单射"
+    ],
+    "result": "内庭冲阳同三分而留呼不同，陷谷三里同七呼而深度不同。",
+    "proofs": [
+      "obstruction",
+      "method_gap"
+    ],
+    "local": [
+      "LS11.35"
+    ],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html"
+    ],
+    "limits": [
+      "内庭异注与正文分读。"
+    ]
+  },
+  {
+    "module": "Points",
+    "chapter": "取穴与量度.md",
+    "question": "伏兔与阴市禁忌如何影响联合判断？",
+    "status": "已证明",
+    "assumptions": [
+      "区分数量、许可、禁令和传述",
+      "另试同一次唯一终判"
+    ],
+    "result": "伏兔须加由数量推出许可和同场合才与禁刺冲突。阴市禁、三壮、七壮任两种强作唯一终判均失败。",
+    "proofs": [
+      "scope_iff",
+      "yinshi",
+      "joint_iff",
+      "joint_example"
+    ],
+    "local": [],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html",
+      "《针灸大成》清康熙间李月桂德邻轩刻本等电子整理，卷三百穴法歌、胜玉歌注“家傳亦灸七壯” https://jicheng.tw/tcm/book/針灸大成/index.html"
+    ],
+    "limits": [
+      "未核验治疗效果或安全性。"
+    ]
+  },
+  {
+    "module": "Scales",
+    "chapter": "计量共享的局部与整体.md",
+    "question": "逐项可换算能否由一把尺同时达到？",
+    "status": "已反驳",
+    "assumptions": [
+      "正有理比例，以神应经为分母",
+      "共用八段距离和十项刺深"
+    ],
+    "result": "八段最小最大偏差5/13。十八项最小最大偏差31/49，唯一比例30/49。固定同尺偏差5/3。",
+    "proofs": [
+      "envelope",
+      "balanced",
+      "minimax",
+      "foot_bound",
+      "global_bound",
+      "anchored"
+    ],
+    "local": [],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html"
+    ],
+    "limits": [
+      "偏差只量化失败，不指定古籍容差。"
+    ]
+  },
+  {
+    "module": "Scales",
+    "chapter": "计量共享的局部与整体.md",
+    "question": "已知八段距离，还须哪两条才能恢复所有候选判定？",
+    "status": "已证明",
+    "assumptions": [
+      "问题为给定正比例和非负偏差候选能否通过全表"
+    ],
+    "result": "冲阳与巨虚上廉两刺深恰为必要且充分。共同增补后仍可替换。",
+    "proofs": [
+      "minimal",
+      "comparisons",
+      "two_more",
+      "stable"
+    ],
+    "local": [],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html",
+      "Simultaneous adelic comparison and arithmetic tensor geometry，2026-12-14，定理1.3与联合增量定义，仅借鉴同时检验思路。"
+    ],
+    "limits": [
+      "不恢复其余原始量。"
+    ]
+  },
+  {
+    "module": "Scales",
+    "chapter": "计量共享的局部与整体.md",
+    "question": "互逆换算的双向倍率上限如何判定？",
+    "status": "已证明",
+    "assumptions": [
+      "正有理倍率，同一对互逆比例"
+    ],
+    "result": "正反共用比例可行当且仅当9k²不小于40。交换分母单独优化得48/49。",
+    "proofs": [
+      "reverse_bound",
+      "bilateral_iff",
+      "bilateral_global"
+    ],
+    "local": [],
+    "sources": [
+      "《针灸甲乙经》文渊阁本卷三第二十七、三十三，卷五针灸禁忌第一（下） https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "《针灸甲乙经》CM042 同篇“去陷谷三寸” https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html"
+    ],
+    "limits": [
+      "未将实数界限当作有理取等点。"
+    ]
+  },
+  {
+    "module": "Precision",
+    "chapter": "观察精度与最强共同尺度.md",
+    "question": "骨度古数到折数可否用一个严格保序函数？",
+    "status": "已反驳",
+    "assumptions": [
+      "同一标准人，六个参照段分别开关"
+    ],
+    "result": "恰有乳间与胸腹上段、乳间与中段两个障碍。除乳间外五段及除上中段外四段均有严格保序扩充。",
+    "proofs": [
+      "source_anchors",
+      "maximal_ranges",
+      "first_strict",
+      "second_strict"
+    ],
+    "local": [
+      "LS13.17",
+      "LS13.18",
+      "LS13.20",
+      "LS13.21"
+    ],
+    "sources": [
+      "《类经图翼》明天启四年会稽张氏原刊本与文渊阁本电子整理，卷三骨度、同身寸说、中指同身寸法 https://jicheng.tw/tcm/book/類經圖翼/index.html"
+    ],
+    "limits": [
+      "胸腹对应起点未必同指。"
+    ]
+  },
+  {
+    "module": "Precision",
+    "chapter": "观察精度与最强共同尺度.md",
+    "question": "八个分部单位需量几项才能恢复？",
+    "status": "已证明",
+    "assumptions": [
+      "六段古数实长和折数同指，比例量取",
+      "只准直接量背长、眼距、指寸"
+    ],
+    "result": "六段恰需四种单位，补足背长、眼距、指寸可唯一扩充，去任一项都不足。",
+    "proofs": [
+      "extension",
+      "strict_units",
+      "three_measures"
+    ],
+    "local": [
+      "LS13.17",
+      "LS13.18",
+      "LS13.20",
+      "LS13.21"
+    ],
+    "sources": [
+      "《类经图翼》明天启四年会稽张氏原刊本与文渊阁本电子整理，卷三骨度、同身寸说、中指同身寸法 https://jicheng.tw/tcm/book/類經圖翼/index.html"
+    ],
+    "limits": [
+      "仅标准身长假设，不涵盖患者体形偏离。"
+    ]
+  },
+  {
+    "module": "Precision",
+    "chapter": "观察精度与最强共同尺度.md",
+    "question": "脊缘和中线横距能否直接换比例？",
+    "status": "已反驳",
+    "assumptions": [
+      "左右对称，宽一寸"
+    ],
+    "result": "两行净距各加五分，不能只乘一个数。无脊宽时净距差固定，净距各自未定。",
+    "proofs": [
+      "across_back",
+      "unknown_width",
+      "no_multiplier"
+    ],
+    "local": [],
+    "sources": [
+      "《类经图翼》明天启四年会稽张氏原刊本与文渊阁本电子整理，卷三骨度、同身寸说、中指同身寸法 https://jicheng.tw/tcm/book/類經圖翼/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html"
+    ],
+    "limits": [
+      "未量脊宽时非唯一。"
+    ]
+  },
+  {
+    "module": "Precision",
+    "chapter": "观察精度与最强共同尺度.md",
+    "question": "背长三尺如何与逐节所列量相容？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "三段合数与总长均作无余精确值"
+    ],
+    "result": "987、1127、882厘合计2996厘，与三尺相差四厘。逐撤任一式可解。",
+    "proofs": [
+      "written",
+      "exact_segments"
+    ],
+    "local": [
+      "LS13.21"
+    ],
+    "sources": [
+      "《类经图翼》明天启四年会稽张氏原刊本与文渊阁本电子整理，卷三骨度、同身寸说、中指同身寸法 https://jicheng.tw/tcm/book/類經圖翼/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html"
+    ],
+    "limits": [
+      "张氏自述有零未尽，精确强读不等于其采纳的解释。"
+    ]
+  },
+  {
+    "module": "Precision",
+    "chapter": "观察精度与最强共同尺度.md",
+    "question": "有零未尽能确定每个切点吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "不足四厘按原说明，另设每节非负补数，含两个端点"
+    ],
+    "result": "按序观测恰能扩充。要普遍恢复整条分配，二十内部切点逐一必要。若每项尾数小于一厘，三小计不能覆盖，二十一项可在每厘至少两格时覆盖。",
+    "proofs": [
+      "prefix_extension",
+      "minimal_prefix",
+      "spine_interval",
+      "tail_readings",
+      "cut_range"
+    ],
+    "local": [
+      "LS13.21"
+    ],
+    "sources": [
+      "《类经图翼》明天启四年会稽张氏原刊本与文渊阁本电子整理，卷三骨度、同身寸说、中指同身寸法 https://jicheng.tw/tcm/book/類經圖翼/index.html",
+      "《神应经》早稻田本，折量法、卯手阳明大肠经及辰足阳明胃经“去陷谷二寸” https://jicheng.tw/tcm/book/神應經/index.html"
+    ],
+    "limits": [
+      "尾数分配无唯一文献依据。"
+    ]
+  }
+]

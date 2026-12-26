@@ -1,0 +1,505 @@
+[
+  {
+    "module": "Schools",
+    "chapter": "内伤外感与八纲.md",
+    "question": "表、里、寒、热的出现记录能恢复程氏八言吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "每侧只记该表述点出的寒或热，未点出不作明否"
+    ],
+    "result": "表寒里热和表热里寒是唯一混淆对。任何补充资料充分当且仅当区分这两项，记表侧是否标寒就够。",
+    "proofs": [
+      "represented",
+      "same_words",
+      "supplement_iff",
+      "surface_query"
+    ],
+    "local": [],
+    "sources": [
+      "程国彭《医学心悟》清经纶堂本卷一《伤寒主治四字论》“有表寒裡熱，有表熱裡寒” https://jicheng.tw/tcm/book/醫學心悟/index.html"
+    ],
+    "limits": [
+      "限八种文字表述，不能据此诊定真假寒热。"
+    ]
+  },
+  {
+    "module": "Schools",
+    "chapter": "内伤外感与八纲.md",
+    "question": "把配对放回《伤寒论》原规则，能恢复哪一项前件？",
+    "status": "已证明",
+    "assumptions": [
+      "另给同诊、同义条件，其他组取第一选支"
+    ],
+    "result": "第168条要求表里俱热，第225条要求表热里寒。只给配对两条都不具足。",
+    "proofs": [
+      "shared_surface",
+      "transfer_with_context",
+      "pair_alone_not_enough"
+    ],
+    "local": [
+      "SH07B.47",
+      "SH08D.8"
+    ],
+    "sources": [
+      "程国彭《医学心悟》清经纶堂本卷一《伤寒主治四字论》“有表寒裡熱，有表熱裡寒” https://jicheng.tw/tcm/book/醫學心悟/index.html"
+    ],
+    "limits": [
+      "不转移其他前件或方剂。"
+    ]
+  },
+  {
+    "module": "Schools",
+    "chapter": "内伤外感与八纲.md",
+    "question": "恶寒和自觉热两项都曾出现，能否定为齐作？",
+    "status": "前提不足",
+    "assumptions": [
+      "分清自觉热与手扪身热，另限定恶寒分量"
+    ],
+    "result": "两段相反病程都能有两项报告和相同手扪身热。预限齐作和分作两型时同现可以区分，放宽即有反例。",
+    "proofs": [
+      "paired_reports",
+      "matched_margins",
+      "intermittent",
+      "onset_boundary"
+    ],
+    "local": [
+      "SH08A.7"
+    ],
+    "sources": [
+      "李杲《内外伤辨惑论》明万历周氏本卷上《辨寒热》“躁作寒已，寒作躁已” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html",
+      "李杲《内外伤辨惑论》CM027卷上《辩寒热》“寒熱併作” https://jicheng.tw/tcm/book/內外傷辨惑論_1/index.html"
+    ],
+    "limits": [
+      "自觉热与发热的对应须另给。未覆盖全部内伤外感。"
+    ]
+  },
+  {
+    "module": "Schools",
+    "chapter": "内伤外感与八纲.md",
+    "question": "寒热齐作能在何种条件下续接到表寒和身热无汗？",
+    "status": "已证明",
+    "assumptions": [
+      "同段热感作发热，补伤寒初客太阳和头痛",
+      "把程氏表侧标寒对应张氏寒邪在表"
+    ],
+    "result": "所限范围存在共同病例。给定观察的程氏局部解释能扩充，恰须标表寒时有身热无汗，后两候不足以反推。",
+    "proofs": [
+      "common_case",
+      "shared_prediction",
+      "combined",
+      "image_iff",
+      "no_inverse"
+    ],
+    "local": [],
+    "sources": [
+      "李杲《内外伤辨惑论》明万历周氏本卷上《辨寒热》“躁作寒已，寒作躁已” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html",
+      "程国彭《医学心悟》清经纶堂本卷一《伤寒主治四字论》“傷寒初客太陽，頭痛發熱而惡寒者” https://jicheng.tw/tcm/book/醫學心悟/index.html",
+      "张介宾《景岳全书》文渊阁本卷一《表证篇》“寒邪在表者，必身熱無汗” https://jicheng.tw/tcm/book/景岳全書/index.html"
+    ],
+    "limits": [
+      "仅限两条规则和一条试设对应。"
+    ]
+  },
+  {
+    "module": "Schools",
+    "chapter": "内伤外感与八纲.md",
+    "question": "第134条微盗汗何时会与张氏无汗相冲？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "固定头痛、发热、恶寒，补初客、同窗计汗、程氏判断、表寒同指、张氏规则"
+    ],
+    "result": "五项全取则冲突，其他31种组合都有模型。",
+    "proofs": [
+      "boundary_134"
+    ],
+    "local": [
+      "SH07A.12"
+    ],
+    "sources": [
+      "程国彭《医学心悟》清经纶堂本卷一《伤寒主治四字论》“傷寒初客太陽，頭痛發熱而惡寒者” https://jicheng.tw/tcm/book/醫學心悟/index.html",
+      "张介宾《景岳全书》文渊阁本卷一《表证篇》“寒邪在表者，必身熱無汗” https://jicheng.tw/tcm/book/景岳全書/index.html"
+    ],
+    "limits": [
+      "原条没有明说初客，不能断定原书矛盾。"
+    ]
+  },
+  {
+    "module": "FourSchools",
+    "chapter": "金元诸家病机.md",
+    "question": "金元四家酒病材料能否用同一组有序条件解释？",
+    "status": "已证明",
+    "assumptions": [
+      "限定酒隔遇暖、因而过醉及李氏伤酒发散诸支",
+      "将张、朱医案按发散读法试入，初见、反应、后访分开"
+    ],
+    "result": "给出消去开通判断的充要条件和各案共同见证。过醉支必须区分暂缓与后来转重。",
+    "proofs": [
+      "project",
+      "joint_examples",
+      "relapse",
+      "separate_visits"
+    ],
+    "local": [],
+    "sources": [
+      "刘完素《素问玄机原病式》明吴勉学本等合校，六气为病热类“酒力散，則鬱結轉甚而病加矣” https://jicheng.tw/tcm/book/素問玄機原病式/index.html",
+      "张从正《儒门事亲》大东书局本等合校卷二《凡在表者皆可汗式十五》“頭上汗出如洗” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "朱震亨《格致余论》日本钞本、文渊阁本《病邪虽实胃气伤者勿使攻击论》“大得汗，次早安矣” https://jicheng.tw/tcm/book/格致餘論/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html"
+    ],
+    "limits": [
+      "未证明实际病机或疗效。朱氏案的发散解释须另有依据。"
+    ]
+  },
+  {
+    "module": "FourSchools",
+    "chapter": "金元诸家病机.md",
+    "question": "出汗缓解能否恢复催吐，暂缓能否保证以后不转重？",
+    "status": "前提不足",
+    "assumptions": [
+      "保留初期共同所见，不把未记的催吐当成未施行"
+    ],
+    "result": "有无催吐均可补全。未给因而过醉时，后访转重与否也均有模型。",
+    "proofs": [
+      "late_open",
+      "sweat_does_not_identify_action"
+    ],
+    "local": [],
+    "sources": [
+      "刘完素《素问玄机原病式》明吴勉学本等合校，六气为病热类“酒力散，則鬱結轉甚而病加矣” https://jicheng.tw/tcm/book/素問玄機原病式/index.html",
+      "张从正《儒门事亲》大东书局本等合校卷二《凡在表者皆可汗式十五》“頭上汗出如洗” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "朱震亨《格致余论》日本钞本、文渊阁本《病邪虽实胃气伤者勿使攻击论》“大得汗，次早安矣” https://jicheng.tw/tcm/book/格致餘論/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html"
+    ],
+    "limits": [
+      "仅比较已选的局部问题。"
+    ]
+  },
+  {
+    "module": "FourSchools",
+    "chapter": "金元诸家病机.md",
+    "question": "先下的主张、下后久久的后果和李氏戒语是否可以直接替换？",
+    "status": "已反驳",
+    "assumptions": [
+      "沿用《金匮》15.5与15.7原分支，酒黄疸与酒疸分别给证"
+    ],
+    "result": "先下不推出已经下过。李氏戒语采为同次全禁并补足五项才有这一对冲突。",
+    "proofs": [
+      "original_rows",
+      "old_guards",
+      "first_is_not_done",
+      "cited_warning"
+    ],
+    "local": [
+      "JG15.8",
+      "JG15.10"
+    ],
+    "sources": [
+      "李杲《内外伤辨惑论》明万历周氏本卷下《论酒客病》“《金匱要略》云：「酒疸下之，久久為黑疸。」慎不可犯此戒！” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html"
+    ],
+    "limits": [
+      "两病名能否全部同指未决。"
+    ]
+  },
+  {
+    "module": "FourSchools",
+    "chapter": "金元诸家病机.md",
+    "question": "不同处置落实下，三项建议和三项禁令有哪些相容范围？",
+    "status": "已证明",
+    "assumptions": [
+      "区分中脘下、牵牛下、沉弦先下，点名禁只对齐第二项，广禁覆盖三项",
+      "六项开关可独立改变，给足所有阳性资格"
+    ],
+    "result": "七对极小冲突，三个互不包含的极大可行范围。64种选择中18种相容，46种冲突。",
+    "proofs": [
+      "exact_boundary",
+      "seven_pairs",
+      "three_faces",
+      "maximal_examples",
+      "count_guard",
+      "count_result",
+      "all_inputs"
+    ],
+    "local": [
+      "JG15.8",
+      "JG15.10"
+    ],
+    "sources": [
+      "张从正《儒门事亲》大东书局本等合校卷二《凡在上者皆可吐式十四》“仲景曰：宿食在上脘，當吐之。”续论宿饮酒积“在中脘者，當下而去之。” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "张从正《儒门事亲》大东书局本等合校卷三《五积六聚治同郁断二十二》“酒積，目黃口乾”“甚者甘遂、牽牛” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html",
+      "李杲《内外伤辨惑论》明万历周氏本卷下《论酒客病》“《金匱要略》云：「酒疸下之，久久為黑疸。」慎不可犯此戒！” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html"
+    ],
+    "limits": [
+      "只对正面证据语言和指定行动身份计数，未证明全给输入是临床病例。"
+    ]
+  },
+  {
+    "module": "FourSchools",
+    "chapter": "金元诸家病机.md",
+    "question": "药名、处置方式或治疗对象的差别会影响酒病下法冲突吗？",
+    "status": "已证明",
+    "assumptions": [
+      "逐项试验采纳语气和处置身份",
+      "兼伤方证另核同一制本、目标、下法及单药禁令及于复方"
+    ],
+    "result": "点名禁与酒积列药的八项条件缺一可解。导饮丸另有大黄、黑牵牛两路，单撤黑牵牛的包含不足以排除另一路。",
+    "proofs": [
+      "named_cost",
+      "method_cost",
+      "mixture_iff",
+      "two_paths"
+    ],
+    "local": [],
+    "sources": [
+      "张从正《儒门事亲》大东书局本等合校卷二《凡在上者皆可吐式十四》“仲景曰：宿食在上脘，當吐之。”续论宿饮酒积“在中脘者，當下而去之。” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "张从正《儒门事亲》大东书局本等合校卷三《五积六聚治同郁断二十二》“酒積，目黃口乾”“甚者甘遂、牽牛” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html",
+      "李杲《内外伤辨惑论》明万历周氏本卷下《论酒客病》“《金匱要略》云：「酒疸下之，久久為黑疸。」慎不可犯此戒！” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html",
+      "《儒门事亲》大东书局本等合校卷四《酒食不消散二十三》“宿酒不散”“止可用導飲丸”，卷十二《导饮丸》“大黃”“黑牽牛” https://jicheng.tw/tcm/book/儒門事親/index.html"
+    ],
+    "limits": [
+      "两条药名路径是试设，不把同方名当作同一制本。"
+    ]
+  },
+  {
+    "module": "FourSchools",
+    "chapter": "金元诸家病机.md",
+    "question": "给定实际下法措施时，能否同时解释病程、处置规则和原条后果？",
+    "status": "已证明",
+    "assumptions": [
+      "同一受诊者，伤酒条件相同，已实施并指向同次处置才补入旧表"
+    ],
+    "result": "给出联合模型及精确的反向扩充条件。既有下法证据可以独立生效。",
+    "proofs": [
+      "action_open",
+      "coupled_iff",
+      "pulse_followup",
+      "combined_example"
+    ],
+    "local": [
+      "JG15.8",
+      "JG15.10"
+    ],
+    "sources": [
+      "张从正《儒门事亲》大东书局本等合校卷二《凡在上者皆可吐式十四》“仲景曰：宿食在上脘，當吐之。”续论宿饮酒积“在中脘者，當下而去之。” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "张从正《儒门事亲》大东书局本等合校卷三《五积六聚治同郁断二十二》“酒積，目黃口乾”“甚者甘遂、牽牛” https://jicheng.tw/tcm/book/儒門事親/index.html",
+      "李杲《内外伤辨惑论》明万历周氏本卷下《论酒客病》“《金匱要略》云：「酒疸下之，久久為黑疸。」慎不可犯此戒！” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html",
+      "朱震亨《格致余论》日本钞本、文渊阁本《病邪虽实胃气伤者勿使攻击论》“大得汗，次早安矣” https://jicheng.tw/tcm/book/格致餘論/index.html"
+    ],
+    "limits": [
+      "后果是原条的条件预断，未实测。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "转引位置何时可以在任意其他文献背景下交换？",
+    "status": "已证明",
+    "assumptions": [
+      "每条边逐命题核准，来源必须有有限的直接依据链，采纳另给"
+    ],
+    "result": "交换保留可查来源恰须逐题来源集相同。交换保留已采纳规律还要比较筛选后的来源集。环引不能自证。",
+    "proofs": [
+      "grounded",
+      "least",
+      "extra",
+      "exchange",
+      "reported",
+      "different_stance",
+      "applied_exchange"
+    ],
+    "local": [
+      "JG15.10",
+      "WB01F.8",
+      "WB06A.11"
+    ],
+    "sources": [
+      "李杲《内外伤辨惑论》明万历周氏本卷下《论酒客病》“《金匱要略》云：「酒疸下之，久久為黑疸。」慎不可犯此戒！” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html"
+    ],
+    "limits": [
+      "不推断未校定的版本传承方向。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "酒疸与湿家两组争议的六项查证需要几处原文？",
+    "status": "已证明",
+    "assumptions": [
+      "限八处候选，原书三处和吴氏兼寒必须原位核，李氏警戒与吴氏转述各取一处"
+    ],
+    "result": "至少六处。仅问基本内容有四个最小组，同时要求李氏明引书名和吴氏发汗则病痉原句时只剩一组。",
+    "proofs": [
+      "coverage",
+      "six_different",
+      "distinct_bound",
+      "six_required",
+      "packets_minimal"
+    ],
+    "local": [
+      "JG15.8",
+      "JG15.10",
+      "JG02B.7",
+      "WB01F.8",
+      "WB06A.11",
+      "WB06C.6"
+    ],
+    "sources": [
+      "李杲《内外伤辨惑论》明万历周氏本卷下《论酒客病》“《金匱要略》云：「酒疸下之，久久為黑疸。」慎不可犯此戒！” https://jicheng.tw/tcm/book/內外傷辨惑論/index.html",
+      "李杲《脾胃论》梅南书屋刊本、文渊阁本卷下《论饮酒过伤》“汗出則愈矣”“酒疸下之，久久為黑疸。慎不可犯。” https://jicheng.tw/tcm/book/脾胃論/index.html"
+    ],
+    "limits": [
+      "最少查证位置不等于独立观察数。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "张氏引仲景宿食在上脘当吐，能否增加独立依据数？",
+    "status": "前提不足",
+    "assumptions": [
+      "只在两个本地候选来源及同根、异根两种假设间比较"
+    ],
+    "result": "选定原处与张氏转引只有一根。三处全选有两根恰须仲景两处先有不同来源，无法用同文裁决。",
+    "proofs": [
+      "two_sites",
+      "trace_iff",
+      "quoted_once",
+      "origin_uncertainty"
+    ],
+    "local": [
+      "SH17.11",
+      "JG10.68"
+    ],
+    "sources": [
+      "张从正《儒门事亲》大东书局本等合校卷二《凡在上者皆可吐式十四》“仲景曰：宿食在上脘，當吐之。”续论宿饮酒积“在中脘者，當下而去之。” https://jicheng.tw/tcm/book/儒門事親/index.html"
+    ],
+    "limits": [
+      "不排除别本或共同祖本，独立病例数不明。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "《温病条辨》两处转述会构成两个独立禁汗律吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "固定湿家身烦疼，同人同法同次、宜禁互斥、兼寒例外"
+    ],
+    "result": "两处共同支持一条律。至少选一路、采信且明示不兼寒才与建议相冲。",
+    "proofs": [
+      "wet_switch"
+    ],
+    "local": [
+      "JG02B.7@2",
+      "WB01F.8@3",
+      "WB06A.11@4",
+      "WB06C.6@8"
+    ],
+    "sources": [],
+    "limits": [
+      "分项用途的变化不能代表全部强统一增量。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "保留冬伤和藏精两条引文必须无例外合用吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "同人同冬，温病可向病温传递"
+    ],
+    "result": "同冬共见的解释可保留例外读法，同时排除无例外合用。",
+    "proofs": [
+      "winter_switch"
+    ],
+    "local": [
+      "SW03.22",
+      "SW05.10",
+      "WB00B.4",
+      "WB00B.7",
+      "WB00B.8"
+    ],
+    "sources": [],
+    "limits": [
+      "吴氏解释不回填《素问》。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "第五禁刺的汗大出与汗不出能在相斥汗证的输入域上始终同答吗？",
+    "status": "已证明",
+    "assumptions": [
+      "比较第五证的禁刺依据，呕与下血分列，同次汗证相斥"
+    ],
+    "result": "始终同答要求完整其他前件下两汗证给证一致，因而该支在整个域都不能触发。",
+    "proofs": [
+      "fifth_domain",
+      "fifth_silent"
+    ],
+    "local": [
+      "LS19.37",
+      "WB00B.21@12",
+      "WB00B.33"
+    ],
+    "sources": [],
+    "limits": [
+      "不据禁刺推出预后。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "吴氏所引芍药无毒能否与本地《本经》有小毒同时成立？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "采纳无毒，药物及其适用范围对齐，两项毒性相斥"
+    ],
+    "result": "三项齐取相冲。任撤一项可给出相容解释。",
+    "proofs": [
+      "peony"
+    ],
+    "local": [
+      "BC121.21@5",
+      "WB05B.8@16"
+    ],
+    "sources": [],
+    "limits": [
+      "未定白芍与本条芍药在这里的适用域是否完全相同。"
+    ]
+  },
+  {
+    "module": "Transmission",
+    "chapter": "原说与转引.md",
+    "question": "省略原句的一项判断能否据短引恢复原说？",
+    "status": "前提不足",
+    "assumptions": [
+      "任病按并列后件解释，省去内苦结，保留男女分支"
+    ],
+    "result": "恢复须另能推出省略项，短引允许该项两种取值。",
+    "proofs": [
+      "omitted_conclusion",
+      "omitted_not_negative"
+    ],
+    "local": [
+      "NJ27.11",
+      "WB01I.46@18",
+      "WB01I.46@19",
+      "SH01.31",
+      "SH06A.43",
+      "SH06A.44",
+      "JG06.27"
+    ],
+    "sources": [
+      "刘完素《素问玄机原病式》明吴勉学本等合校，六气为病热类淋后段“溲便遺失，狂言，目反直視者，腎先絕也。” https://jicheng.tw/tcm/book/素問玄機原病式/index.html",
+      "朱震亨《格致余论》日本钞本、文渊阁本《张子和攻击注论》转述“病當汗解，診其尺脈澀，當與黃耆建中湯補之，然後汗之。” https://jicheng.tw/tcm/book/格致餘論/index.html"
+    ],
+    "limits": [
+      "刘氏少阴病热极另作解释。朱氏补后汗之的整句未查到本地直引位置，不拼合不同条文。"
+    ]
+  }
+]

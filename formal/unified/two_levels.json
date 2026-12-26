@@ -1,0 +1,497 @@
+[
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "四十二难形量与三十四难所藏能否在保留异文时共用脏位？",
+    "status": "已证明",
+    "assumptions": [
+      "肝重分别按四斤和二斤加四两，每斤十六两，肾两枚按合重",
+      "主藏逐项查所藏，脾胃官职按合称"
+    ],
+    "result": "两种表的同重读数只能来自同一行。主藏均唯一指回所藏，脾另有智、肾另有精。肝和木、肺和金在得水问题中仍可区别。",
+    "proofs": [
+      "body_tables",
+      "variant_key",
+      "image_not_identity"
+    ],
+    "local": [
+      "NJ42.4",
+      "NJ30.18",
+      "NJ30.23",
+      "SW08.4",
+      "SW08.5",
+      "NJ30.11",
+      "NJ30.12",
+      "NJ30.13"
+    ],
+    "sources": [],
+    "limits": [
+      "形量是底本读数，未折算为患者现代体重或解剖测量。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "经标或心痛一词能否独立确定经脉和十六难受病？",
+    "status": "已反驳",
+    "assumptions": [
+      "按禁服的等级、手足和阴阳对齐经名",
+      "经标比较完整短语，心痛只收独立词"
+    ],
+    "result": "足厥阴和手少阴的标同为背俞。心痛在手少阴是动、足少阴及手心主所生病各有一例，仅给该词时十六难五项均未定。水病本末另依肾肺原句。",
+    "proofs": [
+      "six_pairs",
+      "from_channel",
+      "root_and_tip",
+      "water_scope",
+      "heart_pain"
+    ],
+    "local": [
+      "LS10.3",
+      "LS10.6",
+      "LS10.7",
+      "LS10.10",
+      "LS10.11",
+      "LS10.14",
+      "NJ16.19",
+      "LS50.9",
+      "NJ16.5",
+      "NJ16.6",
+      "NJ16.7",
+      "NJ16.8",
+      "NJ16.9",
+      "NJ22.3",
+      "NJ22.8",
+      "NJ22.22",
+      "LS47.26",
+      "LS47.27",
+      "SW60.19",
+      "SW60.25"
+    ],
+    "sources": [],
+    "limits": [
+      "未把水病本末解释成病程先治顺序，未校准脉口和寸口。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "分别给出多张表的取值时，何时可以逐项恢复为一个受查脏和一个补泻方向？",
+    "status": "已证明",
+    "assumptions": [
+      "形体的主藏与所藏相合，假脉、经脉所主对齐",
+      "受传舍取玉机真藏论五例，五味与经法只对照同向问题"
+    ],
+    "result": "共同记录恰为同一所胜函数生成的十行。反向恢复保持每项取值和任意联合命题。任意索引集可固定同一个函数，单列原像可取遍。",
+    "proofs": [
+      "joint_exact",
+      "readings",
+      "equations",
+      "one_parameter",
+      "all_questions",
+      "conservative",
+      "onto_tables",
+      "global_parameter"
+    ],
+    "local": [
+      "NJ42.4",
+      "NJ30.18",
+      "NJ30.23",
+      "SW08.4",
+      "SW08.5",
+      "NJ16.5",
+      "NJ16.6",
+      "NJ16.7",
+      "NJ16.8",
+      "NJ16.9",
+      "LS10.3",
+      "LS10.6",
+      "LS10.7",
+      "LS10.10",
+      "LS10.11",
+      "LS10.14",
+      "NJ16.19",
+      "LS50.9",
+      "LS56.2",
+      "LS56.5",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27",
+      "SW19.37",
+      "NJ53.3",
+      "NJ69.3"
+    ],
+    "sources": [],
+    "limits": [
+      "恢复限于明列的局部模型，不主张五脏全体诊疗规律等价。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "五脏禁味、所胜和气绝的日干能否由同一位置确定？",
+    "status": "已证明",
+    "assumptions": [
+      "按五味先走对齐脏位，笃和死分取两干",
+      "气绝按二十四难五条直接以脏为所主的经"
+    ],
+    "result": "禁味先走的位置恰为受查脏的来克者。以该位两干读笃死，五例均合。手心主没有这一组日干记录。禁味与补味在肝和心相逢。",
+    "proofs": [
+      "day_key",
+      "joint_days"
+    ],
+    "local": [
+      "NJ22.13",
+      "NJ22.14",
+      "NJ22.15",
+      "NJ22.16",
+      "NJ22.17",
+      "SW21.20",
+      "SW21.21",
+      "SW21.22",
+      "LS56.2",
+      "LS56.5",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27",
+      "SW19.37",
+      "NJ53.3",
+      "NJ69.3"
+    ],
+    "sources": [],
+    "limits": [
+      "日干对应不赋予禁味、气绝或死亡事件相同含义。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "能否从十八难的部和母子目标恢复是哪一对经的哪一种问题？",
+    "status": "已证明",
+    "assumptions": [
+      "两处火位分别留在上部和中部",
+      "母子取五十三难的生序，比较阴经五输"
+    ],
+    "result": "三部乘五目标中十二对可还原唯一的经对和方向，三处缺位恰为各部前行所对应之脏禁味的先走位。用这一缺位还可恢复次序。七十九难心病例的手心主井、俞两项均合。",
+    "proofs": [
+      "recover_order",
+      "point_tables",
+      "phase_bands",
+      "heart_example",
+      "relation_fibres",
+      "inverse",
+      "complete_image",
+      "signs_unique",
+      "lift_all"
+    ],
+    "local": [
+      "NJ16.19",
+      "NJ22.22",
+      "NJ53.3",
+      "NJ62.8",
+      "NJ69.3",
+      "NJ69.20",
+      "NJ78.6",
+      "LS56.2",
+      "LS56.5"
+    ],
+    "sources": [],
+    "limits": [
+      "只核七十九难明举的两项。其余十项为位置试验，缺位不表示禁针。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "补泻方向缺失时，恢复五脏两问还需多少资料？",
+    "status": "已证明",
+    "assumptions": [
+      "比较五脏各自补与泻，另测明示不实不虚的本经分支",
+      "附加读数取同一受查脏的函数"
+    ],
+    "result": "十问的味和目标合答只有七种，分开肝肺、心肾、肾脾三对恰好充分。只问是否下部即可补足，按部设计的二值区分只差正反。单留味或目标须三值，加入本经支而只留目标须五值。",
+    "proofs": [
+      "collisions",
+      "three_cuts",
+      "unique_question",
+      "lower_is_enough",
+      "channel_loss",
+      "need_three",
+      "attained_three",
+      "neutral_requires_five"
+    ],
+    "local": [
+      "NJ16.19",
+      "NJ53.3",
+      "NJ69.3",
+      "LS56.2",
+      "LS56.5",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27"
+    ],
+    "sources": [],
+    "limits": [
+      "若要再分手心主与手少阴，恢复五脏不够。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "两边分别读部及目标、经本及味，要精确拼合至少需几个共享值？",
+    "status": "已证明",
+    "assumptions": [
+      "六对经按阴经本位取值，附补泻两个方向",
+      "给定共享值后两侧可以独立补全"
+    ],
+    "result": "两端各自辨认全部十二问，任何精确实现须有十二个可区分的共享值。直接传经对和问题方向达界。",
+    "proofs": [
+      "sharp_interface",
+      "other_unique",
+      "interface_attained",
+      "signs_unique"
+    ],
+    "local": [
+      "NJ16.19",
+      "NJ69.3",
+      "LS50.9",
+      "LS47.27",
+      "LS56.2",
+      "LS56.5",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27"
+    ],
+    "sources": [],
+    "limits": [
+      "若允许另有直接联系或合并实际问题，这个下界不自动移用。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "十六难所列证据全具，是否就决定补泻方向？",
+    "status": "前提不足",
+    "assumptions": [
+      "受病用假脉及各项全具",
+      "虚实各别记肯定、否定、未记"
+    ],
+    "result": "五例各给两种方向均有见证，逐撤任何一项则相应肯定不再有据。相同心例可另给虚或实。未记虚实不能据此取本经。",
+    "proofs": [
+      "patient_exact",
+      "triggers",
+      "all_active",
+      "patient_ambiguous"
+    ],
+    "local": [
+      "NJ16.5",
+      "NJ16.6",
+      "NJ16.7",
+      "NJ16.8",
+      "NJ16.9",
+      "NJ69.2",
+      "NJ69.3"
+    ],
+    "sources": [],
+    "limits": [
+      "未依模型断定病家实际虚实或同次兼施。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "四十八难脉病诊三种虚实能否任选两项都无条件决定同一方向？",
+    "status": "已反驳",
+    "assumptions": [
+      "每轴取明举的一对条件，八组输入都要能解释",
+      "所选条件均须决定同一方向"
+    ],
+    "result": "覆盖八组只能选单轴或不选，三种单轴都是极大方案。饮食劳倦所致实邪仍可分别另记虚实。",
+    "proofs": [
+      "axes",
+      "directions"
+    ],
+    "local": [
+      "NJ16.6",
+      "NJ48.3",
+      "NJ48.14",
+      "NJ48.22",
+      "NJ78.12"
+    ],
+    "sources": [],
+    "limits": [
+      "八组是逻辑输入，未证临床均能同见。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "七十五难泻南补北能否由对肝实肺虚逐脏分别套用母子规则恢复？",
+    "status": "已反驳",
+    "assumptions": [
+      "取东方肝木实、西方肺金虚的原例",
+      "目标五行必须同一"
+    ],
+    "result": "泻木之子为火相合，补金之母为土，不能给出水。泻火补水的两项若共用中心只能是木。",
+    "proofs": [
+      "east_west"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ69.3",
+      "NJ75.3",
+      "NJ78.12"
+    ],
+    "sources": [],
+    "limits": [
+      "没有添加肝虚，也未把欲令的文字当作实际转归。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "经脉配属接到形体与功用模型时，哪些扩充保持所有旧模型？",
+    "status": "已证明",
+    "assumptions": [
+      "保留膀胱和三焦的原所指、六组外候、同指及分说选择",
+      "五个明列正配和十八难经对均要保留"
+    ],
+    "result": "分列正配之脏与经脉五行时，每个旧模型都有唯一经表扩充，旧模型的任意命题保持。128种读法中原可行113种全部保留。",
+    "proofs": [
+      "Extension.weak",
+      "Extension.model_conservative",
+      "Extension.admissible",
+      "Extension.choices_exact",
+      "Extension.counts"
+    ],
+    "local": [
+      "NJ16.19",
+      "NJ22.22",
+      "NJ30.23",
+      "NJ36.12",
+      "NJ36.17",
+      "LS47.14",
+      "LS47.19",
+      "LS10.11",
+      "LS10.12"
+    ],
+    "sources": [],
+    "limits": [
+      "形体、合肾、正配是各自的判断，未借经名断定三焦实体。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "若合肾且正配的三焦还须和肾的五行位相同，能否保持原解？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "手少阳与手心主在十八难取火",
+      "三焦分说为合肾且为正配，并要求正配同位"
+    ],
+    "result": "火和水须同位，三项合用失败。任意固定模型和保留指定形配答案各有充要判据。强读令可行数从113降到90。",
+    "proofs": [
+      "Extension.exact",
+      "Extension.nonempty_iff",
+      "Extension.examples",
+      "Extension.counts"
+    ],
+    "local": [
+      "NJ16.19",
+      "NJ22.22",
+      "NJ36.12",
+      "NJ36.17",
+      "LS47.14",
+      "LS47.19"
+    ],
+    "sources": [],
+    "limits": [
+      "新增同位属于强试设，不是古书共同断言。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "若四种问题都只看味定一个五行目标，极大的可保留范围有哪些？",
+    "status": "已证明",
+    "assumptions": [
+      "先走、禁味来克者、补味对母、泻味对子各列五项",
+      "任意单值函数可用，各格可单独选择"
+    ],
+    "result": "同味不同目标的两格恰成极小障碍。整行取时有三种极大范围，逐格有48种，至多保留11格。若另要求不同味不同位，达上限的标定唯一。",
+    "proofs": [
+      "Decoder.maximal_iff",
+      "Decoder.forced",
+      "Decoder.shared",
+      "Decoder.local_iff",
+      "Decoder.unique_graph",
+      "Decoder.all_choices",
+      "Decoder.full_columns",
+      "Decoder.wins",
+      "Decoder.most"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ69.3",
+      "LS56.2",
+      "LS56.5",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27"
+    ],
+    "sources": [],
+    "limits": [
+      "双射下20个极大范围的分布另用有限程序复算，格数不作原典取舍标准。"
+    ]
+  },
+  {
+    "module": "OrganModel",
+    "chapter": "脏腑经络的共同解释.md",
+    "question": "任意多份资料能否共用一个三焦模型、一套传变函数与同一组经脉对应？",
+    "status": "已证明",
+    "assumptions": [
+      "固定读法、外候域、形配回答和是否强求正配同位",
+      "每份资料给出一部和一个母子位，保留整组待验问句"
+    ],
+    "result": "有解当且仅当形配条件可实现、没有强读障碍、所有两项记录可逆取并满足受病和虚实条件以及整组问句。十二种问题各有见证且能同存。",
+    "proofs": [
+      "Extension.simultaneous",
+      "Extension.simultaneous_trials"
+    ],
+    "local": [
+      "NJ16.19",
+      "NJ53.3",
+      "NJ69.3",
+      "NJ36.12",
+      "NJ36.17",
+      "LS47.14",
+      "LS47.19",
+      "NJ16.5",
+      "NJ16.6",
+      "NJ16.7",
+      "NJ16.8",
+      "NJ16.9",
+      "LS56.2",
+      "LS56.5",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27"
+    ],
+    "sources": [],
+    "limits": [
+      "按题设核对静态问题。尚未纳入所有支络、病传时长或临床结局。"
+    ]
+  }
+]

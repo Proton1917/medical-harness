@@ -1,0 +1,463 @@
+[
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "局部公式含分类型变量、量词、否定和任意嵌套的后续问题时，翻译何时逐式保真？",
+    "status": "已证明",
+    "assumptions": [
+      "字典事先指定原子分解、同指、适用域、菜单及每个动作的非空有限实现列",
+      "两侧状态和赋值的关系保持原子、同指和菜单，允许量词见证及实际后继双向延伸"
+    ],
+    "result": "由结构归纳得到任意开放公式的满足等价。局部状态及赋值相同时，所用共同病史代表和对象代表均不影响译后答案。",
+    "proofs": [
+      "satisfaction",
+      "representative",
+      "atom_iff",
+      "some_iff",
+      "all_iff",
+      "may_iff",
+      "must_iff"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "不从同名推断原子保真。须逐项核实字典，动作本身在公式中是固定标签。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "有限表旧公式放进开放量词和后继作用域后，能否接续原有布尔编译结果？",
+    "status": "已证明",
+    "assumptions": [
+      "有限量词按原表展开，每个布尔输入与对应原子在当前点的实际读数相符",
+      "两侧状态和赋值满足双向延伸条件"
+    ],
+    "result": "任一 Global.Formula 以任意同一变量表下的问题替换原子，其满足关系与旧编译求值一致，译到共同模型后仍一致。",
+    "proofs": [
+      "legacy",
+      "embed_iff"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "只在给定原子读数下重用旧编译器。未把无限域或无限病程化为可枚举表。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "指定状态投影和逐类所指后，能否从逐式等价反推全部投影要求？",
+    "status": "已证明",
+    "assumptions": [
+      "局部能分别点名所有对象和状态，测试覆盖全部共同状态以及总域内所有开放赋值",
+      "变量跨步沿用原编号，量词另按当前域限制"
+    ],
+    "result": "逐式等价恰好要求原子、同指、菜单三项相符，当前量词域及后继集分别等于指定映射的像，且整段前后所指不变。充分方向无需点名，每一合法赋值都能从任一指定起点代表同时提升。",
+    "proofs": [
+      "faithful_iff",
+      "Correct.aligned",
+      "Correct.faithful",
+      "lift_assignment",
+      "args_apply",
+      "args_vars",
+      "compose",
+      "get_apply"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "未假定状态投影满射。覆盖每个原起点另查，单验闭句不足以照用必要性。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "原语言未提供身份名称，能否另外设计检验以准确查出指定投影的失配？",
+    "status": "已证明",
+    "assumptions": [
+      "加入对象名和状态名，局部据身份作答，共同侧按指定投影及所指作答",
+      "原有关系、域和转移保持不动"
+    ],
+    "result": "扩充后全语言的逐式等价与原投影的六项条件等价。扩充后的点名能力由构造保证。",
+    "proofs": [
+      "Diagnostics.diagnostic_iff",
+      "Diagnostics.named",
+      "Diagnostics.copy_iff"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "用于审查身份的扩充问题超出无名原语言，不能计为古籍原有的医学观察。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "没有点名检验时，哪些条件下全部问题同答足以构造可双向延伸的关系？",
+    "status": "已证明",
+    "assumptions": [
+      "两侧的量词对象和后继选择均满足回答的紧致性，即每个有限子集都有共同见证时整组也有",
+      "语言含合取和否定"
+    ],
+    "result": "在给定状态与赋值对上，全部公式同答等价于存在包含该对的双向延伸关系。任意有限选择都满足所需紧致性。",
+    "proofs": [
+      "alignment_iff",
+      "reverse_alignment",
+      "realize",
+      "finite_compact",
+      "finite_choices"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "紧致性逐个选择集检查，不预设整个古籍模型族紧致。该结论只恢复关系。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "同一事件有无限多个登记号，能否保证所需的回答紧致性？",
+    "status": "已证明",
+    "assumptions": [
+      "局部可选对象、每个动作的后继分别有限",
+      "共同表示满足投影的六项条件"
+    ],
+    "result": "沿覆盖全部局部选择的映射，可把同一组问题的联合见证提升回来。《金匮》逐次登记的每一时点满足这一判据，登记号无需有限。",
+    "proofs": [
+      "Journal.compact",
+      "Correct.compact",
+      "compact_pullback"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "可选事件有限取决于当前已确认清单有限。全部可能清单不受统一长度限制。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "每一步都能双向匹配时，连续登记能否用同一条延伸保持所有问题的答案？",
+    "status": "已证明",
+    "assumptions": [
+      "固定开始的一对状态及赋值，逐步双向匹配",
+      "无限情形给定一侧已存在的一条病程及其操作次序"
+    ],
+    "result": "有限列译后按原序拼接各段。无限情形从指定代表可选出另一侧一列连续匹配的端点，在每个端点同时保持全部问题。两方向都成立。",
+    "proofs": [
+      "streams",
+      "concatenate",
+      "possible_iff",
+      "necessary_iff"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "无限延伸用经典选择。没有证明各长度分别可行就有同一条无限病程，也未把不可见中间点当成局部观察。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "有限选择、全部问题同答且可以双向延伸，是否就有某个合格的状态投影函数？",
+    "status": "已反驳",
+    "assumptions": [
+      "两侧各有两个状态，全部读数与菜单一致，一侧必须切换状态，另一侧只能原地不动"
+    ],
+    "result": "全关系满足双向延伸，恒等编号下逐式同答。任何函数都把原地一步的两端映到同一状态，因此不能实现要求切换的转移。",
+    "proofs": [
+      "TwoStates.relation_only",
+      "TwoStates.step"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "反例检验未提供状态名称的语言，两个状态只是形式见证。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "开放为无限分支后，能否无条件地从逐式等价推出双向延伸关系？",
+    "status": "已反驳",
+    "assumptions": [
+      "普通末点 n 肯定且仅肯定编号小于 n 的测试，一侧另有肯定所有测试的可达末点",
+      "每个公式有限"
+    ],
+    "result": "所有闭句同答，甚至恒等编号下处处逐式同答。没有一个普通末点与额外末点对所有问题同答，因而无双向延伸关系且紧致条件失败。增加点名检查后能查出差异。",
+    "proofs": [
+      "LimitExample.limit_loss",
+      "LimitExample.stable_queries",
+      "Diagnostics.sharper",
+      "LimitExample.code_edge",
+      "LimitExample.may_limit",
+      "LimitExample.must_limit",
+      "LimitExample.stable"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "不否定有独立紧致性证据的无限分支模型。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "《金匮要略》两条渴呕判断能否译到只记录症状阳性证据和次序、分开填入与确认的模型？",
+    "status": "已证明",
+    "assumptions": [
+      "按同发作内的首次登记次序识别先后，记录顺序确实反映症状先后",
+      "局部三项同真和欲解按全部符合四条单向规则及给证的补全判断",
+      "共同侧每次填入后确认，量词只放行已登记对象，同指忽略登记号"
+    ],
+    "result": "共同侧无需保存四个后件的答案。由给证、同发作和次序拆解局部判断后，任一清单、任一待核栏、任一代表和任意开放公式均保真。每份局部清单都有共同表示。",
+    "proofs": [
+      "Journal.correct",
+      "Journal.full",
+      "Journal.copies",
+      "Journal.path_iff"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "待核栏、自然数登记号和两步操作是研究构造。病例排序依据不足时不能直接使用首次登记次序。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "第一步绑定发作和事件，第二步再找事件，何时能肯定三项同真或欲解？",
+    "status": "已证明",
+    "assumptions": [
+      "从空清单连续登记 a、b，同一给证表用于全过程",
+      "第二个事件和第一个必须同发作、身份不同"
+    ],
+    "result": "把 a 作渴、b 作呕，三项必然同真恰需同发作、异事件及两项阳性给证。把 b 作渴、a 作呕，欲解的必然性有对应反序条件。调转两项判断都失去必然性，两种正向次序均有见证。",
+    "proofs": [
+      "Journal.orders",
+      "Journal.chain_iff",
+      "Journal.sample"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "主方与欲解分别是条文判断和预期。未说明其他读法或实际转归。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "先呕后渴时，三项判断未被迫使，能否据此断定所有补全都无水停？",
+    "status": "前提不足",
+    "assumptions": [
+      "同一发作两个不同事件，先有呕资料后有渴资料，保留既有四条单向规则"
+    ],
+    "result": "每个补全都支持欲解。水停有正反两个相容补全，否认必然水停不能推出必然无水停。",
+    "proofs": [
+      "Journal.negation_scope"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "不从未给阳性资料推出阴性。额外篇章或独立给证可能改变补全集。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "任意按事件固定的量词放行、确认追加、确认跳过三张表，哪些能保持全部问题？",
+    "status": "已证明",
+    "assumptions": [
+      "保持原读数、同指、动作菜单与投影",
+      "允许追加与跳过同时开放或同时关闭"
+    ],
+    "result": "恰好每个事件都能参与量词、允许确认追加且不允许跳过。必要性只用空清单上的存在后继和全称后继两问，充分性覆盖整个开放语言。",
+    "proofs": [
+      "Journal.rules_iff",
+      "Journal.test_cases",
+      "Journal.entry",
+      "Journal.choice"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "判据只覆盖事先按事件身份固定的三张表，未将随病史变化的任意记录制度归入此族。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "共同量词域非空且有无限多个编号，是否足以保留局部存在判断？",
+    "status": "已反驳",
+    "assumptions": [
+      "固定所有登记路径，只放行两事件中第一个的全部编号"
+    ],
+    "result": "原清单有两个不同事件，译式在共同量词域中找不到两个不同事件。直接按编号判等还会把一个事件误拆成两个。",
+    "proofs": [
+      "Journal.missed_object",
+      "Journal.wrong_identity"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "有效域必须按所指核对。未据编号数量判断病例数。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "路径只查一向，能否同时保持存在后续和每种后续的判断？",
+    "status": "已反驳",
+    "assumptions": [
+      "额外允许确认但不追加，或删去所有确认路径",
+      "保留原量词域、菜单与原子解释"
+    ],
+    "result": "前者每个局部后继都能匹配，仍有额外路径使全称后果失效。后者所有共同路径都投对，却漏掉局部存在路径，甚至全称假命题也会空真。",
+    "proofs": [
+      "Journal.extra_path",
+      "Journal.missing_path"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "两例均为登记规则的独立改动，不能据此断言实际诊疗记录发生漏登。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "逐诊重新编号，每诊都满射时，保持全部开放式的额外条件是什么？",
+    "status": "已证明",
+    "assumptions": [
+      "重编号时同时按新号读取旧关系和域，每处能覆盖所有旧代表",
+      "原子、同指、菜单、域像、后继像已核对，局部另有对象和状态的点名检查"
+    ],
+    "result": "前五项在逐处满射换号后仍成立。逐式保真恰好还须每条动作实现列前后按原输入编号读到的局部所指一致。",
+    "proofs": [
+      "relabel_iff",
+      "Pointwise.relabel"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "仅在有点名能力并测试所有开放赋值时断言必要性。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "只查逐诊一一换号，能否保证跨诊绑定的对象仍可找到？",
+    "status": "已反驳",
+    "assumptions": [
+      "先登记并绑定事件 a，再重登 a。达到第二项记录时交换 a 与未登记的 b 的身份，二者不同"
+    ],
+    "result": "每诊原子、同指、菜单、量词域像和后继像都保持。一条先绑定再检查同一对象的闭句仍由真变假。",
+    "proofs": [
+      "Journal.drift",
+      "Journal.onto",
+      "Journal.involutive"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "只改变编号所指，不增加医学规则。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "第 51 条按指征、第 83 条按禁令，已知禁止时能否判定没有实施记录？",
+    "status": "前提不足",
+    "assumptions": [
+      "同人、同次、同法，给定脉浮和咽喉干燥，保留在表与宜方",
+      "指征和宜方不自动给出最终许可，许可与禁止相斥",
+      "仅在已实施时设动作边，后续的一项未定标记允许两种补全"
+    ],
+    "result": "禁令和无最终许可在全部允许模型内成立。实施与未实施各有见证。有标记为假的后续和没有标记为真的后续互不蕴含。",
+    "proofs": [
+      "Action.prohibition",
+      "Action.branches"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06C.16"
+    ],
+    "sources": [],
+    "limits": [
+      "标记是逻辑试验量，未作真实结局记录。许可直读及其他先验约束须另验。"
+    ]
+  },
+  {
+    "module": "Language",
+    "chapter": "开放量词与病程语言.md",
+    "question": "同一读法下能否从无最终许可反推出禁止？",
+    "status": "已反驳",
+    "assumptions": [
+      "脉浮且明定咽喉不干燥，第 51 条按一般指征，宜方不强制法许可"
+    ],
+    "result": "有满足两条完整要求的模型同时没有本次最终许可和禁令。",
+    "proofs": [
+      "Action.no_permission"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06C.16"
+    ],
+    "sources": [],
+    "limits": [
+      "明确不干燥不能由缺载替代。未据此判定任何个案可否实施。"
+    ]
+  }
+]

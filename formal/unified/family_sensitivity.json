@@ -1,0 +1,62 @@
+[
+  {
+    "module":"MaximalInputs",
+    "chapter":"最大自由给证范围.md",
+    "question":"给定合法记录的完整反例族，怎样判定一个给证范围能否自由使用，并找到符合指定保留、排除条件的极大面板？",
+    "status":"已证明",
+    "assumptions":["每条反例都合法，任一合法输入不可补全恰当且仅当它含某条反例","项目池有限，解释、规则和公共量在各份记录间不变"],
+    "result":"自由给证等价于不包含完整反例。极大还要求每个缺项单独补回时都触发反例。指定必留与必排项时，只需找一个含必留项的可行起点，使每个必排项复加都失败。原七书表用 5,919 个决策节点回答这些查询，19,447 个有号项在所有极大面板中保留。",
+    "proofs":["free_iff","complement_iff","maximal_iff","private_iff","sensitivity","extend","extension_iff","some_keeps","some_omits"],
+    "local":["JG12B.6@1","SH06C.17@1","SH06C.18@1"],
+    "sources":[],
+    "limits":["允许给出的整个清单可以包含互斥取值。被要求补全的是其中的合法记录。按包含极大并不保证项目数最多。"]
+  },
+  {
+    "module":"MaximalInputs",
+    "chapter":"最大自由给证范围.md",
+    "question":"固定受诊者后，是否存在一个包含所有可行面板的自由给证范围？",
+    "status":"已反驳",
+    "assumptions":["原有据联合表保留同诊同法下的宜禁互斥","20,456 个允许外给项中受诊者 2503 固定，其余 20,455 项按有号项计"],
+    "result":"67,682 个极小反例中最短有两项。所有单项都能给，但全域不能给。只开放溢饮、淋家、疮家时，第 79351、79352 行给出两个互不包含的极大面板，分别有一项和两项。",
+    "proofs":["no_greatest","some_keeps","maximal_iff"],
+    "local":["JG12B.6@1","SH06C.17@1","SH06C.18@1"],
+    "sources":[],
+    "limits":["反驳的是按包含关系存在最大范围。按基数仍有最大值。"]
+  },
+  {
+    "module":"MaximalInputs",
+    "chapter":"最大自由给证范围.md",
+    "question":"怎样取得并生成全部达到最大项数的面板？",
+    "status":"已证明",
+    "assumptions":["固定有据联合的 53,382 条生效约束和共享量","每个有号项按一次计，已从完整覆盖中取到 83 组互不交叠的反例"],
+    "result":"至少撤 83 项，最多保留 20,372 项。达到下界时各组恰撤一项。逐行收缩后仅余太阳 34927、下后 35215 至少撤其一的跨组条件，原反例 206638。按块核对每个反例均获整块保证，共 122,708,367,385,150,095,360 个最优面板。",
+    "proofs":["selection_length","extract","packing_bound","prune","product_iff","linked_slots","signed_total"],
+    "local":["SH05B.10@3","SH06A.47@7"],
+    "sources":["OpenAI, Paths, trees, and grids separate Valiant’s hierarchy, 2026-11-24, Exact computations from graph decompositions, build/coda.tex 80–126, https://github.com/openai/math/blob/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/build/coda.tex#L80-L126"],
+    "limits":["按同一原子的已准方向整列计，20,228 列中最少撤 82 列。撤项只研究输入范围，不改规则、不删病例。实表逐行核验由复算程序承担。"]
+  },
+  {
+    "module":"MaximalInputs",
+    "chapter":"最大自由给证范围.md",
+    "question":"固定人群类别和要求允许填写某项，怎样分别影响最大给证范围？",
+    "status":"已证明",
+    "assumptions":["五项受诊者类别各自试给或暂不外给，补入这些背景不破坏输入合法性","仅要求允许填写一项时，该项不强制出现在每份记录上"],
+    "result":"32 种背景在全表其余项上给 8 种反例族，在五类观察上给 4 种。全表其余 20,450 项至少撤 81 加热病标志加湿家标志，五类观察至少撤 18 加湿家标志。另查不固定类别的有号全表，逐个要求保留 34 个原最优方案必撤项会使下界增加 1 至 31 项，保留脉浮时至少撤 104 项。",
+    "proofs":["fixed_scope","protected_iff","packing_bound","product_iff"],
+    "local":["SH06A.45@2","SH06C.17@1","SH06C.18@1","SH06C.19@1","JG02B.7@2","LS19.37@102"],
+    "sources":[],
+    "limits":["不同人群标志在此查询中的反例族相同不能作为类别同义的证据。不给类别不说明类别不存在。"]
+  },
+  {
+    "module":"MaximalInputs",
+    "chapter":"最大自由给证范围.md",
+    "question":"较小观察域中的极大面板能否无损地扩张到全域？",
+    "status":"已证明",
+    "assumptions":["子域取同一反例族在其上的限制，项目池有限","全域下界另用两个无横跨反例的子域"],
+    "result":"每个局部极大面板都能扩成全域极大面板，限制回来恰为原面板。五类观察 8,051 项最多保留 8,033 项，1,024 种最优。程序逐项和合并同出现位置两次计数，所有大小的极大面板合计 274,049,256,930,566,657,399,935,488 个。另合用 174 项独立子域，得全域极大面板数下界 122,440,650,512,635,286,044,777,065,946,877,558,649,409,536,000。",
+    "proofs":["trace_extension","private_iff","maximal_iff"],
+    "local":["SH08C.10@3","SH08C.10@4","SH06A.45@2"],
+    "sources":[],
+    "limits":["全域全部极大面板的精确总数尚未计算。逐规模计数由程序重算，Lean 验证一般扩张与极大判据。未验证观察的临床可测性。"]
+  }
+]

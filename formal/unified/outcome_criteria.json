@@ -1,0 +1,262 @@
+[
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "把两臂折合到相同三证构成，第14天CAT的样本改善差能取多大的值？",
+    "status": "已证明",
+    "assumptions": [
+      "按论文三证人数和第14天CAT原始整数改善值，分臂各189人。假设表列均值和样本标准差都是填补后全组统计量，四舍五入至两位。",
+      "按全体入组者三证人数折合至28、112、49。每层均以基线减第14天为改善，作加药减安慰剂之差。"
+    ],
+    "result": "上下界分别为2372702/1233225与2834248/1233225分，约为1.924和2.298分，均能达到。表中粗改善差2.11分，论文95%置信区间1.050至3.198分。",
+    "proofs": [
+      "weighted_bound",
+      "weighted_attains",
+      "weighted_identity",
+      "added_limits",
+      "sham_limits",
+      "added_cap",
+      "sham_cap",
+      "chord",
+      "moment_bound",
+      "moment_attains",
+      "projection"
+    ],
+    "local": [
+      "SH06A.27",
+      "SH06A.29",
+      "SH06A.32",
+      "JG12B.52"
+    ],
+    "sources": [
+      "Li 等，Effects of Chinese Herbal Medicine on Acute Exacerbations of COPD: A Randomized, Placebo-Controlled Study，2020，图1、表1–4，DOI 10.2147/COPD.S276082",
+      "Zhang 等，Effects of Chinese medicine on patients with acute exacerbations of COPD: study protocol for a randomized controlled trial，2019，表1及试验进度段，DOI 10.1186/s13063-019-3772-y",
+      "ClinicalTrials.gov，Effects of Traditional Chinese Medicine on AECOPD Patients，2018-02-09 首次公开，干预和结局项目 https://clinicaltrials.gov/study/NCT03428412"
+    ],
+    "limits": [
+      "精确界只约束指定样本统计量，不是人群置信区间。若论文用模型调整值或不同分母，需重算。",
+      "没有单独的裁决前双评表，未识别患者级效应、辨证准确度或所有既往病史的可比性。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "能否保证至少一证的组间样本改善差达到两分？",
+    "status": "已反驳",
+    "assumptions": [
+      "按论文三证人数和第14天CAT原始整数改善值，分臂各189人。假设表列均值和样本标准差都是填补后全组统计量，四舍五入至两位。"
+    ],
+    "result": "最大层差的最小可能值为27/14分。三个层差同时为1510/783、27/14、1157/600分的频数表相容，均低于两分。",
+    "proofs": [
+      "one_layer",
+      "layer_attains"
+    ],
+    "local": [
+      "SH06A.27",
+      "SH06A.29",
+      "SH06A.32",
+      "JG12B.52"
+    ],
+    "sources": [
+      "Li 等，Effects of Chinese Herbal Medicine on Acute Exacerbations of COPD: A Randomized, Placebo-Controlled Study，2020，图1、表1–4，DOI 10.2147/COPD.S276082",
+      "Zhang 等，Effects of Chinese medicine on patients with acute exacerbations of COPD: study protocol for a randomized controlled trial，2019，表1及试验进度段，DOI 10.1186/s13063-019-3772-y"
+    ],
+    "limits": [
+      "两分取自试验方案的最小重要差异。该反例只排除从公布的汇总数必然推出阈值，不否认真实层差可能更高。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "已知总体按证加药有改善，能否确定任一指定证层的样本差也为正？",
+    "status": "前提不足",
+    "assumptions": [
+      "按论文三证人数和第14天CAT原始整数改善值，分臂各189人。假设表列均值和样本标准差都是填补后全组统计量，四舍五入至两位。"
+    ],
+    "result": "逐层分别可达的界为外寒内饮−18141/783至21455/783分，痰热−743/112至1216/112分，痰湿−37674/2400至47788/2400分。每层均能变号。",
+    "proofs": [
+      "cell_bound",
+      "cell_attains",
+      "added_cells",
+      "sham_cells"
+    ],
+    "local": [
+      "SH06A.27",
+      "SH06A.29",
+      "SH06A.32",
+      "JG12B.52"
+    ],
+    "sources": [
+      "Li 等，Effects of Chinese Herbal Medicine on Acute Exacerbations of COPD: A Randomized, Placebo-Controlled Study，2020，图1、表1–4，DOI 10.2147/COPD.S276082"
+    ],
+    "limits": [
+      "不能把各层端点拼为同一张表。试验只在各证内比较相应活性颗粒与安慰剂，未见其全部结局交叉表。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "治疗期退出者的填补分如有偏差，改动总额度至少多大才能抵消粗改善差？",
+    "status": "已证明",
+    "assumptions": [
+      "按论文三证人数和第14天CAT原始整数改善值，分臂各189人。假设表列均值和样本标准差都是填补后全组统计量，四舍五入至两位。",
+      "仅按治疗阶段退出的9人与7人各有一项可改整数分，每项允许的最大改动相同。"
+    ],
+    "result": "粗总差398至400分，每项改动上限至少25分才够。复算程序构造量表范围内的例子，16项各改25分使粗差变为−2/189分。",
+    "proofs": [
+      "loss_threshold",
+      "layer_attains"
+    ],
+    "local": [
+      "SH06A.27",
+      "SH06A.29",
+      "SH06A.32",
+      "JG12B.52"
+    ],
+    "sources": [
+      "Li 等，Effects of Chinese Herbal Medicine on Acute Exacerbations of COPD: A Randomized, Placebo-Controlled Study，2020，图1、表1–4，DOI 10.2147/COPD.S276082",
+      "Zhang 等，Effects of Chinese medicine on patients with acute exacerbations of COPD: study protocol for a randomized controlled trial，2019，表1及试验进度段，DOI 10.1186/s13063-019-3772-y"
+    ],
+    "limits": [
+      "Lean核合计额度，频数与量表配合由脚本核。实际缺测时点、填补值和死亡后的终点定义未明，不能当作实际偏差。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "三证分别有对应安慰剂，能否由此断定按证用方的失败数少于最好的固定方？",
+    "status": "前提不足",
+    "assumptions": [
+      "按加药组27、112、50人及第14天共7次治疗失败。各固定策略沿用本证已见结局，其余两证无额外约束。"
+    ],
+    "result": "失败数最少的固定方减按证策略可取−7至77的每一整数。即使加入各固定方失败数均不少于按证策略，仍可取0至77。",
+    "proofs": [
+      "fixed_formula",
+      "gain_iff",
+      "split_column"
+    ],
+    "local": [
+      "SH06A.27",
+      "SH06A.29",
+      "SH06A.32",
+      "JG12B.52"
+    ],
+    "sources": [
+      "Li 等，Effects of Chinese Herbal Medicine on Acute Exacerbations of COPD: A Randomized, Placebo-Controlled Study，2020，图1、表1–4，DOI 10.2147/COPD.S276082",
+      "Zhang 等，Effects of Chinese medicine on patients with acute exacerbations of COPD: study protocol for a randomized controlled trial，2019，表1及试验进度段，DOI 10.1186/s13063-019-3772-y",
+      "ClinicalTrials.gov，Effects of Traditional Chinese Medicine on AECOPD Patients，2018-02-09 首次公开，干预和结局项目 https://clinicaltrials.gov/study/NCT03428412"
+    ],
+    "limits": [
+      "这是未观测策略的有限总体补全，未证跨证用方可行。安慰剂对照不能替代其余活性方。",
+      "两组严重事件报告2对0。安全分母、观察时间和样本量不足以排除罕见风险。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "个体方与固定方的随机先导试验能否证明辨证策略更优？",
+    "status": "前提不足",
+    "assumptions": [
+      "限多囊卵巢综合征先导试验。随机各20人，个体方13/18、固定方10/19按改变月经类别或妊娠计为应答，仅补未纳入此分析的3人。"
+    ],
+    "result": "只补3人时应答率差可为10、15、20、25个百分点。六个月月经频率校正组间差为每28天0.10次，95%置信区间−0.07至0.26。",
+    "proofs": [
+      "pilot",
+      "complete_iff"
+    ],
+    "local": [
+      "JG14B.2"
+    ],
+    "sources": [
+      "Lai 等，Standardised versus individualised multiherb Chinese herbal medicine for oligomenorrhoea and amenorrhoea in polycystic ovary syndrome: a randomised feasibility and pilot study in the UK，2017，图1、表1–3及月经应答段，DOI 10.1136/bmjopen-2016-011709"
+    ],
+    "limits": [
+      "二元应答为事后定义。个体方、固定方仅13和16人完成，月经分析含部分提前退出者。没有固定分证算法，未证等效或安全性。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "类风湿关节炎再分析图1与总应答率能否同时按原列人数和整数比例理解？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "保留图1(b)对照寒层50/58与82.61%，第3.1节中药组204人及53.20%。百分数按两位四舍五入或截断。"
+    ],
+    "result": "50/58四舍五入为86.21%。204人中不存在能显示53.20%的整数应答数。图的两臂人数仅90和103，不能当作全部完成者的分层表。",
+    "proofs": [
+      "reported_rates"
+    ],
+    "local": [
+      "SW42.17",
+      "SW42.33"
+    ],
+    "sources": [
+      "Jiang 等，Understanding the Molecular Mechanism of Interventions in Treating Rheumatoid Arthritis Patients with Corresponding Traditional Chinese Medicine Patterns Based on Bioinformatics Approach，2012，第2.1、2.4、3.1节，图1(b)，DOI 10.1155/2012/129452",
+      "He 等，Correlations between symptoms as assessed in traditional Chinese medicine (TCM) and ACR20 efficacy response: a comparison study in 396 patients with rheumatoid arthritis treated with TCM or Western medicine，2007，仅核摘要，DOI 10.1097/RHU.0b013e31815d019b",
+      "He 等，Differential effect on symptoms treated with traditional Chinese medicine and western combination therapy in RA patients，2008，仅核摘要，DOI 10.1016/j.ctim.2007.08.005"
+    ],
+    "limits": [
+      "旧文两份摘要另列199和197人，未合并为独立重复或推算失访。若使用子样本或模型权重，另需具体分母及模型。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "只保留图中分层整数，即使补齐所有两两交叉表，能否确定类风湿试验的加性交互方向？",
+    "status": "已反驳",
+    "assumptions": [
+      "按图中已见应答和未应答数为各格下界。另设中药寒、中药热、对照寒、对照热四格人数为104、100、103、91，中药应答109、对照135、寒144、热100。撤去53.20%。"
+    ],
+    "result": "相容的四格应答人数恰为(78−k,31+k,66+k,69−k)，0≤k≤29为整数。k为13或14时交互分别约−3.34和+0.69个百分点。该假设下中药热层应答至少45人才取正。",
+    "proofs": [
+      "opposing_tables",
+      "residual_range",
+      "sign_switch"
+    ],
+    "local": [
+      "SW42.17",
+      "SW42.33"
+    ],
+    "sources": [
+      "Jiang 等，Understanding the Molecular Mechanism of Interventions in Treating Rheumatoid Arthritis Patients with Corresponding Traditional Chinese Medicine Patterns Based on Bioinformatics Approach，2012，第2.1、2.4、3.1节，图1(b)，DOI 10.1155/2012/129452"
+    ],
+    "limits": [
+      "设例仅用于反证，未填回原研究。单看图内193人，粗交互约+56.125个百分点。分型事后选择且未能核清分母，未证独立机制或临床选方规则。"
+    ]
+  },
+  {
+    "module": "TrialEvidence",
+    "chapter": "辨证与干预的证据强度.md",
+    "question": "这些随机研究是否验证了《伤寒论》的小青龙汤指征、服后渴的解释和《素问》的痹证病机？",
+    "status": "前提不足",
+    "assumptions": [
+      "要求原书完整前件、方本、处置时序与后果逐项对应。同见咳、喘、寒热或经水不通不构成等价。"
+    ],
+    "result": "慢阻肺按证加药研究有独立短期平均效果证据，未验证小青龙汤原方及服后判断。现代潜类未核痛痹、痹热的完整前件。月经试验不涉及原书水血关系。",
+    "proofs": [
+      "fixed_formula",
+      "cell_attains",
+      "opposing_tables",
+      "pilot"
+    ],
+    "local": [
+      "SH06A.27",
+      "SH06A.29",
+      "SH06A.32",
+      "JG12B.52",
+      "SH06A.31",
+      "SW42.17",
+      "SW42.33",
+      "JG14B.2"
+    ],
+    "sources": [
+      "Li 等，Effects of Chinese Herbal Medicine on Acute Exacerbations of COPD: A Randomized, Placebo-Controlled Study，2020，图1、表1–4，DOI 10.2147/COPD.S276082",
+      "Zhang 等，Effects of Chinese medicine on patients with acute exacerbations of COPD: study protocol for a randomized controlled trial，2019，表1及试验进度段，DOI 10.1186/s13063-019-3772-y",
+      "Lai 等，Standardised versus individualised multiherb Chinese herbal medicine for oligomenorrhoea and amenorrhoea in polycystic ovary syndrome: a randomised feasibility and pilot study in the UK，2017，图1、表1–3及月经应答段，DOI 10.1136/bmjopen-2016-011709",
+      "Jiang 等，Understanding the Molecular Mechanism of Interventions in Treating Rheumatoid Arthritis Patients with Corresponding Traditional Chinese Medicine Patterns Based on Bioinformatics Approach，2012，第2.1、2.4、3.1节，图1(b)，DOI 10.1155/2012/129452"
+    ],
+    "limits": [
+      "形式证明核计数层的阻碍。各书与现代试验不具备已证对应，结论由原文和方案对读给出。没有独立重复的古典规则效应、机理或安全性验证。"
+    ]
+  }
+]

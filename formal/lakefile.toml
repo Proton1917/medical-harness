@@ -1,0 +1,6 @@
+name = "medical-harness"
+version = "0.1.0"
+defaultTargets = ["MedicalHarness"]
+
+[[lean_lib]]
+name = "MedicalHarness"

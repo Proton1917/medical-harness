@@ -1,0 +1,315 @@
+[
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "吴瑭所述“舌苔邊白但見中微黃者，即加大黃”能否认作所核吴有性原文及无条件主张？",
+    "status": "前提不足",
+    "assumptions": [
+      "分开转述、正文、偶斋补遗、后世节引",
+      "只问表里分传与注意逐邪两段能否独立支持加味，并见和分举分读"
+    ],
+    "result": "两电子本均未检得原句。根部渐黄至中、兼里证加味、黄苔宜下各有据。即便让步两项颜色对应，仍须三消饮该支、心腹痞满或分举读法至少一项。补遗写中黄旁白，却戒只据薄黄判断。",
+    "proofs": [
+      "addition_iff",
+      "quote_limits",
+      "adjacent_contexts"
+    ],
+    "local": [
+      "WB00A.3",
+      "WB02A.4",
+      "WB01B.38",
+      "WB01B.39"
+    ],
+    "sources": [
+      "《温病条辨》行政院中医药委员会94年文本CM069中焦篇第1条注“舌苔邊白，但見中微黃者，即加大黃” https://jicheng.tw/tcm/book/溫病條辨_1/index.html",
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）上卷〈温疫初起〉“舌根先黃，漸至中央”、〈表里分传〉“因有里證，復加大黃”、〈注意逐邪勿拘结粪〉“但見舌黃、心腹痞滿”，下卷〈应下诸证〉“黃苔宜下” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "《温疫论》行政院中医药委员会94年文本CM070〈瘟疫论补遗·附辨舌法〉偶斋“或中黃而傍仍白色” https://jicheng.tw/tcm/book/溫疫論_1/index.html",
+      "秋吉质《温疫论私评》1936年上海世界书局本卷上〈注意逐邪勿拘结粪〉“但見舌黃心腹痞滿。” https://jicheng.tw/tcm/book/溫疫論私評/index.html",
+      "王旭高《吴又可温疫论歌括》中医笈成未列底本，〈表里分传〉“里證煩滿用大黃” https://jicheng.tw/tcm/book/吳又可溫疫論歌括/index.html",
+      "柳宝诒《温热逢源》北京大学图书馆扫描本，卷中〈辨正吴又可温疫论各条〉“舌根先黃漸至中央” https://jicheng.tw/tcm/book/溫熱逢源/index.html"
+    ],
+    "limits": [
+      "未辨认吴瑭所见具体传本，未以电子标点裁定唯一读法。全文查字与逻辑蕴含分别复核。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "保留肯定与禁止、补证后不撤回时，怎样取得最大有据范围？",
+    "status": "已证明",
+    "assumptions": [
+      "任意试例域，比较只见指定证据，明否另给",
+      "肯定须保留，禁止不得进入"
+    ],
+    "result": "每个肯定例对每个禁止例均须有一项己有而对方未给的证据，此条件亦充分。可行时上下端均能实现。另要求全有直接依据时，最大范围为所有扩充仍有据的点。",
+    "proofs": [
+      "separation_iff",
+      "interval_iff",
+      "endpoints",
+      "interior_greatest"
+    ],
+    "local": [
+      "WB02A.3",
+      "WB02A.4"
+    ],
+    "sources": [],
+    "limits": [
+      "不要求可撤回的判断满足该条件。上端不抵触不能替代直接肯定。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "同一老黄苔等背景只凭舌象，能否保留吴瑭的禁下与沉数有力支的最终许可？",
+    "status": "已反驳",
+    "assumptions": [
+      "限首条本例，补齐九候、排除及注中辨实证据",
+      "两条脉支及一条未给脉的记录，最终肯否同法相斥，补证不可推翻"
+    ],
+    "result": "若将沉数有力支定为下法许可，必须能看见该支的阳性附加证据。两吴共同有指征兼避仲景指定禁句的最大稳定范围还须黄苔对应及数脉禁句不覆盖该例。原资料未定仍区别于明禁。",
+    "proofs": [
+      "fixed_source",
+      "first_branches",
+      "three_iff",
+      "strongest_shared",
+      "silence_gap"
+    ],
+    "local": [
+      "WB02A.3",
+      "WB02A.4",
+      "WB02A.10",
+      "SH20.16"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）下卷〈应下诸证〉“白苔未可下，黃苔宜下。” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "128个开关配置中66个可行，未对全部五书重算。两支非全部脉象，未将原称与特征自动等同。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "只要不把复合脉拆成单称，能否消除所有数脉与下法的冲突？",
+    "status": "已反驳",
+    "assumptions": [
+      "同一人、诊次及下法，试验禁令跨到明给时疫背景",
+      "吴有性应下若取最终许可，与禁令相斥"
+    ],
+    "result": "〈肢体浮肿〉首句原已明写单称脉数。七候和两项解释同给即相抵，撤一可相容。无需将沉数拆为数。",
+    "proofs": [
+      "plain_rapid_iff",
+      "fixed_source"
+    ],
+    "local": [
+      "SH20.16"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）下卷〈肢体浮肿〉“時疫潮熱而渴、舌黃身痛、心下滿悶、腹時痛、脈數，此應下之症也。” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "《温疫论》行政院中医药委员会94年文本CM070下卷〈肢体浮肿〉“腹時痛脈數，此應下之證也” https://jicheng.tw/tcm/book/溫疫論_1/index.html"
+    ],
+    "limits": [
+      "未认定仲景该句实际覆盖一切温疫，也未由吴氏首句反推必有浮肿。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "给两条仲景原文同时加上金鉴所释便硬和久数有热，能否消除指定许可与禁令相抵？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "明给无表里证、发热七八日、浮数，另给同诊单称数",
+      "试许便硬、久数不止及有热与上述前件并立，两句同次同法作最终要求"
+    ],
+    "result": "两处限定均给齐，仍有相反要求。撤便硬或久数任一则该组可相容。禁止该输入并存是另一个域假设。",
+    "proofs": [
+      "commentary_iff",
+      "commentary_survivor",
+      "fixed_source"
+    ],
+    "local": [
+      "SH08E.31",
+      "SH20.16"
+    ],
+    "sources": [
+      "《医宗金鉴·订正仲景全书伤寒论注》上海五彩书局石印本及四库本，卷四阳明篇“若屎硬可下之”，卷十五辨不可下篇“久數不止，有熱之人也” https://jicheng.tw/tcm/book/醫宗金鑑/訂正仲景全書傷寒論註/index.html",
+      "成无己《注解伤寒论》中医笈成多本校录，阳明篇第八“雖脈浮數，亦可與大承氣湯下之。” https://jicheng.tw/tcm/book/註解傷寒論/index.html"
+    ],
+    "limits": [
+      "只检验所列注文限定，不裁定便硬是否已排斥注家所说的无里证。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "吴有性批评“初硬後必溏不可攻”能否唯一归条并删除试后条件？",
+    "status": "前提不足",
+    "assumptions": [
+      "区分第209条小承气试后不转矢气与第238条阳明下后腹微满初硬",
+      "未记试后结果不作不转"
+    ],
+    "result": "旧钞本有此批评。两条禁攻短句相近，完整前件各异。未记结果不能据试后支禁攻，单给初硬不能据另一支禁攻。",
+    "proofs": [
+      "stool_iff",
+      "stool_separation"
+    ],
+    "local": [
+      "SH08C.8",
+      "SH08E.6",
+      "SH08E.25"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）上卷〈注意逐邪勿拘结粪〉“設引經論初硬後必溏不可攻之句” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "秋吉质《温疫论私评》1936年上海世界书局本卷上〈注意逐邪勿拘结粪〉“初頭硬。後必溏。不可攻之句。” https://jicheng.tw/tcm/book/溫疫論私評/index.html",
+      "《温疫论》行政院中医药委员会94年文本CM070同篇“但見舌黃，心腹痞滿”后未见此问答 https://jicheng.tw/tcm/book/溫疫論_1/index.html"
+    ],
+    "limits": [
+      "第251条只作文本旁证。未证原典强制两组输入同例发生。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "一般更下与禁承气能否并存，何时才冲突？",
+    "status": "已证明",
+    "assumptions": [
+      "一般下法要求至少一种可行实现，承气与其他实现分列",
+      "同次明确禁承气只排除该类"
+    ],
+    "result": "有非承气见证时可以并存。限定一般更下只可由承气实现才与该禁令相抵。吴氏第11条与医案有增液代法的文字依据。",
+    "proofs": [
+      "realization_iff",
+      "substitute",
+      "return_iff",
+      "adjacent_contexts"
+    ],
+    "local": [
+      "WB02B.6",
+      "WB02B.11",
+      "WB02B.12",
+      "WB02B.37",
+      "WB02D.12",
+      "WB02D.13"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）上卷〈下后脉复沉〉“宜更下之” https://jicheng.tw/tcm/book/溫疫論/index.html",
+      "《吴鞠通医案》1936年上海大东书局本卷一〈温疫〉第164段“當下之。但氣血久虛，恐不任承氣。” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html",
+      "柳宝诒《温热逢源》北京大学图书馆扫描本，卷下〈伏温热结胃腑证治〉驳“見方中有大黃一味，即謂之承氣” https://jicheng.tw/tcm/book/溫熱逢源/index.html"
+    ],
+    "limits": [
+      "不给吴有性这次更下指定实际方名。不反推治疗结果。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "第15、16条的两种脉文能否各自覆盖所有四种复诊脉候？",
+    "status": "已反驳",
+    "assumptions": [
+      "下后数日与二三日、下证复现及第15条相应证据同诊",
+      "第15条护胃承气取同次肯定并在第16条禁令之内，复沉更下不限于承气",
+      "分沉的两档深度和两档脉力，弱和无力在本域对齐"
+    ],
+    "result": "每例可有读法，全组无共同读法。16个子域中12个可固定版本。两个极大域分别排除甚沉有力或沉不甚有力，互不包含。撤掉同次同类的强肯定，全域有见证。",
+    "proofs": [
+      "return_sources",
+      "return_iff",
+      "fixed_iff",
+      "version_obstruction",
+      "maximal_domains",
+      "incomparable"
+    ],
+    "local": [
+      "WB02B.31",
+      "WB02B.32",
+      "WB02B.37",
+      "WB02B.38"
+    ],
+    "sources": [
+      "《温病条辨》行政院中医药委员会94年文本CM069中焦第16条“脈不甚沉，或沉而無力” https://jicheng.tw/tcm/book/溫病條辨_1/index.html",
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）上卷〈下后脉复沉〉“後二三日，脈復沉者” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "底本下甚沉作甚沉仅为试读。四例不代表临床脉力穷尽，未证明两条复诊窗口必然重叠。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "得利停后服能否推成相隔数日再诊的永久禁令？",
+    "status": "已反驳",
+    "assumptions": [
+      "旧剂另给本方停服前件，后次许可另有依据",
+      "保留受事、发作、复诊时间和行动身份"
+    ],
+    "result": "同一发作的下后浮脉转复沉可有序实现。禁续旧剂与新判断有共同模型。将禁令扩大为禁止同一次新的行动才冲突。护胃承气的得结粪另验。",
+    "proofs": [
+      "stop_sources",
+      "history_live",
+      "stop_and_return"
+    ],
+    "local": [
+      "SH08C.4",
+      "WB02A.9",
+      "WB02B.35"
+    ],
+    "sources": [
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）上卷〈下后脉复沉〉“今不得汗，後二三日，脈復沉者” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "未把得下、得利和得结粪认作同一个反应，未换算古时与现代小时。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "戴天章白燥苔的在表、属里证和吴有性的入胃能否同时解释？",
+    "status": "已证明",
+    "assumptions": [
+      "分别给白燥支、发热脉证夹杂辨舌语境、吴氏白砂已入胃例",
+      "从属里证与从入胃推出同一疫邪在里分别试设"
+    ],
+    "result": "允许表里兼见有解。若强制互斥且三项背景齐备，两条位置转用各自足以造成冲突。只断一条仍不足。",
+    "proofs": [
+      "sites_iff",
+      "two_obstructions"
+    ],
+    "local": [],
+    "sources": [
+      "戴天章《广瘟疫论》北京大学图书馆扫描本，卷二〈发热〉“舌苔燥則不論何色皆屬裡證”，卷三〈舌燥〉“白苔而燥，疫邪在表” https://jicheng.tw/tcm/book/廣瘟疫論/index.html",
+      "同书CM072卷二〈发热〉“皆屬裏症”、卷三〈舌燥〉“白胎而燥，疫邪在表” https://jicheng.tw/tcm/book/廣瘟疫論_1/index.html",
+      "吴有性《温疫论》旧钞本（国家图书馆扫描本）下卷〈应下诸证〉白砂苔“邪雖入胃，不能變黃” https://jicheng.tw/tcm/book/溫疫論/index.html"
+    ],
+    "limits": [
+      "白燥、白砂、白沙没有按字形直接合并。没有证明所有语境都须给同一位置。"
+    ]
+  },
+  {
+    "module": "TongueScope",
+    "chapter": "舌候与禁下的作用域.md",
+    "question": "三书医案能否证实边白中微黄单独决定加味，或证明仲景禁句在同次失效？",
+    "status": "前提不足",
+    "assumptions": [
+      "同一诊次另查脉候、方名、语气和时间，旧案重用不重复计数"
+    ],
+    "result": "9272个网页段落中数脉与下法字样初筛19段，6段有本诊正面措辞，1段为不可轻下。未能给齐所问前件。用增液与可下一诊同记，服后变化见次诊。逻辑证明只核适用域，不替代逐段校读。",
+    "proofs": [
+      "substitute",
+      "commentary_iff",
+      "strongest_shared"
+    ],
+    "local": [
+      "WB02A.4",
+      "WB02B.6",
+      "SH20.16"
+    ],
+    "sources": [
+      "《吴鞠通医案》1936年上海大东书局本卷一〈风温〉第10、13段“用增液足矣”“昨服增液”，〈温疫〉第85段“不可輕下” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html",
+      "《张聿青医案》戊午江阴吴氏刊行本，卷一〈风温〉第63段“以丸藥緩下” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高临证医案》1936年上海世界书局本，卷之一〈温邪门〉第160段“不得不先養其津” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html"
+    ],
+    "limits": [
+      "定向复核而非独立临床样本，检索式可能漏掉跨段或异称。"
+    ]
+  }
+]

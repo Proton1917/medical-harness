@@ -1,0 +1,74 @@
+[
+  {
+    "module": "Safety",
+    "chapter": "毒性记载与安全性证据.md",
+    "question": "明记无毒、未记及附物的肯否能否当成同一种安全判断？",
+    "status": "已反驳",
+    "assumptions": ["按本经主药、部位、附物和状态分别读。保留既有药表可共存的对应。","假定一组在险者没有报告，允许一例未报，不增加古今风险换算律。"],
+    "result": "365 条主药有 82 条肯定有毒、277 条明否、6 条未记。黍米明记无毒且有“令人煩”。同条不同主体有两处肯否相反。即使保留全部药表，第三条人参的明否仍不能决定零事件。",
+    "proofs": ["recorded_examples","book_witness","millet","no_zero_decoder"],
+    "local": ["BC001.7@6","BC011.36","BC046.16@6","BC201.28@4","BC201.28@7","BC201.30@5","BC201.30@17","BC224.14@4","BC224.14@15"],
+    "sources": [],
+    "limits": ["条文标记的全表分布由程序复算。反例检验信息充分性，未把原文所述反应判为现代不良事件。"]
+  },
+  {
+    "module": "Safety",
+    "chapter": "毒性记载与安全性证据.md",
+    "question": "报告数怎样限制一个固定随访窗内至少一次发生事件的人数？",
+    "status": "已证明",
+    "assumptions": ["同一暴露、在险者 n 人，报告 r 份。冗余或不适格至多 f 份，未报至多 u 人，核实无事件至少 z 人。"],
+    "result": "可行恰需 z≤n 且 L=max(0,r−f) 不超过 H=min(n−z,r+u)。区间内每个整数都可实现，故可由端点判断阈值。缺乏误差界时人数可取零至 n。即使有确实事件，未知分母仍不能恢复发生比例。",
+    "proofs": ["count_iff","feasible_iff","threshold","complete","underreporting","full_range","unknown_denominator"],
+    "local": ["BC000.3","BC001.7"],
+    "sources": ["美国 FDA，openFDA Drug Adverse Events，FAERS 局限段，“cannot be used to estimate the incidence of these events”，https://open.fda.gov/apis/drug/event/"],
+    "limits": ["误差上限须有独立依据。FDA 说明没有提供这里各参数的实测值，不能用报告数作为人时发生率。"]
+  },
+  {
+    "module": "Safety",
+    "chapter": "毒性记载与安全性证据.md",
+    "question": "报告误差、暴露分层和因果归属能否共用同一组人数约束？",
+    "status": "已证明",
+    "assumptions": ["事件人数可行区间非空。给定同一 n 人的对照潜在事件数 c，或另给其中目标层大小 m。"],
+    "result": "复用 Validation.margins 交换两列，只有在暴露下发生的人数恰为 max(0,L−c) 到 min(H,n−c)。改用第二列表示非目标层并令 c=n−m，同一证明给出目标层事件人数的精确界。真实两边际给定时，归因数唯一恰需至少一个边际在端点。",
+    "proofs": ["coupling_iff","attributable_iff","subgroup_iff","subgroup_counterexample","width","unique_attribution","paired_counterexample"],
+    "local": ["BC000.8","BC000.9","BC000.10","BC046.16","BC201.30"],
+    "sources": [],
+    "limits": ["事实分层与潜在结局的医学含义不同。未将不同试验组的事件数直接当成同一总体的两列。"]
+  },
+  {
+    "module": "Safety",
+    "chapter": "毒性记载与安全性证据.md",
+    "question": "人参综述正文的每千 45、风险比 1.45 和每千多 39 能否由同一基线换算？",
+    "status": "前提矛盾",
+    "assumptions": ["依表注用同一基线乘风险比减一，各显示值均容许末位半格误差。"],
+    "result": "三项同取无解，分别撤去一项均可相容。原综述摘要、表 1 和同作者节本采用每千 86，与每千多 39 的换算相容。",
+    "proofs": ["incompatible_text","each_needed","baseline_band"],
+    "local": ["BC001.7"],
+    "sources": ["Lee 等，Ginseng for erectile dysfunction，2021，摘要、表 1 与 Effects of interventions 不良事件段，DOI 10.1002/14651858.CD012654.pub2","Lee 等，Ginseng for Erectile Dysfunction: A Cochrane Systematic Review，2022，结果与汇总表，DOI 10.5534/wjmh.210071"],
+    "limits": ["仅反驳共用换算，未判定原作者出现差异的原因。节本不计作独立研究。"]
+  },
+  {
+    "module": "Safety",
+    "chapter": "毒性记载与安全性证据.md",
+    "question": "表列风险比及区间和绝对差能否同时成立？",
+    "status": "已证明",
+    "assumptions": ["取七项比较位置，若假定基线按 198 个对照位置直接相除则反推整数。另把显示的风险比及两端当作精确有理数复算。"],
+    "result": "17/198 是一组相容见证，每千差为 +39，区间 −27 至 +174。把显示的 86/千当精确值会得到上端 +175。换成另设的 19/千时上端为 +39，跨越综述自设每千 50 阈值的判断随基线改变。",
+    "proofs": ["denominators","conditional_numerators","forced_display","coherent_table","different_baselines"],
+    "local": ["BC001.7"],
+    "sources": ["Lee 等，Ginseng for erectile dysfunction，2021，表 1、Analysis 1.2、各研究不良事件失访栏，DOI 10.1002/14651858.CD012654.pub2"],
+    "limits": ["17 是条件反推，未从森林图核实逐试验事件分子。交叉试验两列重叠。19/千另引心血管事件，不能直接替代人群基线。"]
+  },
+  {
+    "module": "Safety",
+    "chapter": "毒性记载与安全性证据.md",
+    "question": "现代警示和系统综述能否标定古籍三品或各药的绝对风险？",
+    "status": "前提不足",
+    "assumptions": ["按现代资料各自标明的产品、研究人群、终点和对照范围对读，药名仅供检索。"],
+    "result": "人参比较的不良事件风险比为 1.45，95% 置信区间 0.69 至 3.03，证据确定性低。麻黄相关综述提供特定症状的优势比，大黄根警示未给频率，杏核样品检测以样品为单位。均不支持按本经标签直接赋现代风险。",
+    "proofs": ["recorded_examples","subgroup_counterexample","unknown_denominator","paired_counterexample"],
+    "local": ["BC001.7","BC121.17","BC241.15","BC305.4"],
+    "sources": ["Lee 等，Ginseng for erectile dysfunction，2021，表 1，DOI 10.1002/14651858.CD012654.pub2","Shekelle 等，Efficacy and safety of ephedra and ephedrine for weight loss and athletic performance: a meta-analysis，2003，摘要 Data synthesis，DOI 10.1001/jama.289.12.1537","EMA，Rhei radix，EMA/279244/2020，风险段，https://www.ema.europa.eu/en/medicines/herbal/rhei-radix","美国 FDA，FDA Issues Warning About Toxic Amygdalin Found in Apricot Seeds，2024-05-24，样品结果，https://www.fda.gov/food/alerts-advisories-safety-information/fda-issues-warning-about-toxic-amygdalin-found-apricot-seeds"],
+    "limits": ["未鉴定古今实物同一性，未覆盖全部药物，不能推断长期、罕见事件、个体归因或疗效。"]
+  }
+]

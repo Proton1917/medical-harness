@@ -1,0 +1,462 @@
+[
+  {
+    "module": "Trajectories",
+    "chapter": "病史与后续选择.md",
+    "question": "固定操作菜单时，怎样得到保留线性记录或分支选择的最小病史表示？",
+    "status": "已证明",
+    "assumptions": [
+      "读数、适用性与可实现性分开记录，参数对整条病程固定。"
+    ],
+    "result": "线性回答等价和最大双模拟各有充分的商。任意充分编码的实际像都唯一地满射到相应的商。单值后继时，全部终点回答已足够。",
+    "proofs": [
+      "report_cases",
+      "missing_witness",
+      "minimal",
+      "linear_exact",
+      "greatest",
+      "contract_exact",
+      "code_criterion",
+      "deterministic",
+      "lift_stream"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "最小性相对于指定读数。无限延伸从已有的一条无限分支构造。"
+    ]
+  },
+  {
+    "module": "Trajectories",
+    "chapter": "病史与后续选择.md",
+    "question": "逐时点可配或全部线性记录相同，能否保证任意下一步均能匹配？",
+    "status": "已反驳",
+    "assumptions": [
+      "允许同一操作有多个后继，在每一步比较可见读数和操作菜单。"
+    ],
+    "result": "两组有限系统分别证明逐点相同可丢掉整条路径，全部路径相同仍可丢掉中间分支。",
+    "proofs": [
+      "Separation.same_marginals",
+      "Separation.broken_path",
+      "Separation.same_traces",
+      "Separation.different_branches",
+      "Bisim.trace"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "反例检验一般转移语义，未将构造的系统当成古代患者。"
+    ]
+  },
+  {
+    "module": "Trajectories",
+    "chapter": "病史与后续选择.md",
+    "question": "省去中间登记后，局部路径何时能从每个共同代表反向扩充？",
+    "status": "已证明",
+    "assumptions": [
+      "按有限段省略，段末事件可见，按同一发作逐步累加时间。"
+    ],
+    "result": "逐代表的后继像等式与所有有限安排、指定终点的双向扩充等价。给出逐次指定中间状态的延伸和保时见证。",
+    "proofs": [
+      "Timed.time_and_order",
+      "Timed.pack_iff",
+      "Timed.project_iff",
+      "Timed.project_bisim",
+      "Timed.itinerary",
+      "Timed.calendar",
+      "Timed.hidden_witness"
+    ],
+    "local": [
+      "SW65.11",
+      "LS42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "无限不可见步、连续时间、临床处置可省略性未证明。"
+    ]
+  },
+  {
+    "module": "Trajectories",
+    "chapter": "病史与后续选择.md",
+    "question": "两篇病传胃组的四日差可以通过重划分段消除吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "仅按日数比较，起止一致，末候另计。"
+    ],
+    "result": "任意重分段的共同细分存在恰当总日数相等。七组中只有胃组累计十九日与十五日不符。",
+    "proofs": [
+      "Days.common_iff",
+      "Days.routes_iff",
+      "Days.gastric",
+      "Days.one_course"
+    ],
+    "local": [
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "SW65.9",
+      "SW65.10",
+      "SW65.11",
+      "SW65.12",
+      "LS42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "未由同日数推断病候同义。"
+    ]
+  },
+  {
+    "module": "Trajectories",
+    "chapter": "病史与后续选择.md",
+    "question": "同一次发作中，哪些渴呕判断可以由一个模型同时实现？",
+    "status": "已证明",
+    "assumptions": [
+      "只取两条所列四个方向性判断。阳性资料保留，按首次登记比较先后。"
+    ],
+    "result": "给出任意保留事件集内全部有序对的联合充要条件。删去集外登记仍可逐次匹配，空记录与只记渴的记录可以再加一步呕区分。",
+    "proofs": [
+      "EpisodeLog.consistent",
+      "EpisodeLog.forced",
+      "EpisodeLog.joint_iff",
+      "EpisodeLog.retain",
+      "EpisodeLog.future",
+      "EpisodeLog.one_more"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "未给出先后时不可强行排列。未把欲解读成实已好转。"
+    ]
+  },
+  {
+    "module": "Trajectories",
+    "chapter": "病史与后续选择.md",
+    "question": "先呕后渴是否排除水停？",
+    "status": "前提不足",
+    "assumptions": [
+      "同一发作、两个不同事件，正反两条只按明文方向。"
+    ],
+    "result": "先呕后渴支持欲解，水停分别为真和假的模型均满足全部规则。交换顺序改变联合回答。",
+    "proofs": [
+      "EpisodeLog.reverse_loss"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "不排除引入其他独立依据后结果收窄。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传路径与病程拼合.md",
+    "question": "两篇七组病传在哪些时间和病候对应条件下可逐站拼合？",
+    "status": "已证明",
+    "assumptions": [
+      "从起病累计日数，按步次对齐，另检两季时称。候位关系事先给出。"
+    ],
+    "result": "二十一步均可对表。三次候位关系成立时，原读保五组，夏晏晡校读保六组。胃组只有前三次变化与起点能按同一原点对齐。",
+    "proofs": [
+      "align_iff",
+      "windows",
+      "all_clocks",
+      "gastric_anchors",
+      "intact",
+      "joint_iff"
+    ],
+    "local": [
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "SW65.9",
+      "SW65.10",
+      "SW65.11",
+      "SW65.12",
+      "LS42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "没有同一历史病人的实证。误差下界不能作为设定误差许可的依据。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传路径与病程拼合.md",
+    "question": "能否仅靠相同病候唯一恢复所传细部位？",
+    "status": "已反驳",
+    "assumptions": [
+      "限定逐字片段，另试增加间隔编码。在原表中扣掉同起病处整条路径。"
+    ],
+    "result": "即使只取六个时间相容组，腹胀仍对应心与小肠。按病候或按前站配合间隔时，表内正好需区分一日与三日。跨组复用上界依次为六步、十四步。",
+    "proofs": [
+      "time_code",
+      "transfer_bound",
+      "recursive_recovery",
+      "six_fail",
+      "reverse_failure"
+    ],
+    "local": [
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "SW65.9",
+      "SW65.10",
+      "SW65.11",
+      "SW65.12",
+      "LS42.3"
+    ],
+    "sources": [],
+    "limits": [
+      "表内最小判据不保证其他篇章也适用。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传路径与病程拼合.md",
+    "question": "每一细步都要求换脏且传所胜，或一律传子，能否容纳七路？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "五脏自身保持，所有路径共用一个投影。"
+    ],
+    "result": "脾至胃至肾无法作两条所胜边。心至肺不能作传子，即使准许原脏不动。",
+    "proofs": [
+      "no_strict",
+      "no_child"
+    ],
+    "local": [
+      "LS42.3",
+      "NJ53.2",
+      "NJ53.3",
+      "NJ30.23"
+    ],
+    "sources": [],
+    "limits": [
+      "仅反驳这些额外的全称投影要求。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传路径与病程拼合.md",
+    "question": "允许脏类暂时不变，七路能保留多少传所胜的结构？",
+    "status": "已证明",
+    "assumptions": [
+      "固定五脏，换脏时依五十三难所胜边。三十五难的脏腑归属另加。"
+    ],
+    "result": "四个细部位恰有八种可行归类，加入三项腑属后剩两种。两种都生成所胜前缀，合段后保总日数。所有合格投影均可按病候原句恢复表内脏类。",
+    "proofs": [
+      "all_projections",
+      "realization",
+      "remaining",
+      "Grouped.duration_exact",
+      "Grouped.profiles",
+      "Grouped.prefixes",
+      "derive_from_path",
+      "simultaneous"
+    ],
+    "local": [
+      "LS42.3",
+      "NJ53.2",
+      "NJ53.3",
+      "NJ30.23",
+      "LS10.9",
+      "LS11.4"
+    ],
+    "sources": [],
+    "limits": [
+      "优先把膂膀胱归肾。归心留作数学对照，不能由所胜前缀推及生死。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传路径与病程拼合.md",
+    "question": "传序本身能唯一决定膂膀胱的归类吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "两种归类共用三项脏腑对应。"
+    ],
+    "result": "归肾、归心各有见证。若到心这一步必须换脏只能归肾，若从肾出发这一步必须换脏只能归心。",
+    "proofs": [
+      "ambiguous",
+      "distinguish",
+      "Grouped.loss"
+    ],
+    "local": [
+      "LS42.3",
+      "NJ53.2",
+      "NJ53.3",
+      "NJ30.23"
+    ],
+    "sources": [],
+    "limits": [
+      "两步同时要求换脏会冲突。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传路径与病程拼合.md",
+    "question": "撤去全部逐站目标后，至少要补多少项才能恢复表内脏类？",
+    "status": "已证明",
+    "assumptions": [
+      "七路共用同一原句到脏类的函数，逐步可停留或走一条所胜边。补证只许给正确归类。"
+    ],
+    "result": "独立枚举得13056张表。对于归肾和归心读法，Lean 分别证明唯一包含极小集为十三项和十项，给出逐项撤去的替代值。",
+    "proofs": [
+      "Identification.table",
+      "Identification.withdrawals",
+      "Identification.complete",
+      "Identification.minimum"
+    ],
+    "local": [
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "SW65.9",
+      "SW65.10",
+      "SW65.11",
+      "SW65.12",
+      "LS42.3",
+      "NJ53.3",
+      "NJ30.23"
+    ],
+    "sources": [],
+    "limits": [
+      "总表数量由程序计算。未把复原目标所需答案当作独立医学证据。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传路径与病程拼合.md",
+    "question": "按病传表恢复脏类的函数能直接外推到百病始生吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "保留脾与伏冲之脉的区别，单读同一完整病候片段。"
+    ],
+    "result": "两处同有“體重身痛”，对应目标不同。另区分脏腑传变与虚邪留舍可容纳两条记录。",
+    "proofs": [
+      "held_out_text",
+      "field_split"
+    ],
+    "local": [
+      "SW65.8",
+      "LS42.3",
+      "LS66.3"
+    ],
+    "sources": [],
+    "limits": [
+      "区分问题语境不能证明共同病机。"
+    ]
+  },
+  {
+    "module": "Progression",
+    "chapter": "病史的可见信息.md",
+    "question": "用一个可逐诊更新的病史标记，最少要保留多少续诊回答类？",
+    "status": "已证明",
+    "assumptions": [
+      "每诊只读身热与汗出，未记保留。按书面案组切断七处有疑连接。"
+    ],
+    "result": "共同切割的每门回答行须有相同零项且交叉乘积一致。四门去疑时含空前缀共92种历史，支持需54个状态，频率55个，分门共答67个。线性计数矩阵秩分别为48和63。",
+    "proofs": [
+      "joint_cut",
+      "derivative",
+      "read_history",
+      "minimal_common",
+      "Evidence.segmentation",
+      "Evidence.same_support",
+      "Evidence.pool_loss"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉祝案第20段“未能得汗”、第40段“但熱仍未解” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉杨案第78段“一劑頗安，二劑反劇”、第105段“每啜稀粥，必汗沾濡” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第51段“因而復中，脈緊無汗” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html",
+      "Arithmetic tensor geometry，2026-12-11 预印本，TeX main.tex 第170至193、308至334、435至456行。",
+      "Paths, trees and grids separate Valiant’s hierarchy，2026-11-24 预印本，TeX path.tex 第1至12、26至35行。"
+    ],
+    "limits": [
+      "数值由逐诊程序复算。有理数消元非 Lean 内核证明，古籍病程不具备独立指标的任意组合条件。"
+    ]
+  },
+  {
+    "module": "Progression",
+    "chapter": "病史的可见信息.md",
+    "question": "九诊的观察窗口能否区分所有历史，或回答所有续诊问题？",
+    "status": "已反驳",
+    "assumptions": [
+      "比较每段从开头到当前的身热、汗出，未记独立于明否。"
+    ],
+    "result": "Z20和W78以后的九诊相同，第十诊才分开。相同的末九诊也无法决定下一诊。四门去疑全频率表最少需十五个回看字段。",
+    "proofs": [
+      "visible_iff",
+      "indispensable",
+      "Evidence.two_continuations",
+      "Evidence.horizon",
+      "Evidence.memory"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉祝案第20段“未能得汗”、第40段“但熱仍未解” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉杨案第78段“一劑頗安，二劑反劇”、第105段“每啜稀粥，必汗沾濡” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第51段“因而復中，脈緊無汗” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "字段数及其唯一性来自本表枚举，断点变化会改变结果。"
+    ]
+  },
+  {
+    "module": "Progression",
+    "chapter": "病史的可见信息.md",
+    "question": "完整病史在其他书面案组能否总涵盖实际下一诊？",
+    "status": "已反驳",
+    "assumptions": [
+      "张、王两门逐案留出，吴氏两门整门移出，后诊仅参与检验。"
+    ],
+    "result": "张、王逐案检索涵盖31/91。吴氏风温8/14，伤寒去疑20/32。前两诊同为汗出热未定、两项未定，F20和C26以后都出现训练支集外的记录。",
+    "proofs": [
+      "Evidence.independent_failure",
+      "unseen"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉祝案第20段“未能得汗”、第40段“但熱仍未解” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉杨案第78段“一劑頗安，二劑反劇”、第105段“每啜稀粥，必汗沾濡” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第51段“因而復中，脈緊無汗” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "检索对象为书面记载。各组不能当作已核身份独立的患者。"
+    ]
+  },
+  {
+    "module": "Progression",
+    "chapter": "病史的可见信息.md",
+    "question": "以校准案组最高分为界，哪种条件保证新案的漏记概率有上界？",
+    "status": "已证明",
+    "assumptions": [
+      "按整案评分，给定训练资料后校准案与新案分数可交换。"
+    ],
+    "result": "只有唯一严格最高者可能漏掉，故 n 案校准后上界为 1/(n+1)。Lean 核对有限等权计数形式。",
+    "proofs": [
+      "at_most_one",
+      "exchange_bound",
+      "sharp_exchange"
+    ],
+    "local": [],
+    "sources": [
+      "《張聿青醫案》戊午江阴吴氏刊行本卷一〈風溫〉祝案第20段“未能得汗”、第40段“但熱仍未解” https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "《王旭高臨證醫案》1936年上海世界书局《珍本醫書集成》第十二册卷之一〈溫邪門〉杨案第78段“一劑頗安，二劑反劇”、第105段“每啜稀粥，必汗沾濡” https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "《吳鞠通醫案》1936年上海大东书局《中国医学大成》本卷一〈風溫〉第20段“今日神識稍清”，卷五〈傷寒〉第51段“因而復中，脈緊無汗” https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "吴氏两门的可交换性未获证实。全案覆盖不能解释为临床效果。"
+    ]
+  }
+]

@@ -1,0 +1,209 @@
+[
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "给定新增问项的整组允许答案，何时能由有限肯定前件、至多一个肯定后件的规则精确产生？",
+    "status": "已证明",
+    "assumptions": [
+      "旧结构、释读和观察先固定。允许任意多拒绝律、额外问项与规则，投影逐个读指定的真值。"
+    ],
+    "result": "充要条件是保持任意非空交和非空有向并。每个可取的投影有最小补全，有限前件同时落在有向族的某一项。满足条件时只在原问项上取全部有效律就足够。",
+    "proofs": [
+      "representable_iff",
+      "completion",
+      "grows",
+      "finite_bound",
+      "projected_closed",
+      "contains_original",
+      "direct",
+      "rebuild"
+    ],
+    "local": [],
+    "sources": [
+      "杨云峰《临症验舌法》上卷《驗舌分臟腑配主方法》，中医笈成电子页并列清、公元1917年，未列底本。“青而滑潤者，非膽腑氣怯，即肝臟氣虛也。” https://jicheng.tw/tcm/book/臨症驗舌法/index.html",
+      "《素问六气玄珠密语》卷之三《天元定化紀篇》，中医笈成页署王冰，《正统道藏》涵芬楼版。“假令厥陰司天左少陰右太陽也”“凡木火金水運皆北正司天只土運南正司天也” https://jicheng.tw/tcm/book/素問六氣玄珠密語/index.html"
+    ],
+    "limits": [
+      "这只是表达界限，须另核每一家释义、输入、非空、共同扩充和守义。规则总数未必有限。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "如果精确表达失败，保留全部允许解释时最少还须接受哪些回答？",
+    "status": "已证明",
+    "assumptions": [
+      "可见问项固定，表示方法限于上述单后件规则及坐标投影。"
+    ],
+    "result": "取对目标模型族有效的全部有限前件律。所得模型族本身可表示，并包含在任何保留原答案的可表示模型族中。",
+    "proofs": [
+      "tight",
+      "both_models"
+    ],
+    "local": [],
+    "sources": [
+      "杨云峰《临症验舌法》上卷《驗舌分臟腑配主方法》，中医笈成电子页并列清、公元1917年，未列底本。“青而滑潤者，非膽腑氣怯，即肝臟氣虛也。” https://jicheng.tw/tcm/book/臨症驗舌法/index.html",
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11 收录件，build/main.tex 第303–334行，切割同秩的反例提供比较方法。"
+    ],
+    "limits": [
+      "最小扩充中新增的解释可能违反原判断。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "所有非空交都合格，是否足以保证任意无限组也能用该语言精确表示？",
+    "status": "已反驳",
+    "assumptions": [
+      "以自然数编号，容许任一有上界的成立问项集。"
+    ],
+    "result": "各有限前段均为见证，非空交有界。它们的有向并无界，故此族不可表示。",
+    "proofs": [
+      "infinite_obstruction"
+    ],
+    "local": [],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11 收录件，build/main.tex 第303–334行，切割同秩的反例提供比较方法。"
+    ],
+    "limits": [
+      "附章给数学反例，借鉴的是比较不同整体约束的方法。没有对具体医学记录加上界。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "青而滑润时，增添隐问项能否保留杨氏两种单选而不许可两项俱无？",
+    "status": "已反驳",
+    "assumptions": [
+      "至少一诊，青、滑润同诊俱给。“非……即……”分别按至少一项与恰一项读，两种单选各可取。"
+    ],
+    "result": "单有胆腑气怯、单有肝脏气虚的两份赋值各自相容。只用有限肯定前件单后件规则时两者的交也须容许，故均无法精确表示。",
+    "proofs": [
+      "Alternatives.no_hidden_fix",
+      "Alternatives.live"
+    ],
+    "local": [],
+    "sources": [
+      "杨云峰《临症验舌法》上卷《驗舌分臟腑配主方法》，中医笈成电子页并列清、公元1917年，未列底本。“青而滑潤者，非膽腑氣怯，即肝臟氣虛也。” https://jicheng.tw/tcm/book/臨症驗舌法/index.html"
+    ],
+    "limits": [
+      "未从青滑润引出处方，不把后文“氣弱”与“氣虛”径合。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "杨氏青舌两读向单后件语言放宽，整组诊次会多放进哪些解释？",
+    "status": "已证明",
+    "assumptions": [
+      "诊次分开标识，固定同一读法。该节两项判断之外不再加联合限制。"
+    ],
+    "result": "最小扩充恰丢掉各诊至少一项的要求。恰一项的读法仍可禁止同立。四诊次的联合答案数在两读下分别由81增至256、16增至81。",
+    "proofs": [
+      "Alternatives.exact_loss",
+      "Alternatives.filling"
+    ],
+    "local": [],
+    "sources": [
+      "杨云峰《临症验舌法》上卷《驗舌分臟腑配主方法》，中医笈成电子页并列清、公元1917年，未列底本。“青而滑潤者，非膽腑氣怯，即肝臟氣虛也。” https://jicheng.tw/tcm/book/臨症驗舌法/index.html"
+    ],
+    "limits": [
+      "这些是逻辑取值数，不是实际患者数。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "将验舌联合答案分成若干组，各组用单后件规则精确表示，至少需要多少组？",
+    "status": "已证明",
+    "assumptions": [
+      "同一读法下的 n 个诊次都已满足青而滑润，允许的单选可逐次独立组合。"
+    ],
+    "result": "最少为 2^n。全部逐次单选必须注入不同组。逐次指定保留一项，并依读法决定是否许兼有，得到等数覆盖。一般证明也允许无限指标。",
+    "proofs": [
+      "Alternatives.necessary",
+      "Alternatives.branches"
+    ],
+    "local": [],
+    "sources": [
+      "杨云峰《临症验舌法》上卷《驗舌分臟腑配主方法》，中医笈成电子页并列清、公元1917年，未列底本。“青而滑潤者，非膽腑氣怯，即肝臟氣虛也。” https://jicheng.tw/tcm/book/臨症驗舌法/index.html"
+    ],
+    "limits": [
+      "诊次共指或另有病程、共享参数限制时需重核独立取值前提。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "项目已有真析取能否保留验舌两项中至少有一项这一要求？",
+    "status": "已证明",
+    "assumptions": [
+      "触发已给，恰有两个候选，两者均未被相应排除项阻止。"
+    ],
+    "result": "已有真析取能表达至少一个，实给一组满足原补全条件的规则及全部单诊模型见证。恰一项另需禁止同立，直接加这一条拒绝律的模型语义正确，但不满足原算法的前件检查。",
+    "proofs": [
+      "Alternatives.old_choice",
+      "ChoiceWitness.guarded_menu",
+      "ChoiceWitness.explicit_model",
+      "ChoiceWitness.exclusive",
+      "ChoiceWitness.outside_guard"
+    ],
+    "local": [],
+    "sources": [
+      "杨云峰《临症验舌法》上卷《驗舌分臟腑配主方法》，中医笈成电子页并列清、公元1917年，未列底本。“青而滑潤者，非膽腑氣怯，即肝臟氣虛也。” https://jicheng.tw/tcm/book/臨症驗舌法/index.html"
+    ],
+    "limits": [
+      "没有把新规则装入旧全局表，也未检验整书的联合可满足性。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "外书所列司天左右能否逐格沿用《素问》的表，面北的左能否一律当作外书西位？",
+    "status": "已证明",
+    "assumptions": [
+      "按六种正位比上见与司天，以甲子为岁序零。按甲己属土和该段土运南正、余运北正解。"
+    ],
+    "result": "相对左右十二格全部相同。固定岁次的西位有唯一可表示取值。西位等于左位恰在非土运，六十岁有十二岁不同。",
+    "proofs": [
+      "Sides.relative",
+      "Sides.west_iff",
+      "Sides.supplied"
+    ],
+    "local": [
+      "SW66.19",
+      "SW66.25",
+      "SW66.30"
+    ],
+    "sources": [
+      "《素问六气玄珠密语》卷之三《天元定化紀篇》，中医笈成页署王冰，《正统道藏》涵芬楼版。“假令厥陰司天左少陰右太陽也”“凡木火金水運皆北正司天只土運南正司天也” https://jicheng.tw/tcm/book/素問六氣玄珠密語/index.html"
+    ],
+    "limits": [
+      "只比较这两张正位表，不以南正或北正替换别篇的政字，不涉及气候预测。"
+    ]
+  },
+  {
+    "module": "CorpusBoundary",
+    "chapter": "书目边界与未覆盖学说.md",
+    "question": "只知司天而隐去年运，用隐藏问项和单后件律能否恰好恢复可能的西位？",
+    "status": "已反驳",
+    "assumptions": [
+      "一岁一西位。六十岁均可取，南正与北正按所列年运分别解，逐个问项读西位是否为某一气。"
+    ],
+    "result": "对每个司天均有相距六岁的两例，西位相异。两份答案取交没有西位，不属于原模型族。保留年份或另表选择可以区分。",
+    "proofs": [
+      "Sides.hidden",
+      "Sides.pairs"
+    ],
+    "local": [
+      "SW66.19",
+      "SW66.30"
+    ],
+    "sources": [
+      "《素问六气玄珠密语》卷之三《天元定化紀篇》，中医笈成页署王冰，《正统道藏》涵芬楼版。“假令厥陰司天左少陰右太陽也”“凡木火金水運皆北正司天只土運南正司天也” https://jicheng.tw/tcm/book/素問六氣玄珠密語/index.html"
+    ],
+    "limits": [
+      "未认定迟至之年和正位同表，未从表中推出实际临床观察。"
+    ]
+  }
+]

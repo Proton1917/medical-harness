@@ -1,0 +1,788 @@
+[
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "同次脉浮兼咽喉干燥，所有保留直接许可的翻译都能补全吗？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同一受诊者、决定与汗法",
+      "两条完整前件成立，最终许可与禁止相斥"
+    ],
+    "result": "该输入排除所有保留相反要求的候选。输入域包含它即无全域补全，理论要求该例必有才进一步否定整体模型。",
+    "proofs": [
+      "obstruct",
+      "all_translations"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06C.16"
+    ],
+    "sources": [],
+    "limits": [
+      "未证明此种临床共现，未排除改变语气或适用域的解释。"
+    ]
+  },
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "保留在表和宜麻黄汤，何时仍能得到本次许可？",
+    "status": "已证明",
+    "assumptions": [
+      "指征到许可与宜方到法许可分开",
+      "检验适用条件、宜方须获准和准方涵盖同一法"
+    ],
+    "result": "取消直接许可仍可能经宜方、方许可、方法归属恢复原冲突。两路都不强制许可时可保留在表、指征、宜方和禁令。",
+    "proofs": [
+      "sweat_extension",
+      "sweat_iff",
+      "layered",
+      "refined_iff"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06C.16",
+      "SH06A.19",
+      "SH06A.44"
+    ],
+    "sources": [
+      "《医宗金鉴·订正仲景全书伤寒论注》卷十一《辨坏病脉证并治篇》，释宋本第83条“人雖有可汗之證，亦不可發汗也。” https://jicheng.tw/tcm/book/醫宗金鑑/訂正仲景全書傷寒論註/index.html"
+    ],
+    "limits": [
+      "适用范围不由求解结果反定。"
+    ]
+  },
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "只给一般指征，许可与实施是否已经确定？",
+    "status": "前提不足",
+    "assumptions": [
+      "未引入指征必变许可、遵嘱或预断兑现关系"
+    ],
+    "result": "仅给脉浮且两路不强制许可时可有相反许可判断。单纯规范相斥不限制实际行动。",
+    "proofs": [
+      "permission_open",
+      "free_history"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06C.16"
+    ],
+    "sources": [],
+    "limits": [
+      "处置后果律另检。"
+    ]
+  },
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "两条许可途径的最小冲突和极大保留范围是什么？",
+    "status": "已证明",
+    "assumptions": [
+      "第51条三个后件合为一项",
+      "十项开关，身份按各人相同的病程、发作和诊号考察"
+    ],
+    "result": "八项公共前提和任一路组成九项极小集。撤任一公共项或同时撤两条许可推论得到九种极大可行方案。",
+    "proofs": [
+      "Core.aligned_iff",
+      "Core.covered",
+      "Core.cores_iff",
+      "Core.minimal",
+      "Core.frontier",
+      "Core.maximal_options"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06C.16"
+    ],
+    "sources": [],
+    "limits": [
+      "极小性限此粒度。撤项不构成删改条文的依据。"
+    ]
+  },
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "各份报告独立可解能否保证同一决定合并后仍可解？",
+    "status": "已反驳",
+    "assumptions": [
+      "固定读法，同一给方决定有一致的方法对应"
+    ],
+    "result": "独立病例有最大输入域。共同记录需逐对查正面依据与禁令，脉浮、咽干拆开报告即有反例。",
+    "proofs": [
+      "greatest_domain",
+      "shared_records",
+      "split_information"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06C.16"
+    ],
+    "sources": [],
+    "limits": [
+      "只覆盖这两条和列明的许可途径。"
+    ]
+  },
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "湿家宜汗、禁汗和可与方如何互相约束？",
+    "status": "已证明",
+    "assumptions": [
+      "区分给方、汗法和火攻",
+      "转述采信、兼寒读法与同一患者、方法、决定分别给出"
+    ],
+    "result": "条件齐备时宜禁相斥或准用方必准用该法均可阻断。每种相容设置仍允许分别给定实施和病痉结果。",
+    "proofs": [
+      "Wet.wet_iff"
+    ],
+    "local": [
+      "JG02B.7",
+      "WB01F.8",
+      "WB06A.11",
+      "WB06C.6"
+    ],
+    "sources": [],
+    "limits": [
+      "临床效果及转述的普遍适用性未判定。"
+    ]
+  },
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "把先后、要求及实施放回传脾例，原五项试验是否保持？",
+    "status": "已证明",
+    "assumptions": [
+      "沿用当先实脾限于脾旺例外之外的假例",
+      "故先为建议，当先作要求"
+    ],
+    "result": "任给实施记录可恢复原建议模型。四季适用、脾旺、不受邪、两次建议转用齐备才冲突。相同建议与实施记录可有相反入脾结果。",
+    "proofs": [
+      "Liver.restored",
+      "Liver.link_iff",
+      "Liver.liver_iff",
+      "Liver.two_outcomes"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "先后以预期受邪为参照。"
+    ]
+  },
+  {
+    "module": "Modality",
+    "chapter": "治则与禁忌.md",
+    "question": "第五禁刺同样预断是否就确定实施、结局和禁药？",
+    "status": "前提不足",
+    "assumptions": [
+      "热病、汗不出、呕、下血同见。与汗大出原引分读",
+      "死字保存为预断"
+    ],
+    "result": "校读在同一记录上恢复禁刺与死候。原引与灵枢两套汗候不能同刻出现。实施、结局和其他药物禁令仍未定，另要求兑现才排除相反结局。",
+    "proofs": [
+      "Fifth.open_outcomes",
+      "Fifth.recover",
+      "Fifth.parallel",
+      "Fifth.realization",
+      "Fifth.forecast_not_duty"
+    ],
+    "local": [
+      "LS19.37",
+      "WB00B.21",
+      "WB00B.33"
+    ],
+    "sources": [],
+    "limits": [
+      "不据此认定生死或治疗安全。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "任意有限优先图怎样列出全部稳定选择？",
+    "status": "已证明",
+    "assumptions": [
+      "节点以判断依据为单位",
+      "只由保留的上位项直接撤回下位项，硬约束另查"
+    ],
+    "result": "每个旧式局部选择恰对应保留、相斥、撤回理由三项。列全节点的所有子集可判存在、唯一和联合问题。",
+    "proofs": [
+      "recover",
+      "Finite.accepts_iff",
+      "Finite.complete",
+      "Finite.exists_iff",
+      "Finite.unique_iff"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2",
+      "WB01F.7",
+      "WB01F.8"
+    ],
+    "sources": [],
+    "limits": [
+      "有向边须独立取证。穷举成本按清单长度指数增长。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "依赖路径有限时能否保证唯一选择？",
+    "status": "已证明",
+    "assumptions": [
+      "仅追溯活动依据，节点允许重复"
+    ],
+    "result": "清单长N时不存在N条边的活动链，等价于所有链长度有上界。此时展开必一致且稳定选择唯一。",
+    "proofs": [
+      "shorter",
+      "trace_canonical",
+      "all_paths",
+      "trace_stable",
+      "bounded_unique",
+      "Finite.path_iff",
+      "Finite.pending_iff",
+      "Finite.decline",
+      "Finite.persistent",
+      "Finite.size_drop",
+      "Finite.bounded_iff"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "有限依赖链不是唯一解的必要条件。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "唯一稳定选择是否必然由所有独立展开分支得出？",
+    "status": "已反驳",
+    "assumptions": [
+      "递归展开截断处可独立选择活动项",
+      "上下界按同一优先关系交替更新"
+    ],
+    "result": "到清单长度轮后上下界重合恰好判定所有展开可一致。双向边加单自环有唯一全图选择却不能逐层决定。",
+    "proofs": [
+      "trace_bounds",
+      "inside",
+      "narrower",
+      "settles_iff",
+      "settled_unique",
+      "Finite.step_iff",
+      "Finite.limits_iff",
+      "Finite.open_iff",
+      "Finite.incl",
+      "Finite.plateau",
+      "Finite.fixed",
+      "Finite.settles_later",
+      "Finite.progress",
+      "Finite.all_iff",
+      "Finite.cycles"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "这是对假设图的数学反例，非文本中发现自环。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "加入新判断后，原有选择能否逐一恢复？",
+    "status": "已证明",
+    "assumptions": [
+      "旧节点内部关系不变",
+      "允许新旧判断互相撤回"
+    ],
+    "result": "投影保持要求每个被撤回的活动旧项仍有域内依据。旧解扩充当且仅当余图有解且不压下已选旧项。新旧各自唯一仍可能不能恢复。",
+    "proofs": [
+      "Expansion.outside",
+      "Expansion.extend",
+      "Expansion.preserved",
+      "Expansion.conservative",
+      "Expansion.unique_changes_view"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2",
+      "WB01F.7",
+      "WB01F.8"
+    ],
+    "sources": [],
+    "limits": [
+      "额外硬约束需另作扩充检验。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "非单调规则下逐项撤去都有解，是否足证极小？",
+    "status": "已反驳",
+    "assumptions": [
+      "两项旧要求相反，新增两项各自压下相反的旧要求"
+    ],
+    "result": "同加、同撤分别有冲突，单撤都无冲突。极小拒绝集须查一切真子集或另证单调性。",
+    "proofs": [
+      "Cores.sub",
+      "Cores.least_iff",
+      "Cores.one_at_a_time_fails"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "固定原背景后的结构试验。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "脾旺是否撤回当先实脾，怎样改变极小拒绝集？",
+    "status": "已证明",
+    "assumptions": [
+      "按原五项假设重新检验所有子集",
+      "勿补仅可撤回本句建议"
+    ],
+    "result": "不撤回时四季、脾旺、不受邪、实推补四项已足。若撤回，则还需难经建议跨书转成实脾。",
+    "proofs": [
+      "pair_iff",
+      "pair_unique",
+      "Liver.readings",
+      "Liver.cross_iff",
+      "Liver.bad_iff",
+      "Liver.new_cores"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "四季未指定实际历法。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "让湿家转述优先，能否一并撤销准用方的后果？",
+    "status": "已反驳",
+    "assumptions": [
+      "仅以转述撤回宜汗",
+      "给方许可与其向汗法转用分开"
+    ],
+    "result": "取消转用和撤回恰好投影到原表。撤回宜汗后，只要准方仍强制准法，原冲突可重现。",
+    "proofs": [
+      "Moist.projection",
+      "Moist.plan_iff"
+    ],
+    "local": [
+      "JG02B.7",
+      "WB01F.8",
+      "WB06A.11",
+      "WB06C.6"
+    ],
+    "sources": [],
+    "limits": [
+      "转述优先为试设，吴氏没有直接声明这项跨书优先关系。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "至宝丹是否可得未记时，紫雪丹仍是备选吗？",
+    "status": "已证明",
+    "assumptions": [
+      "保留条文两项备选，按注文试作有至宝时优先",
+      "只改变至宝是否可得"
+    ],
+    "result": "未记库存时两者各可在一份补全中成为首选，无共同首选，不能在同一补全里都是首选。",
+    "proofs": [
+      "Substitute.options",
+      "Substitute.one_first",
+      "Substitute.stock_possible",
+      "Substitute.recover_between",
+      "Substitute.unknown"
+    ],
+    "local": [
+      "WB01F.7",
+      "WB01F.8"
+    ],
+    "sources": [],
+    "limits": [
+      "未纳入两方同时缺少。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "急救里、救表如何按两书原表接续？",
+    "status": "已证明",
+    "assumptions": [
+      "局限本段对齐医下与下后、身痛与身体疼痛",
+      "同一发作，诊次有先后"
+    ],
+    "result": "64组旧表输入中，伤寒论后支恰对应金匮前后支再加伤寒。仅给金匮后支不足。倒置时点或更换发作不能据此撤回当前急务。",
+    "proofs": [
+      "Urgent.locations",
+      "Urgent.matching",
+      "Urgent.cannot_reverse",
+      "Urgent.redirected",
+      "Urgent.different_episode",
+      "Urgent.reversed_visits"
+    ],
+    "local": [
+      "SH06C.25",
+      "JG01B.15",
+      "JG01B.16"
+    ],
+    "sources": [],
+    "limits": [
+      "不从原表前件差异推定两书医学上相反。"
+    ]
+  },
+  {
+    "module": "Priority",
+    "chapter": "例外与判断撤回.md",
+    "question": "把卒病两次急务、痼疾与防传放进同一日程，何时不可排？",
+    "status": "已证明",
+    "assumptions": [
+      "肝病作痼疾，卒病为两段急证",
+      "先实脾早于预期传脾，另试是否列入痼疾、是否先于一切急务"
+    ],
+    "result": "纳入痼疾时若须先实脾，预期传变距起点必须大于两槽。先于全部急务与立即救里不相容。足够的时限不能消除实推补的规范冲突。",
+    "proofs": [
+      "Urgent.schedule_iff",
+      "Joint.future",
+      "Joint.together_iff",
+      "Joint.supplement_changes_order"
+    ],
+    "local": [
+      "SH06C.25",
+      "JG01B.15",
+      "JG01B.16",
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "槽位只表示安排顺序。此为联合试验，不是古籍所载同一病案。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "同一人的任意长干预序列允许哪些首次事件答案？",
+    "status": "已证明",
+    "assumptions": [
+      "固定同一目标、背景和病程起点",
+      "检查只取此前行动，累计发生沿共同前缀保持"
+    ],
+    "result": "存在补全当且仅当没有肯定点在共同前缀上先于明否点。最小和最大答案均可达到。多个指定答案联合可行还须保持前缀次序。",
+    "proofs": [
+      "same",
+      "chain",
+      "bounds",
+      "sharp",
+      "feasible_iff",
+      "exact_answers",
+      "joint_answers"
+    ],
+    "local": [
+      "SW02.10",
+      "LS55.3",
+      "NJ77.3",
+      "JG01A.2",
+      "SW03.22",
+      "SW05.10",
+      "WB00B.4",
+      "WB00B.7",
+      "WB00B.8"
+    ],
+    "sources": [],
+    "limits": [
+      "未把累计发生当作当前仍患病，未引入额外病机规律。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "有对照和干预两种安排，怎样判定模型内的预防差别？",
+    "status": "已证明",
+    "assumptions": [
+      "资料相容，同一受事和观察窗",
+      "考查对照下发生、干预下不发生"
+    ],
+    "result": "差别可能出现要求对照在上界内、干预不在下界且对照不是干预的共同前缀。强制差别要求对照在下界、干预不在上界。粗化行动必须保持对应前缀上的结果继承。",
+    "proofs": [
+      "contrast",
+      "recode"
+    ],
+    "local": [
+      "SW02.10",
+      "LS55.3",
+      "NJ77.3",
+      "JG01A.2",
+      "BC000.11"
+    ],
+    "sources": [],
+    "limits": [
+      "并未识别人群因果效应。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "保留肝脾预断和四种治未病判断可恢复哪些病程？",
+    "status": "已证明",
+    "assumptions": [
+      "起点肝已病而脾未受本病，各方案共用知传时点",
+      "分开建议与履行"
+    ],
+    "result": "建议相容时，初始未发且沿共同前缀保持的所有累计反应均可扩充到原四处读法。脾旺例外加两项强转用时没有相容扩充。",
+    "proofs": [
+      "Liver.attained",
+      "Liver.replay",
+      "Liver.base",
+      "Liver.exact_history",
+      "Liver.pending_iff",
+      "Liver.separate_advice",
+      "Liver.exact_advice",
+      "Liver.empty_if_same"
+    ],
+    "local": [
+      "SW02.10",
+      "LS55.3",
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "只对指定的本病首次入脾问题完整恢复。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "知道不干预会传脾，能否确定实脾气、实脾、补脾的实际后果？",
+    "status": "前提不足",
+    "assumptions": [
+      "普通例，两层建议转用成立，明确区分四种实施选择"
+    ],
+    "result": "首次随访三项行动的全部八组答案均能实现。即使实际安排的全部结果相同，改变某一步仍可有不同后果。",
+    "proofs": [
+      "Liver.first_law",
+      "Liver.eight",
+      "Liver.divergence"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "不据此宣称各处置有临床差异。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "允许任意多个冬季，冬伤与藏精两读如何恢复？",
+    "status": "已证明",
+    "assumptions": [
+      "同冬紧随其春，温病单向推出病温",
+      "无例外读与吴氏例外读分开"
+    ],
+    "result": "无例外读在整族安排中不能有同冬共现。例外读容许共现。藏精保护本次春季不要求以前的春季从未发病。",
+    "proofs": [
+      "Spring.readings",
+      "Spring.exact",
+      "Spring.family_iff",
+      "Spring.ever_law",
+      "Spring.cumulative_exact",
+      "Spring.earlier_year"
+    ],
+    "local": [
+      "SW03.22",
+      "SW05.10",
+      "WB00B.4",
+      "WB00B.7",
+      "WB00B.8"
+    ],
+    "sources": [],
+    "limits": [
+      "冬伤和藏精状态须由当时资料给定，未列实际历年病例。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "可否据冬伤春温预断确定改变行动的效果？",
+    "status": "前提不足",
+    "assumptions": [
+      "同受寒且仅后一安排能藏精时按吴氏例外读",
+      "另试没有行动到藏精关系的情况"
+    ],
+    "result": "给定藏精状态差异才有一项有据区分。未给该关系，实际安排的历年结果一致也可有另一安排的相反结果。",
+    "proofs": [
+      "Spring.changed_storage",
+      "Spring.unmeasured"
+    ],
+    "local": [
+      "SW03.22",
+      "SW05.10",
+      "WB00B.4",
+      "WB00B.7",
+      "WB00B.8"
+    ],
+    "sources": [],
+    "limits": [
+      "藏精不等同于已经校准的干预。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "把肝脾与春温的首次事件强制用同一结果表示，能否无损？",
+    "status": "已反驳",
+    "assumptions": [
+      "对齐行动与时间序号，要求每一安排下累计结果同值"
+    ],
+    "result": "共同实例只需两组原条件相容。要保留所有原先可行的肝脾反应，则每个冬季都必须无藏精且无冬伤，不能保留季节条件的触发例。",
+    "proofs": [
+      "Common.joint_iff",
+      "Common.exists_iff",
+      "Common.lossless_iff"
+    ],
+    "local": [
+      "SW02.10",
+      "LS55.3",
+      "NJ77.3",
+      "JG01A.2",
+      "SW03.22",
+      "SW05.10",
+      "WB00B.4",
+      "WB00B.7",
+      "WB00B.8"
+    ],
+    "sources": [],
+    "limits": [
+      "排除的是强同值，不排除共用时间规则或部分对应。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "病未发或未传是否等同于全无先兆、从未发过？",
+    "status": "已反驳",
+    "assumptions": [
+      "留出其他篇段核对，按本次发作窗口和生平第一次分别解释"
+    ],
+    "result": "见赤、适中经络、已感外邪可与指定目标未发同在。复发间期若未排除起点以前的发作，不能据此认定从未发过。",
+    "proofs": [
+      "Check.shift",
+      "Check.recurrence",
+      "Check.early_rows",
+      "Check.red_sign"
+    ],
+    "local": [
+      "SW31.25",
+      "SW35.21",
+      "JG01B.2",
+      "JG04.12",
+      "JG04.15",
+      "SH05A.9",
+      "WB01B.21",
+      "WB01B.22",
+      "WB06B.17",
+      "WB06B.22",
+      "WB06C.4"
+    ],
+    "sources": [],
+    "limits": [
+      "各篇段不作为相互独立的临床病例，未把不同病名合并。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "所有预断必兑现，是否还能保留疟母分支？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "月初一发病，十五日与月尽均未差",
+      "原表保留两次预断与疟母分支"
+    ],
+    "result": "强制其中任一预断兑现都会排除这条病史。两项均只保留预断时可解。",
+    "proofs": [
+      "Check.failed_forecasts"
+    ],
+    "local": [
+      "JG04.3"
+    ],
+    "sources": [],
+    "limits": [
+      "一日发按项目校读。没有由此统一改读所有必字。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "即使把服药必活读成强制结果，能确定不服时的结局吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "固定五脏未虚、六腑未竭、血脉未乱、精神未散与观察窗"
+    ],
+    "result": "服药组存活被强制，对照可存活也可不存活。",
+    "proofs": [
+      "Check.attributed",
+      "Check.strong_not_causal"
+    ],
+    "local": [
+      "BC000.11"
+    ],
+    "sources": [],
+    "limits": [
+      "没有对照资料，未论证疗效。"
+    ]
+  },
+  {
+    "module": "PreventionTransfer",
+    "chapter": "治未病与实际预后.md",
+    "question": "五十六难的当传与不受如何判别肝脾预断？",
+    "status": "已证明",
+    "assumptions": [
+      "五积只比较来者、当前受病者、当传处",
+      "另试季夏适王接到脾旺例外，并对齐同一病邪和窗口"
+    ],
+    "result": "五组三处均合传所胜，不合两步传其子。当传强制兑现与同窗不受相冲，独立于实推补的冲突。还可见未受而留结为积。",
+    "proofs": [
+      "Five.held_out",
+      "Five.coexist",
+      "Five.adverse"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ53.12",
+      "NJ53.13",
+      "NJ53.14",
+      "NJ53.15",
+      "NJ53.16",
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "未主张季夏戊己日与四季等价，五组属同一书内模板。"
+    ]
+  }
+]

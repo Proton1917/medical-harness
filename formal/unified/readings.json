@@ -1,0 +1,320 @@
+[
+  {
+    "module": "Readings",
+    "chapter": "异读与共同参数.md",
+    "question": "十案有限读法能否贯穿同一有据联合见证？",
+    "status": "已证明",
+    "assumptions": [
+      "整份旧赋值不另锁肝重，只经所列关系接入读法",
+      "伤燥与三十六味受案内约束，保留缺文与缺方的候选身份"
+    ],
+    "result": "重验53,382律、10,134规定列和10个追加输入。276,480个候选向量中120,960个可按已编码联系扩充，旧语言问题的必然性保持。另155,520行不满足案内条件。",
+    "proofs": [
+      "reading_fibre",
+      "reading_iff",
+      "old_questions"
+    ],
+    "local": [
+      "BC111.10",
+      "BC201.30",
+      "JG14B.24",
+      "JG22.27",
+      "JG25.66",
+      "NJ42.4",
+      "SW60.5",
+      "SW66.63",
+      "WB01I.13",
+      "WB01I.14",
+      "WB01I.27",
+      "WB01I.29",
+      "WB01I.30"
+    ],
+    "sources": [],
+    "limits": [
+      "30个待考分项没有被改写为直接断言。候选行数不等于校定版本数。",
+      "其余五案只核部分函数见证。"
+    ]
+  },
+  {
+    "module": "Readings",
+    "chapter": "异读与共同参数.md",
+    "question": "肝重取四斤四两而五脏合重取一百五十一两可行吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "一斤十六两，一两二十四铢，其余四脏共115两",
+      "两处用同一肝重"
+    ],
+    "result": "四斤四两对应183两，二斤四两对应151两。另给合重会约束允许读法。",
+    "proofs": [
+      "measured_iff",
+      "mixed_mass_impossible"
+    ],
+    "local": [
+      "NJ42.4"
+    ],
+    "sources": [],
+    "limits": [
+      "四十二难没有给五脏合重，不能据此择一。"
+    ]
+  },
+  {
+    "module": "Readings",
+    "chapter": "异读与共同参数.md",
+    "question": "化癥回生丹与乌梅丸的两种制法辅料能否都采用同一计味办法？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "每个主列各计一味，处理用液和和丸蜜各另计零或一味",
+      "两处所报数字均为这种加法的总数，两种角色均要求同计"
+    ],
+    "result": "35项合36味恰须一项另计，10项合10味均不得另计。两个跨方要求都撤、只留一项、均保留分别有120,960、60,480、0行。",
+    "proofs": [
+      "counting_fibre",
+      "counting_iff",
+      "counting_releases",
+      "keep_iff",
+      "linked_selection",
+      "linked_iff",
+      "linked_counts"
+    ],
+    "local": [
+      "SH12A.16",
+      "SH12A.17",
+      "JG19.21",
+      "JG19.22",
+      "WB01I.27",
+      "WB01I.29",
+      "WB01I.30"
+    ],
+    "sources": [],
+    "limits": [
+      "未认定苦酒与高米醋同物。若“右十味”只计前列药名，需另建口径。"
+    ]
+  },
+  {
+    "module": "Readings",
+    "chapter": "异读与共同参数.md",
+    "question": "伤燥不痛与注文所说的痛何时相抵？",
+    "status": "已证明",
+    "assumptions": [
+      "把类比痛另落实为观察，两次在同一痛觉关系上解释"
+    ],
+    "result": "同一人、同一痛处、同一时点全对齐才相抵。另七种对齐均有见证。",
+    "proofs": [
+      "pain_iff"
+    ],
+    "local": [
+      "WB01I.13",
+      "WB01I.14"
+    ],
+    "sources": [],
+    "limits": [
+      "释词本身没有断言患者在该处疼痛。"
+    ]
+  },
+  {
+    "module": "Readings",
+    "chapter": "异读与共同参数.md",
+    "question": "“不可吐”的题头若传到第166条主句，能保留该条完整实例吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "强制将整条回指传至主句，给足主句全部前件并保留同次当吐与禁吐相斥"
+    ],
+    "result": "当吐律26532与禁令触发规范53704。另一组分计120条的试算可满足。",
+    "proofs": [
+      "title_iff",
+      "four_projection"
+    ],
+    "local": [
+      "SH17.6",
+      "SH05B.27",
+      "SH06D.39",
+      "SH06D.40",
+      "SH07B.42",
+      "SH07B.45"
+    ],
+    "sources": [],
+    "limits": [
+      "原分组引166条是指方后特定禁忌，不能据此排除原分组，详见缺文与回指。"
+    ]
+  },
+  {
+    "module": "Lacuna",
+    "chapter": "缺文与回指.md",
+    "question": "三十一证能否找到连续且与汗后篇存文衔接的候选？",
+    "status": "已证明",
+    "assumptions": [
+      "郭书自二阳并病至当前篇存文之前按仲景曰及又曰分段",
+      "以“前有詳說”限前篇编号，保留同条异段"
+    ],
+    "result": "郭书连续31段对读29个条号，75、29各有两个段位。后一段与卷八存文相对，优先采用这个检索顺序。",
+    "proofs": [
+      "previous_iff"
+    ],
+    "local": [
+      "SH17.3",
+      "SH17.4",
+      "SH05B.48",
+      "SH06B.54",
+      "SH06B.55",
+      "SH08D.16",
+      "SH08E.28"
+    ],
+    "sources": [
+      "中医笈成《仲景傷寒補亡論》卷九“汗後四十四條”第698至729段，卷十一“發汗吐下後七十三條”第859至928段 https://jicheng.tw/tcm/book/仲景傷寒補亡論/index.html",
+      "中医笈成《脈經》卷七第三、四、五、六、八。第869段“不可吐之”，第885段“不可下之” https://jicheng.tw/tcm/book/脈經/index.html",
+      "中医笈成《金匱玉函經》第十、十五、十六、十七、十九。第466、623、654段四逆厥按门类分别见禁下、禁吐、禁下 https://jicheng.tw/tcm/book/金匱玉函經/index.html"
+    ],
+    "limits": [
+      "郭书自身报44条，未明称这31段即宋本旧额。计入本篇存文则只须拆一条。"
+    ]
+  },
+  {
+    "module": "Lacuna",
+    "chapter": "缺文与回指.md",
+    "question": "四十八证有哪些受平行篇约束的可行集合？",
+    "status": "已证明",
+    "assumptions": [
+      "按所列脉经、玉函和郭书三组平行位置筛选六经篇编号，编号去重",
+      "另试固定千金翼方同见的十四个位置"
+    ],
+    "result": "51位取48有20,825组，若固定十四位则有7,770组。此时交集恰为十四位，并集为全部五十一位。",
+    "proofs": [
+      "omissions_iff",
+      "omissions_nodup",
+      "omission_count",
+      "forty_eight"
+    ],
+    "local": [
+      "SH22.3",
+      "SH06B.55",
+      "SH08E.31",
+      "SH08E.32"
+    ],
+    "sources": [
+      "中医笈成《仲景傷寒補亡論》卷九“汗後四十四條”第698至729段，卷十一“發汗吐下後七十三條”第859至928段 https://jicheng.tw/tcm/book/仲景傷寒補亡論/index.html",
+      "中医笈成《脈經》卷七第三、四、五、六、八。第869段“不可吐之”，第885段“不可下之” https://jicheng.tw/tcm/book/脈經/index.html",
+      "中医笈成《金匱玉函經》第十、十五、十六、十七、十九。第466、623、654段四逆厥按门类分别见禁下、禁吐、禁下 https://jicheng.tw/tcm/book/金匱玉函經/index.html",
+      "中医笈成《千金翼方》卷十“發汗吐下後病狀第五”第4181至4244段 https://jicheng.tw/tcm/book/千金翼方/index.html"
+    ],
+    "limits": [
+      "人工对照给定候选边界。这是检索单位的条件计数，不保证传本分证方式。"
+    ]
+  },
+  {
+    "module": "Lacuna",
+    "chapter": "缺文与回指.md",
+    "question": "三十一证和四十八证能否规定每个条号只归一篇？",
+    "status": "已反驳",
+    "assumptions": [
+      "前篇取郭书连续31段，后篇必须保留四处同见的14位"
+    ],
+    "result": "两篇共指76条。前段水药不得入口，后段虚烦不得眠，按段址可并存，按整条排他则无解。",
+    "proofs": [
+      "overlap",
+      "clause_exclusion"
+    ],
+    "local": [
+      "SH17.4",
+      "SH22.3",
+      "SH06B.55"
+    ],
+    "sources": [
+      "中医笈成《仲景傷寒補亡論》卷九“汗後四十四條”第698至729段，卷十一“發汗吐下後七十三條”第859至928段 https://jicheng.tw/tcm/book/仲景傷寒補亡論/index.html",
+      "中医笈成《金匱玉函經》第十、十五、十六、十七、十九。第466、623、654段四逆厥按门类分别见禁下、禁吐、禁下 https://jicheng.tw/tcm/book/金匱玉函經/index.html",
+      "中医笈成《千金翼方》卷十“發汗吐下後病狀第五”第4181至4244段 https://jicheng.tw/tcm/book/千金翼方/index.html"
+    ],
+    "limits": [
+      "撤去十四位必取假设尚有1,225组避开76条。"
+    ]
+  },
+  {
+    "module": "Lacuna",
+    "chapter": "缺文与回指.md",
+    "question": "太阳篇的四证能否用平行篇四段逐一恢复？",
+    "status": "前提不足",
+    "assumptions": [
+      "坚持太阳篇范围，保持禁令所指动作"
+    ],
+    "result": "120、121两处优先保留为平行候选。324在少阴，330在厥阴且原文为禁下。脉经与玉函均在不同篇内同时存有禁下和禁吐，应保留330条禁下。",
+    "proofs": [
+      "four_limit"
+    ],
+    "local": [
+      "SH17.6",
+      "SH06D.39",
+      "SH06D.40",
+      "SH11B.69",
+      "SH12A.6"
+    ],
+    "sources": [
+      "中医笈成《脈經》卷七第三、四、五、六、八。第869段“不可吐之”，第885段“不可下之” https://jicheng.tw/tcm/book/脈經/index.html",
+      "中医笈成《金匱玉函經》第十、十五、十六、十七、十九。第466、623、654段四逆厥按门类分别见禁下、禁吐、禁下 https://jicheng.tw/tcm/book/金匱玉函經/index.html",
+      "中医笈成《仲景傷寒補亡論》卷九“汗後四十四條”第698至729段，卷十一“發汗吐下後七十三條”第859至928段 https://jicheng.tw/tcm/book/仲景傷寒補亡論/index.html"
+    ],
+    "limits": [
+      "不足以从这些平行段认定宋本另两证。"
+    ]
+  },
+  {
+    "module": "Lacuna",
+    "chapter": "缺文与回指.md",
+    "question": "方后禁给和虚家禁吐怎样改变同次决定？",
+    "status": "已证明",
+    "assumptions": [
+      "分开主句、制本、亡血、虚家及324条两支，固定共同量与受诊者",
+      "分别试开方与给药相斥、采用平行篇虚家禁吐"
+    ],
+    "result": "原表及三种扩展在十列中分别阻1、3、3、4列。逐撤共84次可满足。虚家另禁吐时撤去瓜蒂散制本仍可阻断166主句。",
+    "proofs": [
+      "guard_iff",
+      "supply_matters"
+    ],
+    "local": [
+      "SH07B.42",
+      "SH07B.45",
+      "SH11B.69",
+      "SH12A.6"
+    ],
+    "sources": [
+      "中医笈成《脈經》卷七第三、四、五、六、八。第869段“不可吐之”，第885段“不可下之” https://jicheng.tw/tcm/book/脈經/index.html",
+      "中医笈成《金匱玉函經》第十、十五、十六、十七、十九。第466、623、654段四逆厥按门类分别见禁下、禁吐、禁下 https://jicheng.tw/tcm/book/金匱玉函經/index.html"
+    ],
+    "limits": [
+      "两种新增解释只作试验。原文没有要求324条两个完整条件同时存在。"
+    ]
+  },
+  {
+    "module": "Lacuna",
+    "chapter": "缺文与回指.md",
+    "question": "两处缺方按同一部注书的拟方大类能否任意拼合？",
+    "status": "已反驳",
+    "assumptions": [
+      "只问四书所列或倾向的拟方大类，固定同一来源",
+      "忽略药量，不把存疑拟补转为原方"
+    ],
+    "result": "三种杏子汤、四种胶姜汤大类分别都出现，但书内成对只有四种。按此筛选十案旧表余40,320行。",
+    "proofs": [
+      "paired_image",
+      "second_identifies",
+      "first_loses",
+      "scope_obstruction"
+    ],
+    "local": [
+      "JG14B.24",
+      "JG22.27",
+      "JG20.8"
+    ],
+    "sources": [
+      "中医笈成《金匱懸解》水气二十八“取《傷寒》麻杏石甘湯補”，杂病六“阿膠　乾薑” https://jicheng.tw/tcm/book/金匱懸解/index.html",
+      "中医笈成《高註金匱要略》水气病第727至728段与妇人杂病第1136段“今從之” https://jicheng.tw/tcm/book/高註金匱要略/index.html",
+      "中医笈成《金匱方歌括》卷四第781段“麻黃、杏仁、甘草三味”，卷六第1239段“生薑、阿膠二味” https://jicheng.tw/tcm/book/金匱方歌括/index.html",
+      "中医笈成《曹氏傷寒金匱發微合刊》水气第2013段“麻杏甘薏湯”，妇人杂病第2512段“即膠艾湯加乾薑” https://jicheng.tw/tcm/book/曹氏傷寒金匱發微合刊/index.html",
+      "中医笈成《備急千金要方》卷二妊娠诸病、卷二十五诸般伤损，胶艾汤及大胶艾汤 https://jicheng.tw/tcm/book/備急千金要方/index.html",
+      "中医笈成《千金翼方》卷二十从高堕下第四，胶艾汤第7512至7514段 https://jicheng.tw/tcm/book/千金翼方/index.html",
+      "中医笈成《外臺秘要》卷二十九从高堕下方三首“千金翼膠艾湯” https://jicheng.tw/tcm/book/外臺秘要/index.html"
+    ],
+    "limits": [
+      "千金诸本的同名胶艾汤有不同味数与姜量，不能从加干姜推出一两或全方同量。未补定原方。"
+    ]
+  }
+]

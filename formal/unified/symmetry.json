@@ -1,0 +1,215 @@
+[
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "脉浮、十枣汤与四诊经过分别保留哪一项单向关系？",
+    "status": "已证明",
+    "assumptions": [
+      "脉象取同诊同位同法的普通点，原称脉浮蕴含浮特征。",
+      "两书反应窗口对齐，取下后病不除与不下。四诊经过限原定两条路径。"
+    ],
+    "result": "对其余坐标取存在量词，原称脉浮与浮特征、伤寒再服条件与已下、第二诊不属仲景阳明与第二段发汗，三组各自都恰允许00、01、11。",
+    "proofs": [
+      "pulse_iff",
+      "dose_iff",
+      "shift_iff",
+      "joint_eq"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06A.46",
+      "SH07B.6",
+      "JG12B.5",
+      "SH08A.5",
+      "WB02A.3",
+      "WB02A.5"
+    ],
+    "sources": [],
+    "limits": [
+      "三处解释不能互换。未记不作明否。"
+    ]
+  },
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "精确生成偏序关系，最少的共享值数怎样确定？",
+    "status": "已证明",
+    "assumptions": [
+      "固定共享值后两侧读数可分别选取，生成且仅生成偏序允许的配对。"
+    ],
+    "result": "每个对角点必须占用一个不同值，按任一侧读数分组都能达到下界。有限时取等可按对角点给全部值编号。",
+    "proofs": [
+      "diagonal",
+      "attained",
+      "finite_minimum",
+      "bounds"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06A.46",
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11, build/main.tex 163–185、595–616、1760–1766，https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf"
+    ],
+    "limits": [
+      "无限域的单射无需覆盖。仅靠基数相等不能直接使用对角编号。"
+    ]
+  },
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "只给原联合答案和最少取值，能否唯一恢复内部共享关系？",
+    "status": "已反驳",
+    "assumptions": [
+      "两侧读数的含义固定，只允许双射重命名共享值。有限偏序按对角点编号。"
+    ],
+    "result": "只要有严格可比的一对，按左侧与按右侧分组便不同构。若要求局部关系不可再扩大，则唯一得到以共享值为中间点的全部区间。若要求给定右侧后共享值固定，则唯一得到按右侧分组。",
+    "proofs": [
+      "iso_iff",
+      "same_model",
+      "multiple_iff",
+      "maximal_iff",
+      "fixed_iff"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06A.46",
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "sources": [],
+    "limits": [
+      "两个附加条件需分别论证依据，最少取值不排除隐藏私有答案。"
+    ]
+  },
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "脉象与十枣汤两问独立组合后，全部最小表示有多少类？",
+    "status": "已证明",
+    "assumptions": [
+      "只留原称脉浮、浮特征、伤寒再服条件与实际下否。两题允许独立组合，每侧可合用两题读数。"
+    ],
+    "result": "九组读数最少需四个共享值。全部最小表示恰有299个同构类，其中24类给每组读数唯一值，9类可逐题拆分，同时满足两项的有4类。",
+    "proofs": [
+      "four",
+      "Square.usable_iff",
+      "Square.distinct",
+      "Square.exhaust",
+      "Square.listed",
+      "Square.classification",
+      "Square.simple_iff",
+      "Square.counts",
+      "Square.product_iff",
+      "Square.product_counts"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06A.46",
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "sources": [],
+    "limits": [
+      "独立组合是逻辑设例，不推断同一人的用药、病程或共同病机。"
+    ]
+  },
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "逐题投影相同能否保证共享值数不变？",
+    "status": "已反驳",
+    "assumptions": [
+      "另试两问左侧同值、右侧也同值。"
+    ],
+    "result": "逐题允许关系都不变，共享值数却从四降至二。左侧00、右侧01的原可行组合被排除。",
+    "proofs": [
+      "correlated",
+      "four"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06A.46",
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "sources": [],
+    "limits": [
+      "相同读数是对照设定，未判定医学相关性。"
+    ]
+  },
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "把出处或额外标记放进表示，原读数能否识别这些变化？",
+    "status": "前提不足",
+    "assumptions": [
+      "出处改变不影响校读与读数含义。允许两侧独立改变出处。"
+    ],
+    "result": "可增添取两值而不改变原答案的潜变量。仅求最少共享值也能出现受出处影响的局部关系。按对角编号并要求局部关系不可扩大才强制消去出处。",
+    "proofs": [
+      "redundant",
+      "origin_can_leak",
+      "erase_origin"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06A.46"
+    ],
+    "sources": [],
+    "limits": [
+      "保留作者立场、异读、证据来源与转述身份。"
+    ]
+  },
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "允许询问一组读数能否与对角读数共用同一个值，区分全部最小表示至少问几次？",
+    "status": "已证明",
+    "assumptions": [
+      "固定问题集，每问以一组指定读数和一组指定的对角读数为对象。"
+    ],
+    "result": "对任意按对角编号的偏序表示，区分所有同构类须且只须逐条严格可比边问两个端点。两问独立组合时共十问，任删一问都有反例。",
+    "proofs": [
+      "invariant",
+      "together_iff",
+      "minimum_tests",
+      "ten"
+    ],
+    "local": [
+      "SH06A.45",
+      "SH06A.46",
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "sources": [],
+    "limits": [
+      "没有给出实际测得这些共享关系的诊察手段。"
+    ]
+  },
+  {
+    "module": "Symmetry",
+    "chapter": "共同结构的本质唯一性.md",
+    "question": "十枣汤单题中，怎样唯一选定以实际下否为共享值的表示？",
+    "status": "已证明",
+    "assumptions": [
+      "两条规定对齐同一次既有给药的下否，按底本触发条件，取两值最小表示。"
+    ],
+    "result": "已下已除和明确未下都不触发伤寒再服条件。要求两者不能共用一个值，恰好唯一选定按下否分组。",
+    "proofs": [
+      "dose_iff",
+      "dose_test",
+      "fixed_iff"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5"
+    ],
+    "sources": [],
+    "limits": [
+      "未判定两条规定在何种病例中都适用，未推断实际服用及疗效。"
+    ]
+  }
+]

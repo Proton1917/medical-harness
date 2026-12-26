@@ -1,0 +1,357 @@
+[
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "尤怡所称中暑能否逐例转用吴瑭的暑必兼湿？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "承认〔2.26〕尤注中暑而无湿，要求中暑全送入吴氏暑、兼湿同义且必有。"
+    ],
+    "result": "同一例同时要求兼湿和无湿。中暑、无湿、转用、必兼湿四项中撤去任一项均可补全。",
+    "proofs": [
+      "Summer.impossible",
+      "Summer.minimum"
+    ],
+    "local": [
+      "JG02B.31",
+      "WB01D.3",
+      "WB01D.12"
+    ],
+    "sources": [
+      "尤怡《金匮要略心典》遂初堂藏板，第二篇〔2.25—27〕注分中暑兼湿与无湿 https://jicheng.tw/tcm/book/金匱要略心典/index.html",
+      "《温热经纬》北大扫描本卷三叶香岩外感温热篇第三章雄按，暑与湿原是二气 https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "《临证指南医案》乾隆丙戌三十一年刊本，卷五风门华岫云、湿门末三案及卷六疟门黄案 https://jicheng.tw/tcm/book/臨證指南醫案/index.html"
+    ],
+    "limits": [
+      "无湿来自尤注。气的组成与患者所病是否同指仍须说明。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "中暑与暑必兼湿最多在哪些病例上同指？",
+    "status": "已证明",
+    "assumptions": [
+      "广称域内只核兼湿这个必要条件，明肯和明否无交。",
+      "再试取广称与兼湿的交为保留范围。"
+    ],
+    "result": "整组可能范围恰在明肯下界与排除明否的上界之间。三条尤注下两界都只含〔2.25〕、〔2.27〕。",
+    "proofs": [
+      "Summer.greatest",
+      "Summer.projection",
+      "Summer.scopes",
+      "Summer.three",
+      "Summer.not_a_prescription"
+    ],
+    "local": [
+      "JG02B.30",
+      "JG02B.31",
+      "JG02B.35",
+      "WB01D.3",
+      "WB01D.5",
+      "WB01D.6",
+      "WB01D.12",
+      "WB01F.32"
+    ],
+    "sources": [
+      "尤怡《金匮要略心典》遂初堂藏板，第二篇〔2.25—27〕注分中暑兼湿与无湿 https://jicheng.tw/tcm/book/金匱要略心典/index.html"
+    ],
+    "limits": [
+      "此条件不足以推出吴氏全部病名和方证。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "同载一物瓜蒂汤能否双向转用前件和续停条件？",
+    "status": "已反驳",
+    "assumptions": [
+      "沿两份局部表。转引单列，疼重与疼痛有向试接，夏月伤冷水另试交接。"
+    ],
+    "result": "仲景原三槽送吴氏须两项都接。反向仍缺疼重，未记吐否不能决定吴氏再服或停服。",
+    "proofs": [
+      "Citation.actual_rows",
+      "Citation.forward",
+      "Citation.no_reverse"
+    ],
+    "local": [
+      "JG02B.35",
+      "JG02B.37",
+      "JG02B.38",
+      "WB01F.27",
+      "WB01F.28",
+      "WB01F.30",
+      "WB01F.31"
+    ],
+    "sources": [
+      "《金匮玉函经》康熙刻本辨痉湿暍第一，身热疼重及水行肤中 https://jicheng.tw/tcm/book/金匱玉函經/index.html",
+      "《温病条辨》CM069，卷一第四十八条作身热疼痛，卷二第六十二及六十七条注说明归寒湿类 https://jicheng.tw/tcm/book/溫病條辨_1/index.html"
+    ],
+    "limits": [
+      "未认定两书煎服等价，也未把转引计成独立病例。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "湿家、头中寒湿、风湿、暑兼湿热、湿热同见、吴氏湿温六问能同时怎样回答？",
+    "status": "已证明",
+    "assumptions": [
+      "限指定证据路径，沿〔2.15〕正文，〔2.19〕分别取正文和脉经省文。"
+    ],
+    "result": "答案组分别为36、48。正文要求头中寒湿该路有湿家，省文撤此要求。两读下暑兼湿热都给湿热同见。其余五问合用仍不能确定任一问。",
+    "proofs": [
+      "Routes.attainable",
+      "Routes.exact_image",
+      "Routes.six_necessary",
+      "Routes.calibration"
+    ],
+    "local": [
+      "JG02B.2",
+      "JG02B.6",
+      "JG02B.11",
+      "WB01E.3",
+      "WB01F.2",
+      "WB02H.3",
+      "WB02I.1"
+    ],
+    "sources": [
+      "《脉经》影钞宋嘉定刊小字本等，卷八平痓湿暍脉证第二病人喘正文与论云 https://jicheng.tw/tcm/book/脈經/index.html"
+    ],
+    "limits": [
+      "问有没有本路依据，不能据此判定真实病类彼此独立。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "中焦第六十六条另给身重、恶风，何时能接〔2.22〕方证？",
+    "status": "已证明",
+    "assumptions": [
+      "湿郁经脉、身热身痛、汗多自利、胸腹白疹和内外合邪一并给定。",
+      "先不另给风湿、脉浮、汗出、头多汗或湿痹路径。"
+    ],
+    "result": "同诊、采风湿对应、汗多证汗出、采杨说、阳脉读浮、脉位取法可接六项全具恰能推出。原观测或转用少一即有不同补全。",
+    "proofs": [
+      "Transfer.old_terms",
+      "Transfer.consistent",
+      "Transfer.necessary",
+      "Transfer.only_route",
+      "Transfer.withdraw_given"
+    ],
+    "local": [
+      "WB02I.6",
+      "WB02I.7",
+      "JG02B.1",
+      "JG02B.11",
+      "JG02B.15",
+      "NJ57.6",
+      "NJ57.7"
+    ],
+    "sources": [
+      "《难经集注》守山阁本等五十八难，杨说病而多汗、虞说头多汗，所载经文阳濡 https://jicheng.tw/tcm/book/難經集註/index.html",
+      "《难经本义》宽永十年刊本、文渊阁本五十八难，阳浮而弱及纪氏释 https://jicheng.tw/tcm/book/難經本義/index.html",
+      "《温热经纬》北大扫描本卷二仲景湿温篇，沈尧封以湿痹对五十八难湿温 https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "《临证指南医案》乾隆丙戌三十一年刊本，卷五风门华岫云、湿门末三案及卷六疟门黄案 https://jicheng.tw/tcm/book/臨證指南醫案/index.html"
+    ],
+    "limits": [
+      "此项是跨读法试设，不将同名方证当作治疗效果。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "保留杨说所在集注的濡字时，该方证能由同一输入确定吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "采杨说时保留同页阳濡，不把濡自动作浮。"
+    ],
+    "result": "有支持和不支持两个补全。另有同诊脉浮时，即可不依杨说、异读而接通。",
+    "proofs": [
+      "Transfer.pulse_read",
+      "Transfer.open_when_missing",
+      "Transfer.no_mixed_edition",
+      "Transfer.added_evidence"
+    ],
+    "local": [
+      "WB02I.6",
+      "WB02I.7",
+      "JG02B.15",
+      "NJ57.7"
+    ],
+    "sources": [
+      "《难经集注》守山阁本等五十八难，杨说病而多汗、虞说头多汗，所载经文阳濡 https://jicheng.tw/tcm/book/難經集註/index.html",
+      "《难经本义》宽永十年刊本、文渊阁本五十八难，阳浮而弱及纪氏释 https://jicheng.tw/tcm/book/難經本義/index.html"
+    ],
+    "limits": [
+      "不同脉位、濡与浮的其他解释和脉候组合须另核。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "湿热证兼寒及暑月寒湿等四例共用九项强读，哪些可以保留？",
+    "status": "已证明",
+    "assumptions": [
+      "固定湿热病篇十二、三十、四十及吴氏中焦六十七，按章中 A 至 I 试验同名、编次、病因和排他。"
+    ],
+    "result": "512种中51种可行，极小冲突为A、B、CD、EF、GH、CHI，所有可行组由八个极大组覆盖。",
+    "proofs": [
+      "Mixture.extend_iff",
+      "Mixture.four_iff",
+      "Mixture.maximal",
+      "Mixture.covered"
+    ],
+    "local": [
+      "WB01F.33",
+      "WB02F.2",
+      "WB02F.3",
+      "WB02I.11",
+      "WB02I.12"
+    ],
+    "sources": [
+      "《湿热病篇》署薛雪，未标底本的四十六条电子本，第十二、三十、四十条及随文说明 https://jicheng.tw/tcm/book/濕熱病篇_1/index.html",
+      "《温热经纬》北大扫描本卷四薛生白湿热病篇，篇首及第六、三十五、三十六、四十六条王按所记异本 https://jicheng.tw/tcm/book/溫熱經緯/index.html",
+      "《温病条辨》CM069，卷一第四十八条作身热疼痛，卷二第六十二及六十七条注说明归寒湿类 https://jicheng.tw/tcm/book/溫病條辨_1/index.html"
+    ],
+    "limits": [
+      "采用随文解释。作者及传本谱系存疑，未合并为独立病例。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "把〔2.25〕中暑兼寒湿加入全组，极大保留范围是否改变？",
+    "status": "已证明",
+    "assumptions": [
+      "另合尤氏〔2.25〕中暑与吴氏上焦第二十三条兼寒湿，视两处为同一例型。"
+    ],
+    "result": "相容组合减至30。D单独失败，HI两项已冲突。极大组恰为CEGI、CEH、CFGI、CFH。",
+    "proofs": [
+      "Mixture.five_iff",
+      "Mixture.five_covered",
+      "Mixture.five_maximal"
+    ],
+    "local": [
+      "JG02B.30",
+      "WB01D.5",
+      "WB01D.6",
+      "WB02I.11",
+      "WB02I.12"
+    ],
+    "sources": [
+      "尤怡《金匮要略心典》遂初堂藏板，第二篇〔2.25—27〕注分中暑兼湿与无湿 https://jicheng.tw/tcm/book/金匱要略心典/index.html",
+      "《湿热病篇》署薛雪，未标底本的四十六条电子本，第十二、三十、四十条及随文说明 https://jicheng.tw/tcm/book/濕熱病篇_1/index.html"
+    ],
+    "limits": [
+      "只检验指定五个例型，同指与病人真实共现分别待定。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "把五种加减正气散置于同一份观察，能恢复哪些触发组合？",
+    "status": "已证明",
+    "assumptions": [
+      "按原表五支逐项取并集。另试同处同诊的舌黄不与舌白或白滑同录。"
+    ],
+    "result": "原槽32组均可恢复，增加舌色限制恰余20组。四与五可各自触发，寒湿归类和苦辛温不能区分。",
+    "proofs": [
+      "Recipes.synthesize",
+      "Recipes.recover",
+      "Recipes.exact_restriction",
+      "Recipes.same_method"
+    ],
+    "local": [
+      "WB02H.24",
+      "WB02H.30",
+      "WB02H.35",
+      "WB02H.40",
+      "WB02H.45",
+      "WB02H.46",
+      "WB02H.50"
+    ],
+    "sources": [
+      "《温病条辨》CM069，卷一第四十八条作身热疼痛，卷二第六十二及六十七条注说明归寒湿类 https://jicheng.tw/tcm/book/溫病條辨_1/index.html"
+    ],
+    "limits": [
+      "没有证明全部逻辑组合都是临床可见的状态。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "第三十六条转黑独立、随文禁令只看本诊，两者能共同覆盖全部病史吗？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "其余前件齐备，本诊转黑并明确不具乾黄起刺，同一行动的宜禁最终相斥。"
+    ],
+    "result": "正面与禁令同立。前段曾见与否都有反例，未记不算明否。",
+    "proofs": [
+      "Course.conflict",
+      "Course.pointwise",
+      "Course.counterexample"
+    ],
+    "local": [],
+    "sources": [
+      "《湿热病篇》署薛雪，未标底本的四十六条电子本，第三十六条乾黄起刺或转黑及随文禁投 https://jicheng.tw/tcm/book/濕熱病篇_1/index.html",
+      "《温热经纬》北大扫描本卷四薛生白湿热病篇，篇首及第六、三十五、三十六、四十六条王按所记异本 https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "仅此强读冲突，不能据此判定底本有误。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "转黑与乾黄起刺两处如何保持全部病史的判断？",
+    "status": "已证明",
+    "assumptions": [
+      "正面和注文各给两种读法，同一次发作、共同承气决定、最终宜禁相斥。"
+    ],
+    "result": "四种读法中只有转黑须先见乾黄起刺且注文承认前段能全域相容。记录此前曾见与否足够且不可省。",
+    "proofs": [
+      "Course.minimum",
+      "Course.append",
+      "Course.all_histories",
+      "Course.both_reached"
+    ],
+    "local": [],
+    "sources": [
+      "《湿热病篇》署薛雪，未标底本的四十六条电子本，第三十六条乾黄起刺或转黑及随文禁投 https://jicheng.tw/tcm/book/濕熱病篇_1/index.html",
+      "《温热经纬》北大扫描本卷四薛生白湿热病篇，篇首及第六、三十五、三十六、四十六条王按所记异本 https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "对所列全部读法和当前舌候的联合回答成立，未裁定唯一原意。"
+    ]
+  },
+  {
+    "module": "Dampness",
+    "chapter": "湿温与寒湿的组合.md",
+    "question": "能否同时保留微下、加大黄、承气、小承气与攻里禁令？",
+    "status": "已证明",
+    "assumptions": [
+      "第六条承前，第三十五条取舌硬，第三十六条转黑须承前且注文认前段，吴氏中焦四十与六十三按原槽。"
+    ],
+    "result": "三宜一可两禁逐对比较行动同一性及语气。分开四种正面所指与伤寒攻里，承气自身宜禁同指时全组可满足，是否执行仍未定。",
+    "proofs": [
+      "Course.joint_iff",
+      "Course.recovered",
+      "Course.implementation_open"
+    ],
+    "local": [
+      "WB02E.12",
+      "WB02E.13",
+      "WB02H.51",
+      "WB02H.52"
+    ],
+    "sources": [
+      "《湿热病篇》署薛雪，未标底本的四十六条电子本，第三十六条乾黄起刺或转黑及随文禁投 https://jicheng.tw/tcm/book/濕熱病篇_1/index.html",
+      "《湿热条辨》北大扫描本，楠按称三十五条，发痉神昏笑妄、口渴苔黄起刺两段 https://jicheng.tw/tcm/book/濕熱條辨/index.html",
+      "《温热经纬》北大扫描本卷四薛生白湿热病篇，篇首及第六、三十五、三十六、四十六条王按所记异本 https://jicheng.tw/tcm/book/溫熱經緯/index.html"
+    ],
+    "limits": [
+      "未证诸法永不重合。未合入三家全书其他处置，未检验疗效。"
+    ]
+  }
+]

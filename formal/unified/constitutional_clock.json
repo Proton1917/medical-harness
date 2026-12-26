@@ -1,0 +1,461 @@
+[
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "只按多阴、多阳、和平三组读取《通天》，还须查什么才能区别五态？",
+    "status": "已证明",
+    "assumptions": [
+      "初见与平时行事各取五项，原型只要求本项为真，互斥另证，未记开放。",
+      "保留无阳与少阳的区别为一个可撤条件。"
+    ],
+    "result": "阴组须有无阳与少阳的区别，或以初见、行事中一对有据互斥且至少一项可查的特征分开。阳组须另有后一种分辨。两条合取充分必要。两组内开关试验 8192 组，4017 组可分。",
+    "proofs": [
+      "Five.identifies_iff",
+      "Five.source",
+      "Five.nonempty",
+      "Five.overlap_iff"
+    ],
+    "local": [
+      "LS71.9",
+      "LS71.10",
+      "LS71.11",
+      "LS71.12"
+    ],
+    "sources": [],
+    "limits": [
+      "未设初见与平时行为之间另有依赖，未以经文评价现实人物。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "只把原文提到的五态特征当作必要条件，能保证从所选特征还原五态吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "压到多阳少阴一层时略去“而”，不以文句差异直接指定人型。",
+      "不假定喜谈大事与喜交往、反身折腘与立好仰等互斥。"
+    ],
+    "result": "太阳与少阳可以有相同的两套完整观察记录，另给无阳与少阳的区别也不能分开这对。",
+    "proofs": [
+      "Five.both_open",
+      "Five.overlap_iff"
+    ],
+    "local": [
+      "LS71.9",
+      "LS71.10",
+      "LS71.11",
+      "LS71.12"
+    ],
+    "sources": [],
+    "limits": [
+      "只反驳这组观察的保证恢复，未穷尽所有性格与体征测法。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "《阴阳二十五人》所列的实际经位能否恢复整张名录？",
+    "status": "已证明",
+    "assumptions": [
+      "首名另有部位状态，分列按正文左右上下，名称本身所含左右不作为部位。"
+    ],
+    "result": "按手足、经名、左右和上下重查旧表，25 名恰好各出现一次。原段“急心”与手经同组，含摇字与首名少阴、分列太阳同组。",
+    "proofs": [
+      "Shapes.table",
+      "Shapes.reading_tests"
+    ],
+    "local": [
+      "LS64.2",
+      "LS64.3",
+      "LS64.4",
+      "LS64.5",
+      "LS64.6",
+      "LS64.7",
+      "LS64.8"
+    ],
+    "sources": [],
+    "limits": [
+      "这是表内分组相同，不能把急心与手经互释。第六十五篇的七个异名未并入。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "形色不一定相得时，九列任意取舍的全部恢复条件是什么？",
+    "status": "已证明",
+    "assumptions": [
+      "五形与列色各按木火土金水生序定位，色相对形的允许偏移集固定且非空，实见可因人不同。",
+      "头与能时按各形总述读取，急心和摇只查该段是否明载。"
+    ],
+    "result": "侧与位都必需，另七列由两种色差及经、手足、头、时、摇的十二项析取判定。31 种偏移集与 512 种选列共 15872 组逐对复核，极小组逐项撤去均有失辨对。",
+    "proofs": [
+      "Shapes.identifies_iff",
+      "Shapes.colour_iff",
+      "Shapes.all_pairs"
+    ],
+    "local": [
+      "LS64.2",
+      "LS64.3",
+      "LS64.4",
+      "LS64.5",
+      "LS64.6",
+      "LS64.7",
+      "LS64.8"
+    ],
+    "sources": [],
+    "limits": [
+      "只试五色循环的偏移族，不授权把木形蒼色与候肝青色作全局替换。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "相得、形胜色、色胜形都允许时，去掉两个文字问题后能否靠实见色少查一列？",
+    "status": "已反驳",
+    "assumptions": [
+      "三种偏移分别试作 0、2、3，按人取值。",
+      "使用总述的头大小与能时，不使用急心、摇的缺字。"
+    ],
+    "result": "任意两形都有可同见色。只剩左右、上下、经和手足，或左右、上下、经和头两种极小组。",
+    "proofs": [
+      "Shapes.robust",
+      "Shapes.three_blocked"
+    ],
+    "local": [
+      "LS64.2",
+      "LS64.3",
+      "LS64.4",
+      "LS64.5",
+      "LS64.6",
+      "LS64.7",
+      "LS64.8"
+    ],
+    "sources": [],
+    "limits": [
+      "若不接受总述用于分列者，含头的一组也失去依据。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "《本藏》五脏八候各自能否从外应接到对应后件？",
+    "status": "已证明",
+    "assumptions": [
+      "按各脏明列八候计。旧题心下坚保留原记录，只在本处依采用校读取心坚。"
+    ],
+    "result": "40 对中初读 39 对同脏同词。依 LSA.2583.a 接足 40 对。逐脏形态及八项五脏皆的正向判断可由最小模型同时检验。",
+    "proofs": [
+      "Organs.full_table",
+      "Organs.least",
+      "Organs.forced"
+    ],
+    "local": [
+      "LS47.2",
+      "LS47.3",
+      "LS47.4",
+      "LS47.5",
+      "LS47.6",
+      "LS47.7",
+      "LS47.8",
+      "LS47.9",
+      "LS47.10",
+      "LS47.11",
+      "LS47.12",
+      "LS47.13"
+    ],
+    "sources": [
+      "项目校读 LSA.2583.a 所引中医笈成《黃帝內經太素》五脏命分“𩩲骭長者心堅” https://jicheng.tw/tcm/book/黃帝內經太素/index.html",
+      "项目校读 LSA.2583.a 所引中医笈成《針灸甲乙經》五脏大小六腑应候第五“𩩲骭長者心堅” https://jicheng.tw/tcm/book/針灸甲乙經/index.html"
+    ],
+    "limits": [
+      "不合并为二十五人。未把易感当作已病。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "什么时候五脏皆大与善病风、善病痹同时有保证？",
+    "status": "已证明",
+    "assumptions": [
+      "保留《五变》双倾向条件。每个候脏处分别核所见粗理能否转用。",
+      "同脏同次大小相斥按脏位独立选择，先要求基础证据相容。"
+    ],
+    "result": "须有肉不坚及粗理，还须直接有疏理或有皮不致密。每个脏位都须已具本段粗理条件或该次粗理可转入。上述条件也充分。若指定相斥的脏位同时支持大小，基础模型无解。",
+    "proofs": [
+      "Organs.five_large_and_both",
+      "Organs.compatible"
+    ],
+    "local": [
+      "LS42.17",
+      "LS42.20",
+      "LS47.8",
+      "LS47.9",
+      "LS47.10",
+      "LS47.11",
+      "LS47.12",
+      "LS47.13"
+    ],
+    "sources": [],
+    "limits": [
+      "局部模型仅核大小相斥，其他后件没有加入额外相斥。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "一处已对齐的颜色和小理能直接给出五脏皆小吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "一次外部记录只供一个色位，原表各脏的独立证据保留。"
+    ],
+    "result": "该色只能补一脏小的前件。要支持五脏皆小，另四脏须各有独立的完整前件。若该色未对齐，同一脏也须另补。",
+    "proofs": [
+      "Organs.five_small",
+      "Organs.four_more",
+      "Organs.forced"
+    ],
+    "local": [
+      "LS47.8",
+      "LS47.9",
+      "LS47.10",
+      "LS47.11",
+      "LS47.12",
+      "LS47.13"
+    ],
+    "sources": [],
+    "limits": [
+      "最少四项相对于逐脏补证计，不代表检查次数。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "五态与二十五人分列时，太阴和水形的黑色能共用哪些推断？",
+    "status": "已证明",
+    "assumptions": [
+      "采用两名录相排读法，黑色与小理须同人同部位且可接《本藏》。",
+      "厚皮能否转入另核，水形实见黑色须另证。"
+    ],
+    "result": "肾小与大肠厚、小肠厚同时有保证恰需黑色、小理、厚皮三项支持。水形另具黑色小理后仍有两种肠厚补全。",
+    "proofs": [
+      "Organs.joint_iff",
+      "Organs.separated"
+    ],
+    "local": [
+      "LS64.2",
+      "LS64.7",
+      "LS64.8",
+      "LS71.11",
+      "LS71.12",
+      "LS47.12",
+      "LS47.15",
+      "LS47.16"
+    ],
+    "sources": [],
+    "limits": [
+      "同见一项外候没有改变名录边界。其余体表特征未作全局对齐。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "固定人型能否代答年忌，或把年忌当成《天年》和女七男八的同一阶段？",
+    "status": "已反驳",
+    "assumptions": [
+      "只取各篇明列岁数，允许同一人的人型在 60、61 岁不变。"
+    ],
+    "result": "年忌与天年十项无交，与女七、男八分别仅交 7、16 岁。固定人型无法同时回答 60 岁未列、61 岁列入年忌。",
+    "proofs": [
+      "age_changes",
+      "calendar",
+      "distinct_ages"
+    ],
+    "local": [
+      "LS64.8",
+      "LS50.18",
+      "SW01.8",
+      "SW01.9"
+    ],
+    "sources": [],
+    "limits": [
+      "未推断个人实际发病年龄，不从多忧、善忧悲或大愁忧反推同类。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "只用一种古典二值指标，要同时接近量表和医师，容许多少差异才可行？",
+    "status": "已证明",
+    "assumptions": [
+      "同一题、同一批配对者，古典阳性人数可固定。配对格内没有其他分配限制。"
+    ],
+    "result": "固定阳性数时，两方共同判入各受本方人数上限和合计上限约束。放开人数后，容差之和至少是原两方分歧数且可取等。平和项 198 对分歧，两边各容许 99 次时 105 人可行，106 人不可行。",
+    "proofs": [
+      "Paired.simultaneous",
+      "Paired.free_size",
+      "Paired.same_number",
+      "Paired.matches_external"
+    ],
+    "local": [
+      "LS71.10",
+      "LS71.11"
+    ],
+    "sources": [
+      "Wong 等（2013），Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?，香港门诊，DOI 10.1155/2013/481491，表 11"
+    ],
+    "limits": [
+      "105、106 是逻辑试算，未取得同人古典分型。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "同一古典判入值能否无差异地重现香港各项量表与医师的两种读数？",
+    "status": "已反驳",
+    "assumptions": [
+      "同一个二值答案要求同时等于两方，不准按规程改变。"
+    ],
+    "result": "表 11 九项均有两方读数不同的受试者，任何共同二值答案至少在一方有差异。",
+    "proofs": [
+      "Paired.common_value_fails",
+      "Paired.nine_obstructions"
+    ],
+    "local": [
+      "LS71.9",
+      "LS71.10"
+    ],
+    "sources": [
+      "Wong 等（2013），Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?，香港门诊，DOI 10.1155/2013/481491，表 10、11、13"
+    ],
+    "limits": [
+      "未判定哪一种规程正确。表 10、13 的两期数据另列，不与基线人数相加。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "只给香港表 11 的九个四格，任意按人分组、每组各给九对固定答案，最少要几组？",
+    "status": "已证明",
+    "assumptions": [
+      "1084 人各占一组，同组九项答案固定，量表与医师可分别读出。逐项未配对者可以任意补格。"
+    ],
+    "result": "恰需七组。若只有六组，特禀与气虚迫使平和双否至少 857 人，超过 852 的上限。七组见证同时满足九表。",
+    "proofs": [
+      "Paired.sharp",
+      "Paired.at_least_seven",
+      "Paired.reaches"
+    ],
+    "local": [
+      "LS71.9",
+      "LS71.12"
+    ],
+    "sources": [
+      "Wong 等（2013），Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?，香港门诊，DOI 10.1155/2013/481491，表 11"
+    ],
+    "limits": [
+      "只约束所列汇总数，未加逐题原分或表 4。七个逻辑组不代表七种真实体质。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "加入香港基线每人类型数及逐型人数后，最少需要几种完整答案？",
+    "status": "已证明",
+    "assumptions": [
+      "表 4 的 1080 人视为 1084 名参与者的子集。表 11 与表 4 合用时共享同一基线量表判断。",
+      "平和独占单独作为附加条件。"
+    ],
+    "result": "只保留表 4 最少 11 组，平和独占时 13 组。再合表 11 分别最少 12、14 组。Lean 核对全部达到上界的构造及平和拆分约束，Python 穷举下界排除 532、67290、133113 种人数分拆。",
+    "proofs": [
+      "Paired.baseline_witnesses",
+      "Paired.joined_witness",
+      "Paired.joined_exclusive",
+      "Paired.balanced_split"
+    ],
+    "local": [],
+    "sources": [
+      "Wong 等（2013），Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?，香港门诊，DOI 10.1155/2013/481491，表 4、11"
+    ],
+    "limits": [
+      "穷举下界未在 Lean 内核重放。量表平和独占未当成 2013 年研究的已核条文。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "二十五名即使都有实例，能从香港两表确定哪一名对应量表气虚吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "只按两张汇总表约束现代记录，古典名与现代记录之间没有同人配对。",
+      "试将 1080 人分到二十五个非空名称，每一名称对应固定的完整记录。"
+    ],
+    "result": "有两张逐名人数相同、同时覆盖表 4 和表 11 的分配表，第一名所对应的量表气虚判入不同。",
+    "proofs": [
+      "Paired.two_assignments"
+    ],
+    "local": [
+      "LS64.2",
+      "LS64.3",
+      "LS64.4",
+      "LS64.5",
+      "LS64.6",
+      "LS64.7",
+      "LS64.8"
+    ],
+    "sources": [
+      "Wong 等（2013），Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?，香港门诊，DOI 10.1155/2013/481491，表 4、11"
+    ],
+    "limits": [
+      "需要按同人、部位、时窗和规程取得独立古典观察及现代记录，不能从构造指定实际病例。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "杭州八主型的兼夹与另有倾向可同时见于几人？",
+    "status": "已证明",
+    "assumptions": [
+      "固定每个主型的实际总数、兼夹及另有倾向人数，未知同见人数按整数补表。"
+    ],
+    "result": "各型同见人数在两项相加减总数至兼夹人数之间，每个整数可达。总数从 926 至 2388 人，任一端点每行三种回答，内部每行四种。",
+    "proofs": [
+      "Hangzhou.range",
+      "Hangzhou.three_or_four",
+      "Hangzhou.counts",
+      "Hangzhou.extremes"
+    ],
+    "local": [],
+    "sources": [
+      "Wu 等（2025），Prevalence of traditional Chinese medicine body constitutions in a large community-based study in Hangzhou, China，Methods 及表 2，DOI 10.1186/s13020-025-01268-x"
+    ],
+    "limits": [
+      "不合并倾向与判入。使用论文 2016 版 CCMQ 和所引 ZZYXH/T 157—2009，未以新国标替换。"
+    ]
+  },
+  {
+    "module": "Typology",
+    "chapter": "五态与二十五人.md",
+    "question": "二十五个单值输入能否无损还原杭州纳入者的主型、兼夹与另有倾向？",
+    "status": "已反驳",
+    "assumptions": [
+      "每人只给一个名并由该名固定译出，分别保留平和及仅倾向两类。",
+      "八个偏颇主型各区分是否兼夹、是否另有倾向。"
+    ],
+    "result": "完整回答数为 26 加同见人数在严格内点的主型数。26 至 34 都能达到。二十五个单值输入不足。即使有三十种输入，单论数量也至多允许四行在内点。",
+    "proofs": [
+      "Hangzhou.capacity",
+      "Hangzhou.exact_sum",
+      "Hangzhou.extremes"
+    ],
+    "local": [
+      "LS64.2",
+      "LS71.12"
+    ],
+    "sources": [
+      "Wu 等（2025），Prevalence of traditional Chinese medicine body constitutions in a large community-based study in Hangzhou, China，Methods 及表 2，DOI 10.1186/s13020-025-01268-x"
+    ],
+    "limits": [
+      "未声称杭州人都可归入古典名录。允许多人型组合、额外观察、保留可能集时须另检。"
+    ]
+  }
+]

@@ -1,0 +1,716 @@
+[
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "同一相胜位移能否同时解释五积、甚季和六种司天病本？",
+    "status": "已证明",
+    "assumptions": [
+      "以传子生序定位，五处共用位移。积病取当传者的时日，甚季只看不愈分支，司天兼有相应淫胜。"
+    ],
+    "result": "位移二同时满足三个表，各表在五种候选中分别唯一确定二。心传肺若不约束肝的当传，积病时日不唯一。",
+    "proofs": [
+      "basis",
+      "direction",
+      "no_unseen_edges",
+      "held_out",
+      "shared_parameter",
+      "calendar_check",
+      "calendar_gain"
+    ],
+    "local": [
+      "NJ53.3",
+      "NJ53.12",
+      "NJ53.13",
+      "NJ53.14",
+      "NJ53.15",
+      "NJ53.16",
+      "SW42.8",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27",
+      "SW74B.11",
+      "SW74B.12",
+      "SW74B.13",
+      "SW74B.14",
+      "SW74B.15",
+      "SW74B.16",
+      "LS42.9",
+      "LS42.10"
+    ],
+    "sources": [],
+    "limits": [
+      "未据当传断言实际传入。留出篇章可能同源。"
+    ]
+  },
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "能否把相同病本、季节位置和所胜一概当成相同症候、时刻和第一站？",
+    "status": "已反驳",
+    "assumptions": [
+      "按原称核对日内四段与五脏病甚时。另按五脏位置检验病传第一站。"
+    ],
+    "result": "少阴与少阳虽同列肺，症候侧的推导不同。日内原词两项相合，病传首站三项相合，胃和膂膀胱不在五位中。",
+    "proofs": [
+      "distinct_contexts",
+      "clock_limits",
+      "overextension"
+    ],
+    "local": [
+      "SW74B.12",
+      "SW74B.14",
+      "LS42.3",
+      "LS42.9",
+      "SW21.23",
+      "SW21.24",
+      "SW21.25",
+      "SW21.26",
+      "SW21.27"
+    ],
+    "sources": [],
+    "limits": [
+      "没有证明异词不能落在同一个较宽时窗。"
+    ]
+  },
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "两种起时能否为同一唯一时位？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同一脏、同一时间尺度，同时要求取本位和所胜位。"
+    ],
+    "result": "每个位置均不能同时等于本位和前移二位。分开时标就不需要这一等式。",
+    "proofs": [
+      "incompatible_rise",
+      "clock_limits"
+    ],
+    "local": [
+      "LS42.9",
+      "SW21.28"
+    ],
+    "sources": [],
+    "limits": [
+      "同一时标及起时唯一均为试设。"
+    ]
+  },
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "五边同时严格反向的二值解释何时有解？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "五脏相胜边两端取相反布尔值，考察全部五条边的子集。"
+    ],
+    "result": "全取无解，每个真子集有解。撤去任一条都有轮换构成的见证。",
+    "proofs": [
+      "no_simultaneous",
+      "minimal_cycle",
+      "feasible_edges"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "经文没有规定同步二值等式。"
+    ]
+  },
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "改为一步传递后，能恢复气化链的哪些结论？",
+    "status": "已证明",
+    "assumptions": [
+      "相邻时刻反向更新，水不行与肾位低同值，金气不行与肺位低同值。"
+    ],
+    "result": "任意初态有唯一轨迹。肾位初低时第三步肝位高，五步翻转、十步复原。单向原条件容许的部分模型不能反向扩充。",
+    "proofs": [
+      "step",
+      "trajectory_iff",
+      "sequence_valid",
+      "liver_after_kidney",
+      "projection_strict",
+      "after_five",
+      "after_ten"
+    ],
+    "local": [
+      "JG01A.2",
+      "JG01A.3",
+      "NJ53.3"
+    ],
+    "sources": [],
+    "limits": [
+      "肝气盛未等同于自愈，步长无临床单位。"
+    ]
+  },
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "何时能用全部可见轨迹集合辨别传向？",
+    "status": "已证明",
+    "assumptions": [
+      "初态可任取，传向非零。固定观测点，每步精确读值。"
+    ],
+    "result": "两个方向的完整轨迹集相同，当且仅当方向相同或观测点至多一个。给出单点等价类及第二点的区分见证。",
+    "proofs": [
+      "identifiable_iff",
+      "one_site_unique",
+      "one_site_class",
+      "one_site_equivalent",
+      "two_sites_separate",
+      "sensor_criterion",
+      "uniform_uninformative",
+      "centre",
+      "intertwine",
+      "off_centre",
+      "matched"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "部分特定轨迹即使全读仍无区分力。"
+    ]
+  },
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "定点翻转初态会把差异传到哪里？",
+    "status": "已证明",
+    "assumptions": [
+      "同一初态、同一路线，只改变某一位，不加入其他输入。"
+    ],
+    "result": "每步差异只在沿路线移动的一个位置，第一步即可区分不同传向。",
+    "proofs": [
+      "disturbance",
+      "first_split"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "数学扰动尚无病人干预对应。"
+    ]
+  },
+  {
+    "module": "Mechanism",
+    "chapter": "病机与可识别性.md",
+    "question": "入阴受阻的等待时间能否从目候唯一反推？",
+    "status": "前提不足",
+    "assumptions": [
+      "分开不得入阴和不得行阳。在单一方向保持时比较有限延迟与始终不通。"
+    ],
+    "result": "孤立该机制时两个等待值恰在两者之间的取样可辨，有限观察不能排除更长等待。若另因任意贡献同一所见，全程也不能唯一辨因。",
+    "proofs": [
+      "eye_table",
+      "eye_correspondence",
+      "direction_tests",
+      "wake_projection",
+      "origin_not_identified",
+      "indistinct_prefix",
+      "delay_identifiable",
+      "distinguishes",
+      "unrestricted_other"
+    ],
+    "local": [
+      "LS15.14",
+      "LS26.14",
+      "LS71.2",
+      "LS78.17",
+      "LS78.18"
+    ],
+    "sources": [],
+    "limits": [
+      "未设阳跷各字同义，目候未等同现代睡眠分期。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "两项合用才触发的判断是否排除加法计分？",
+    "status": "已证明",
+    "assumptions": [
+      "风与杂至先给，寒、湿分别作为供证项。"
+    ],
+    "result": "直接相加的整数函数须且只须满足每个矩形等式。痹证的判断值不满足，但相加后取阈值足以恢复。",
+    "proofs": [
+      "separable_iff",
+      "four_inputs",
+      "mixture_models",
+      "conjunction_limits"
+    ],
+    "local": [
+      "SW42.17"
+    ],
+    "sources": [],
+    "limits": [
+      "未触发不作症状明否。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "缓筋和肠胃募原的痛安可否用同一饥饱次序解释？",
+    "status": "已反驳",
+    "assumptions": [
+      "保留两种不同判词，各部位采用单调判读。"
+    ],
+    "result": "两行的饥饱结果相反，任何全可比次序均失败。四格中任撤一格即可用整数相加取阈值拟合。",
+    "proofs": [
+      "reversal",
+      "no_common_order",
+      "no_threshold",
+      "deletion",
+      "threshold_criterion",
+      "weaker_reading"
+    ],
+    "local": [
+      "LS66.4"
+    ],
+    "sources": [],
+    "limits": [
+      "若安不排痛，只要求痛格为阳性，下界不成立。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "完整或缺项的二值表怎样判定是否容许相加后取阈值？",
+    "status": "已证明",
+    "assumptions": [
+      "有限行覆盖，列数不限，阳性非负、阴性严格负，未记可补。"
+    ],
+    "result": "完整表充要条件为行阳性集合按包含关系可比。有缺项时，同列明肯指向明否所成图无环才有解。三行的缺项反例不能只查四格。",
+    "proofs": [
+      "strict_count",
+      "threshold_iff_nested",
+      "crossing_iff",
+      "partial_iff_acyclic",
+      "sparse_cycle"
+    ],
+    "local": [
+      "LS66.4",
+      "SW42.17"
+    ],
+    "sources": [],
+    "limits": [
+      "仅对约定同一二值判断。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "身形、外邪、内伤与救助如何改变入伤判断？",
+    "status": "已证明",
+    "assumptions": [
+      "保留身虚、天虚、相感和入。比较已救作为例外的读法，同一事件才能接续阴受阳受。"
+    ],
+    "result": "四项合用才支持伤五脏。救助读法恰在四项和救助均给时分歧。食饮起居两项须齐备，外邪另有一路。",
+    "proofs": [
+      "both_routes",
+      "prerequisites",
+      "rescue_scope",
+      "scope"
+    ],
+    "local": [
+      "SW25.23",
+      "SW29.5",
+      "LS66.2",
+      "LS66.5",
+      "SW39.15",
+      "SW39.16"
+    ],
+    "sources": [],
+    "limits": [
+      "不把气收作气不上，救助的精确时序仍待定。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "只保留净方向和寒热常态能否还原升降出入与受邪深浅？",
+    "status": "已反驳",
+    "assumptions": [
+      "按同一轴计事件数，比较常态和实际同次开闭证据。"
+    ],
+    "result": "净值只决定两数同时平移的等价类，总数可恢复两数但不能恢复次序。寒闭热开在两处相合，仍须实际开闭和遭遇条件。",
+    "proofs": [
+      "net_fibre",
+      "total_restores",
+      "hidden_motion",
+      "pore_test",
+      "pore_boundary",
+      "different_paths"
+    ],
+    "local": [
+      "SW68.69",
+      "SW68.70",
+      "SW29.5",
+      "SW39.16",
+      "LS74.21",
+      "LS78.11"
+    ],
+    "sources": [],
+    "limits": [
+      "所计非气量，深浅未用实测校准。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "太过、不及、痹证内舍与体质色位能否共享相胜方向？",
+    "status": "已证明",
+    "assumptions": [
+      "按太过问受者、不及问大行、痹证问时令所合。至阴试配脾。体质保留薄皮弱肉。"
+    ],
+    "result": "太过五项顺推、不及五项逆推，内舍五项取本位。四季不胜的色位均合，长夏不补作黑。单一无条件函数不能恢复三问。",
+    "proofs": [
+      "comparison",
+      "contextual_direction",
+      "no_single_route",
+      "fourth_reference"
+    ],
+    "local": [
+      "NJ53.3",
+      "SW66.68",
+      "SW69.10",
+      "SW69.11",
+      "SW69.12",
+      "SW69.13",
+      "SW69.14",
+      "SW69.16",
+      "SW69.17",
+      "SW69.18",
+      "SW69.19",
+      "SW69.20",
+      "SW42.19",
+      "SW42.21",
+      "LS50.2",
+      "LS42.10"
+    ],
+    "sources": [],
+    "limits": [
+      "未将体质易感性当作必然发病。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "只按少的项目数能否恢复血气四格和少阴三疟的判断？",
+    "status": "已反驳",
+    "assumptions": [
+      "取三个部位明确的长短少无，另试把某部皆少对应到吴氏气血两虚。"
+    ],
+    "result": "四格不可合并，中间两格的作用随部位互换。疾病层面的两虚需要额外对应和其余前件。",
+    "proofs": [
+      "inverted_axes",
+      "different_axes",
+      "count_loses",
+      "retained_exact",
+      "malaria_transfer"
+    ],
+    "local": [
+      "LS64.9",
+      "LS64.10",
+      "WB03G.33",
+      "WB03G.34"
+    ],
+    "sources": [],
+    "limits": [
+      "某经某部皆少与整段病程的气血两虚尚无独立对应。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "兼湿热、寒湿及湿阻应保留哪些不同前件？",
+    "status": "已证明",
+    "assumptions": [
+      "分别核偏热偏湿与平等、寒湿伤阳两支、湿久浊凝和至下焦。"
+    ],
+    "result": "相对强弱三支不同，原温热平等与校读湿热平等不互填。寒湿伤阳不能用寒湿两字代替。肺的脏位和太阴配属须区分。",
+    "proofs": [
+      "relative_strength",
+      "cold_scope",
+      "organ_channel",
+      "damp_block"
+    ],
+    "local": [
+      "WB01E.3",
+      "WB01F.32",
+      "WB03G.7",
+      "WB03G.8",
+      "SW21.21",
+      "SW21.22",
+      "SW66.21"
+    ],
+    "sources": [],
+    "limits": [
+      "没有从气伤且阻单独推出三焦俱闭。"
+    ]
+  },
+  {
+    "module": "Influence",
+    "chapter": "病因与气机.md",
+    "question": "同时见证、前后转属和两个单病名能否还原合病、并病？",
+    "status": "前提不足",
+    "assumptions": [
+      "给定两处首次见证，暂以同时初见试作合病。分开预期与事实以及但呕是否承下利。"
+    ],
+    "result": "需保留同时性及先后情形的前证存否。两个单称不能代合病或并病。仅按手足汗出查整表会带出第208条局部判断。",
+    "proofs": [
+      "time_minimum",
+      "timing_loss",
+      "composite_cases",
+      "inherited",
+      "conditional_conflict",
+      "pooling"
+    ],
+    "local": [
+      "SH06A.7",
+      "SH06A.8",
+      "SH06A.42",
+      "SH07C.3",
+      "SH07C.4",
+      "SH08C.1",
+      "SH08C.19"
+    ],
+    "sources": [],
+    "limits": [
+      "首次见证不保证实际同起，尚未证明合病的一般时相定义。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "五位三列关系在什么读法下可逆？",
+    "status": "已证明",
+    "assumptions": [
+      "按生序取模五，本位、所胜、所不胜取相对位移。"
+    ],
+    "result": "固定传向时一列足够，未知任意位移时任两列足够。只允许逐个问精确位名时，至少询问四个名字。",
+    "proofs": [
+      "coset",
+      "two_columns",
+      "missing_criterion",
+      "four_names"
+    ],
+    "local": [
+      "NJ53.3",
+      "SW69.10",
+      "SW69.16"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11，附录 A 定理 A.1、Successive digits 及切割陪集证明，main.tex 6991–7040、7183–7209、7365–7384。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=92"
+    ],
+    "limits": [
+      "只涉及单值位次与无误回答。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "移寒和移热能否与传所胜在同一重新编号下都成为固定位移？",
+    "status": "已反驳",
+    "assumptions": [
+      "只取五脏段明载边，保持相同源脏和受者。"
+    ],
+    "result": "移热单独可重排成循环，移寒有两路到肝。二者都不与传所胜交换，故不能共用一套重标平移。只给受者至少补两个是非才能还原十行。",
+    "proofs": [
+      "targets",
+      "heat_alone",
+      "no_joint_relabelling",
+      "receiver_only",
+      "shared_pair"
+    ],
+    "local": [
+      "NJ53.3",
+      "SW35.48",
+      "SW35.49"
+    ],
+    "sources": [],
+    "limits": [
+      "后续胞、膀胱等不在五位范围内。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "二值递推中已知传向时最少读几格？",
+    "status": "已证明",
+    "assumptions": [
+      "初值任意，步次确定，每格精确读一处。"
+    ],
+    "result": "奇偶翻转扣除后，每格只复制一个初值。覆盖五个源位才可恢复，五格达到下界。任意更长病程的等值比较可归到五相位。",
+    "proofs": [
+      "link",
+      "agree_iff",
+      "affine",
+      "finite_horizon",
+      "reconstruction",
+      "subset_bound",
+      "five_optimal",
+      "phase_test",
+      "five"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11，附录 A 定理 A.1、Successive digits 及切割陪集证明，main.tex 6991–7040、7183–7209、7365–7384。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=92"
+    ],
+    "limits": [
+      "等时滞和完全反向均为试设。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "传向未知时有无同时辨向和恢复初态的最少观察方案？",
+    "status": "已证明",
+    "assumptions": [
+      "同一初态域，预选时点及部位。不同传向只允许共同全高或共同全低初态无法区分。"
+    ],
+    "result": "任何两种方向已需至少九格，起始五格及下一步任四格同时适用全部模五方向。非零方向也可选两个部位共九格。",
+    "proofs": [
+      "edges_required",
+      "nine_required",
+      "cycle_broken",
+      "two_times",
+      "nine_optimal",
+      "two_sites",
+      "phase_test",
+      "path_cover"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11，附录 A 定理 A.1、Successive digits 及切割陪集证明，main.tex 6991–7040、7183–7209、7365–7384。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=92"
+    ],
+    "limits": [
+      "没有比较临时改变提问次序的策略，未确立患者测量方法。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "已知路线与多路线共用排列的切割代价相差多少？",
+    "status": "已证明",
+    "assumptions": [
+      "二十五格顺序读入，左右分别合法，按固定方向分别比较切割相容性。"
+    ],
+    "result": "单路线的最优峰值为一位。两条不同路线共用任一排列，至少一条的某个切割须五位，且五位足够。按共享指标计数分别对应二与三十二个相容状态。",
+    "proofs": [
+      "splice",
+      "grouped_layout",
+      "grouped_upper",
+      "layout_lower",
+      "first_complete",
+      "intersections",
+      "common_lower",
+      "absolute_upper",
+      "not_finished",
+      "split_full"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11，附录 A 定理 A.1、Successive digits 及切割陪集证明，main.tex 6991–7040、7183–7209、7365–7384。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=92",
+      "Paths, trees and grids separate Valiant’s hierarchy，2026-11-24，cuts.tex 第 1–20 行。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/paper.pdf"
+    ],
+    "limits": [
+      "有限切割论证，没有在 Lean 重证一般高斯积分或谱定理。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "多个候选方向的并集是否仍可直接使用群码公式？",
+    "status": "已反驳",
+    "assumptions": [
+      "保留原模五位次和模二的五步记录，试合并位移一、二。"
+    ],
+    "result": "三项加减的闭包失败。三条合法二值轨迹逐位异或后也可违反任何方向的更新。",
+    "proofs": [
+      "two_routes_not_affine",
+      "flow_not_affine"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [
+      "Arithmetic tensor geometry，2026-12-11，附录 A 定理 A.1、Successive digits 及切割陪集证明，main.tex 6991–7040、7183–7209、7365–7384。https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=92"
+    ],
+    "limits": [
+      "只排除原坐标上的仿射闭包。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "定点翻转后的差异时相是否足够恢复方向？",
+    "status": "已证明",
+    "assumptions": [
+      "已知翻转初位和时间零点，非零位移，配对观察头五步。"
+    ],
+    "result": "异位的唯一到达时相足以确定方向，原位不行。延迟与起点同时未知时合并成同一截距。",
+    "proofs": [
+      "pulse_path",
+      "detection",
+      "arrival",
+      "one_clock",
+      "clock_examples",
+      "offset_ambiguity"
+    ],
+    "local": [
+      "NJ53.3",
+      "JG01A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "干预仅指数学操作。"
+    ]
+  },
+  {
+    "module": "Cycles",
+    "chapter": "五行机制的可逆与信息损失.md",
+    "question": "日作与严格间日的首发相位怎样比较？",
+    "status": "已证明",
+    "assumptions": [
+      "仅比较逐日和隔日，取样日有明确发或不发。"
+    ],
+    "result": "三种可能模式全部可分，当且仅当奇偶日各有一次观察。两篇入脊前后均隔一日，若要同时对齐绝对日，原点须差四日。",
+    "proofs": [
+      "recurrence_link",
+      "parity",
+      "dated",
+      "common_origin"
+    ],
+    "local": [
+      "SW35.6",
+      "SW35.8",
+      "SW35.10",
+      "SW35.27",
+      "LS78.10",
+      "WB03G.34"
+    ],
+    "sources": [],
+    "limits": [
+      "休数日未固定为间日，原点差四无独立校准。"
+    ]
+  }
+]

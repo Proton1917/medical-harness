@@ -1,0 +1,367 @@
+[
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "指定事件身份时，渴呕两条需要保留病史中的哪些区别？",
+    "status": "已证明",
+    "assumptions": [
+      "固定给证表，区分人、病程、发作和事件，登记依发生先后，以首次登记定位",
+      "量词逐次取当前名册，开放赋值可指定总域内对象，重登不重置时标"
+    ],
+    "result": "同一事件名册以及其中同发作、有给证的各渴呕对先后相同，恰好等价于所有相同赋值下的分支等价。也恰好等价于名册及四项后件全部可行联合答案相同。",
+    "proofs": [
+      "Relapse.finite_branch",
+      "Relapse.Profile.append",
+      "Relapse.Profile.direction",
+      "Relapse.Profile.answers",
+      "Relapse.Profile.corresponds",
+      "Relapse.named_iff",
+      "Relapse.joint_iff_profile"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "不能恢复与指定问题无关的事件次序、重登次数和真实时刻。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "填入、确认两步及多份编号会否改变上述等价类？",
+    "status": "已证明",
+    "assumptions": [
+      "已确认名册先于量词选择，待核栏不算正式记录",
+      "比较所有编号赋值，编号依原有字典指向对应对象"
+    ],
+    "result": "任取两份初始待核内容，全部译后开放问题同答的充要条件仍是名册和相关先后相同。",
+    "proofs": [
+      "Relapse.filed_iff",
+      "Relapse.register_iff"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "不适用于跨诊换掉旧编号所指或直接对草稿量化。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "不预先指定变量所指，能否单靠闭句恢复哪次渴在呕前？",
+    "status": "已反驳",
+    "assumptions": [
+      "同次发作给两次或更多不同渴事件和一次呕，仅一次渴在呕前",
+      "后续仍可用某一事件号追加，原子没有点名旧对象的常量测试"
+    ],
+    "result": "交换两次渴的身份，在追加任意相同后续后仍有一致的变量配对。全部闭句连任意合问都同答，指定事件对的三项必然同真及联合答案表却不同。",
+    "proofs": [
+      "Relapse.Change.transfer",
+      "Relapse.Sample.readings",
+      "Relapse.Sample.anonymous",
+      "Relapse.Sample.gap",
+      "Relapse.nonempty"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "是先后规则的复发设例。未把未迫使水停读作明确无水停。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "在一组渴中定位唯一的呕前事件，最少要核几项先后？",
+    "status": "已证明",
+    "assumptions": [
+      "同一发作中有 n 个互异渴事件，n 至少为 1，另有一个呕事件",
+      "预先列定补问表，每项只核指定渴是否早于该呕"
+    ],
+    "result": "充分当且仅当名册中至多一项未问。任漏一项恰能达到 n−1 的下界，任意规模均有设例。",
+    "proofs": [
+      "Relapse.Sample.before_iff",
+      "Relapse.Sample.sufficient_iff",
+      "Relapse.Sample.minimum",
+      "Relapse.arbitrary_size"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [],
+    "limits": [
+      "不计任意分组询问或允许改变问题表时的代价。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "另有饮水资料及呕前的联合记录，逐项补查下界怎样改变？",
+    "status": "已证明",
+    "assumptions": [
+      "另有独立二值资料 W，可试取每次是否因渴饮水，正反均有明确证据",
+      "已给呕前是否有带 W 的渴，所计补查表须预先确定"
+    ],
+    "result": "各取值组内至多漏查一项即为充要条件。两值均有时恰需 n−2 项，全体同值仍需 n−1 项。仅给逐项 W 无从确定哪项在前。",
+    "proofs": [
+      "Relapse.Sample.linked_iff",
+      "Relapse.Sample.assisted_iff",
+      "Relapse.Sample.split_minimum",
+      "Relapse.Sample.constant"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3"
+    ],
+    "sources": [
+      "尤怡《金匮要略心典》遂初堂藏板电子本，痰饮咳嗽病脉证治第十二“本無嘔病。因渴飲水。水多不下而反上逆也。”，呕吐哕下利病脉证治第十七“因熱飲水過多。熱雖解而飲旋積也。” https://jicheng.tw/tcm/book/金匱要略心典/index.html"
+    ],
+    "limits": [
+      "注文用于提出新问题，不把因渴饮水视为仲景原文必要条件或临床机理。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "只有逐次绑定和同指比较时，能分辨多少种次数？",
+    "status": "已证明",
+    "assumptions": [
+      "单个完整时间窗，事件已去重，终端无后继，无计数或排序谓词",
+      "深度只数嵌套量词，允许全部有限闭句"
+    ],
+    "result": "深度 d 以内的回答恰按 min(次数,d) 划类。单个真假判据可在此深度表达，当且仅当它自 d 起恒定，且可由按档生成的问句实现。",
+    "proofs": [
+      "Count.match_more",
+      "Count.bounded",
+      "Count.ask_depth",
+      "Count.count_iff",
+      "Count.encoding",
+      "Count.express_iff",
+      "Count.depth_classes"
+    ],
+    "local": [
+      "SH08B.18"
+    ],
+    "sources": [],
+    "limits": [
+      "不是病人的问诊次数或时间长度。增加顺序、计数或事件名称后须重新求界。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "第203条平日和今日的次数条件各需几层量词？",
+    "status": "已证明",
+    "assumptions": [
+      "沿用六组原有前提，平日三或四次、今日二次",
+      "同一患者两个可比日窗各自有完整逐次记录"
+    ],
+    "result": "在逐次绑定及同指语言中两窗最小深度分别为 5 和 3。把生成的读数送回原判据，四个其余条件俱备时，恰有平日三或四次且今日二次触发。另核 560 组输入，差异为零。",
+    "proofs": [
+      "Count.Daily.source",
+      "Count.Daily.thresholds",
+      "Count.Daily.trigger"
+    ],
+    "local": [
+      "SH08B.18"
+    ],
+    "sources": [
+      "吴谦等《医宗金鉴·订正仲景全书伤寒论注》光绪十八年上海五彩书局石印本及四库本电子整理，辨阳明病脉证并治全篇注“若本一日三四行，今日只再行” https://jicheng.tw/tcm/book/醫宗金鑑/訂正仲景全書傷寒論註/index.html",
+      "《古本康平伤寒论》叶橘泉重校、王孝义重排本电子本，辨阳明病“〖注〗（當問其小便日幾行。” https://jicheng.tw/tcm/book/古本康平傷寒論/index.html"
+    ],
+    "limits": [
+      "只证明本支预断何时有依据。康平本重排本将相应段落列为注，不能据该本独立确认为正文。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "只记今日已见两次，或只记两日次数总和，能否判定本支预断？",
+    "status": "前提不足",
+    "assumptions": [
+      "四组非计数前提已给，今日记到两次但未排除第三次，或合计只知六次"
+    ],
+    "result": "平日三次时今日两次与三次触发不同。总数同为六次时，四次与二次、三次与三次也不同。",
+    "proofs": [
+      "Count.Daily.missing",
+      "Count.Daily.trigger"
+    ],
+    "local": [
+      "SH08B.18"
+    ],
+    "sources": [],
+    "limits": [
+      "未触发不能推断不会出现该结局。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "《金匮玉函经》两处平日次数异文对可恢复范围有什么影响？",
+    "status": "已证明",
+    "assumptions": [
+      "卷六的三兩试读二或三次，再行仍取二次",
+      "单独切换今日是否须严格少于平日，其他前提齐备"
+    ],
+    "result": "卷六试读的平日判据最小深度为 4。与三四行读法共同触发的仅有三次、二次。四次、二次只合三四行，二次、二次只合未要求减少的三兩行。若另须严格减少，卷六试读只余三次、二次。",
+    "proofs": [
+      "Count.Daily.variant_depth",
+      "Count.Daily.readings"
+    ],
+    "local": [
+      "SH08B.18"
+    ],
+    "sources": [
+      "《金匮玉函经》清康熙刻本电子本，卷三辨阳明病形证治第五“若本日三四行，今日再行者”，卷六辨发汗吐下后病形证治第十九“若本日三兩行，今日再行者” https://jicheng.tw/tcm/book/金匱玉函經/index.html"
+    ],
+    "limits": [
+      "没有确定三兩的唯一语义，没有据异文更改底本。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "有限开放问题的同答关系何时就是病史分支等价？",
+    "status": "已证明",
+    "assumptions": [
+      "比较点含病史、变量类型及所指，绑定时从当前域取值，病程推进不变更已绑定对象",
+      "当前读数仅有原子、同指、类型及菜单，实际转移另列"
+    ],
+    "result": "分支等价总保持有限问题。同答恰等于分支等价，当且仅当同答关系本身能延伸每次绑定和每步后继。两类选择的回答紧致足够，逐步有限是特例。商中的给定无限链能从任一原始代表连贯实现。",
+    "proofs": [
+      "continueBranches",
+      "sound",
+      "bisimulation",
+      "stability_iff",
+      "compact_exact",
+      "finite_choices_exact",
+      "representative_stream"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3",
+      "SH08B.18"
+    ],
+    "sources": [],
+    "limits": [
+      "不能用各有限长度各有链代替已经给出一条相接的无限链。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "没有紧致性时，增加什么问题能精确分出每个分支类？",
+    "status": "已证明",
+    "assumptions": [
+      "允许按对方每次的实际备选集合合问，须在同一次选择内同时满足",
+      "若要单独定义一整个类，再允许按全部比较点合问"
+    ],
+    "result": "对每个配不回的备选取分离问题，规定方向并作合取。由此全部扩展问题同答等价于分支等价。允许任意集合合取时，给定模型中可定义的判断恰为每类上不变的判断。",
+    "proofs": [
+      "invariant",
+      "separates",
+      "realizeTogether",
+      "complete",
+      "unrestricted",
+      "characteristic",
+      "definable_iff"
+    ],
+    "local": [
+      "JG12B.73",
+      "JG17A.3",
+      "SH08B.18"
+    ],
+    "sources": [],
+    "limits": [
+      "使用经典选择。没有给出无穷公式的有限求值算法，未补入任何状态名称。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "一次复查前可有任意多个省略步骤时，怎样保证有限问句仍足够？",
+    "status": "已证明",
+    "assumptions": [
+      "每个细动作标号固定后只有有限后继，量词域逐次有限",
+      "时长为自然数且每个省略步骤至少耗一格，末步可见"
+    ],
+    "result": "可见问题的实际实现是首尾相接的原始动作段。对固定总时长按余时归纳可见末点仍有限，因此有限问题能恢复可见分支商。",
+    "proofs": [
+      "Visits.path_answers",
+      "Visits.positive_bound",
+      "Visits.finite_visible"
+    ],
+    "local": [
+      "SH08B.18"
+    ],
+    "sources": [],
+    "limits": [
+      "充分条件，未要求区分不可见过程内部的观察和无限静默。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "原动作每次至多两个后继，是否已经足以保证省略后的有限问题恢复分支？",
+    "status": "已反驳",
+    "assumptions": [
+      "零时长隐步任意有限次，终端对象只用同指比较，开放域允许数学上的无限终端",
+      "起点域为空，复查后才可绑定终端对象"
+    ],
+    "result": "同一可见步可到任意有限域与另许无限域两种系统对所有有限闭句同答。无限终端却无有限对手，区分 n 个与无限个所需深度恰为 n+1。",
+    "proofs": [
+      "Count.binary",
+      "Count.hidden",
+      "Count.packed",
+      "Count.sharp",
+      "Count.same_answers",
+      "Count.separates_limit",
+      "Count.loss"
+    ],
+    "local": [
+      "SH08B.18"
+    ],
+    "sources": [],
+    "limits": [
+      "无限终端是开放模型的边界试验，不是临床日内事件数。"
+    ]
+  },
+  {
+    "module": "ObservationalLanguage",
+    "chapter": "从病程问题恢复状态.md",
+    "question": "对任意允许终端次数集合，有限问题识别到什么程度，最少还差几问？",
+    "status": "已证明",
+    "assumptions": [
+      "保留任意有限次数分支，另可选择是否含无限终端，所有终端无后继",
+      "新问题允许一次可数合取"
+    ],
+    "result": "有限闭句同答当且仅当保留所有有限成员、在有限成员无界时补入无限终端后两集合相同。补问是否有同一个复查末点容纳任意多个不同对象，恰能恢复原集合。一问充分，零问有反例。",
+    "proofs": [
+      "Count.Selection.visit",
+      "Count.Selection.cover",
+      "Count.Selection.exact_count",
+      "Count.Selection.all_sizes",
+      "Count.Selection.finite_iff",
+      "Count.Selection.jointly_iff",
+      "Count.Selection.one_extra",
+      "Count.Selection.strict"
+    ],
+    "local": [
+      "SH08B.18"
+    ],
+    "sources": [
+      "OpenAI, Simultaneous adelic comparison and arithmetic tensor geometry, 2026-12-14, §2.1 Passage to the algebraic closure, Compactness and compatible limits, build/main.tex 746–790。仅借检验相容极限仍在允许集合内的思路。"
+    ],
+    "limits": [
+      "最少一问只在这一族和扩展语言下成立。有限实测不能确认存在无限对象域。"
+    ]
+  }
+]

@@ -1,0 +1,148 @@
+[
+  {
+    "module": "Protocol",
+    "chapter": "跨规程测量的可比范围.md",
+    "question": "基线医师与三至六个月后量表没有直接交叉表，能否让两者在重叠的气虚记录中全部相同？",
+    "status": "已反驳",
+    "assumptions": [
+      "1,084 名参加者，表 11、13 的基线量表是同一人的同一次气虚判定。两表各自的缺测身份未知。"
+    ],
+    "result": "重叠 k 为 367 至 403 人，分歧 d 可逐个取 k−363 至 250，最少 4 人。若按表 4 约束基线判入数为 607 至 611，则下界为 max(22,k−363)。保留医师判定的全中规则总宽度至少为 k+d。",
+    "proofs": [
+      "overlap_iff",
+      "linked_iff",
+      "overlap_range",
+      "extra_baseline",
+      "linked_width"
+    ],
+    "local": [],
+    "sources": [
+      "Wong 等，Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?（2013），DOI 10.1155/2013/481491，表 4、11、13"
+    ],
+    "limits": [
+      "表 4 的分母和其他表不完全一致，第二个界另需对齐。跨月状态可能改变，不能由分歧判哪一方有误。"
+    ]
+  },
+  {
+    "module": "Protocol",
+    "chapter": "跨规程测量的可比范围.md",
+    "question": "补足缺失后，特禀、阴虚、气虚三项能否精确共用两种固定联合响应？",
+    "status": "已证明",
+    "assumptions": [
+      "表 11 三项每格只允许增加非负整数，补至同一总数 N。两种联合响应可含相关误差，各题可有不同混合比例。"
+    ],
+    "result": "可补当且仅当 N≥1182。四格同用一个权重排除了 1181。1182 的可达见证中，阴虚表等于特禀表的 20/59 加气虚表的 39/59。参加者 1084 人的范围内无解。",
+    "proofs": [
+      "common_iff",
+      "residue",
+      "no_integral_middle",
+      "insufficient_frame",
+      "possible_frame",
+      "sharp_frame"
+    ],
+    "local": [],
+    "sources": [
+      "Wong 等，Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?（2013），DOI 10.1155/2013/481491，表 11"
+    ],
+    "limits": [
+      "门槛只对三项精确频数成立，未验九项共用两种响应的最小总体数。没有把补表当作患者资料或统计样本量要求。"
+    ]
+  },
+  {
+    "module": "Protocol",
+    "chapter": "跨规程测量的可比范围.md",
+    "question": "若允许未参与者有任意潜在记录，能把九项同次评定都补成一张分歧数确定的四格吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "仅固定表 11 九项四格及被邀总人数。逐项保留已观测记录，下界按各格最大数取值。"
+    ],
+    "result": "同一张表在总人数 N、分歧 d 下可行当且仅当 650≤d 且 d+914≤N。因此最少 1564 人可行，2128 位被邀者中即便限定九项同表，分歧仍能逐个取 650 至 1214。",
+    "proofs": [
+      "envelope",
+      "identical_iff",
+      "invitation_range"
+    ],
+    "local": [],
+    "sources": [
+      "Wong 等，Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?（2013），DOI 10.1155/2013/481491，表 11"
+    ],
+    "limits": [
+      "没有被邀但未参与者的实际记录，没有同时施加量表原分、其他表的边际或逐人跨题限制。"
+    ]
+  },
+  {
+    "module": "Protocol",
+    "chapter": "跨规程测量的可比范围.md",
+    "question": "只知另一组人的二元边际人数，一套固定集合规则能保证的最少最坏漏报是多少？",
+    "status": "已证明",
+    "assumptions": [
+      "总数 n，两项判入人数 x、y。只看第一项，按行固定回答是、否或均可，允许替换首评，额外总宽度不超过 B。"
+    ],
+    "result": "令 R 为 0、x、n−x、n 中不超过 B 的最大者，最少最坏漏报为 min(y,n−y,n−R)。香港气虚表在 B=593 时样本内最少漏 64 人，删除交叉信息后须防 133 人。",
+    "proofs": [
+      "endpoints",
+      "minimax_iff",
+      "information_order",
+      "actual_gap"
+    ],
+    "local": [],
+    "sources": [
+      "Wong 等，Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?（2013），DOI 10.1155/2013/481491，表 11"
+    ],
+    "limits": [
+      "只给两边际的保证不能视作另一地实测误差。多类别、逐人额外特征与随机规则未纳入。"
+    ]
+  },
+  {
+    "module": "Protocol",
+    "chapter": "跨规程测量的可比范围.md",
+    "question": "何种证据能让同一套二元评定误差规律迁移到另一群人？",
+    "status": "已证明",
+    "assumptions": [
+      "第一项原样记录，原组两行都有支持，第二项给定第一项的条件判入概率跨组保持不变。"
+    ],
+    "result": "两概率由原表唯一确定。目标行质量 a、b 给出预计判入总量 f₁a+f₀b，行列式为 (f₁−f₀)ab。香港气虚经验值为 69/593、64/455。缺一个原组行时，没有该行通道的唯一性。",
+    "proofs": [
+      "forward_laws",
+      "calibrated",
+      "transport_iff",
+      "observed_channel",
+      "unsupported_row"
+    ],
+    "local": [
+      "LS71.10",
+      "LS71.12"
+    ],
+    "sources": [
+      "Wong 等，Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?（2013），DOI 10.1155/2013/481491，表 11",
+      "Wu 等，Prevalence of traditional Chinese medicine body constitutions in a large community-based study in Hangzhou, China（2025），DOI 10.1186/s13020-025-01268-x，表 2。"
+    ],
+    "limits": [
+      "另一地须另验版本、分界、评定者与条件概率。同名体质未与《灵枢》五态建立等价。杭州研究没有所需的同版盲评配对。"
+    ]
+  },
+  {
+    "module": "Protocol",
+    "chapter": "跨规程测量的可比范围.md",
+    "question": "要消除二元配对及按基线分层的分歧歧义，最少再公布什么？",
+    "status": "已证明",
+    "assumptions": [
+      "两项边际给定，或三项在同一批完整记录上已有全部两两表且相容。按新增交叉计数个数计。"
+    ],
+    "result": "两边际均非退化时，补一个共同判入数可恢复全表。三项两两表齐全时，按基线分层的分歧为两项相关交集之和减两倍三项同见数。三项同见数的可行上下界不等时，最少补一个三项同见计数。",
+    "proofs": [
+      "pairing_iff",
+      "no_new_reading",
+      "one_more",
+      "remaining_ambiguity",
+      "stratified_twins"
+    ],
+    "local": [],
+    "sources": [
+      "Wong 等，Validation of the Constitution in Chinese Medicine Questionnaire: Does the Traditional Chinese Medicine Concept of Body Constitution Exist?（2013），DOI 10.1155/2013/481491，表 11、13"
+    ],
+    "limits": [
+      "最少计数不等于最少测一人。表 11 和 13 的有效人群尚未逐人对齐，不能直接代入三张两两表的定理。"
+    ]
+  }
+]

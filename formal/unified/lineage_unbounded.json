@@ -1,0 +1,333 @@
+[
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "任意多隐变量和循环依赖能否由全部有限批的共同见证取得一份全局解释？",
+    "status": "已证明",
+    "assumptions": [
+      "每格由某批有限要求限制在有限表内。每个违反单项要求的赋值可由其有限读数排除。"
+    ],
+    "result": "当且仅当每批有一份同时通过的解释。把试验中的事件放入同一个极大有限相交族，可将所有坐标同时选定。",
+    "proofs": [
+      "compact",
+      "Selection.limit",
+      "Selection.cell",
+      "Selection.encode",
+      "Domain.fixed"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6",
+      "WB01A.7",
+      "WB02A.5"
+    ],
+    "sources": [
+      "OpenAI, Simultaneous adelic comparison and arithmetic tensor geometry，2026 年 12 月 14 日稿，Ultrafilter limit 及 Gauss extension 证明的 Generic evaluation，https://github.com/openai/math/blob/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/build/main.tex#L1111-L1158"
+    ],
+    "limits": [
+      "经典选择给出存在性。不能因此断言有限次搜索一定结束。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "旧理论的整份模型如何在接入无限族后完整恢复？",
+    "status": "已证明",
+    "assumptions": [
+      "新模型的投影已证明合乎旧理论。每格有限，固定整份旧模型和每一项新增要求都有有限违例证据。"
+    ],
+    "result": "任取一份允许的旧解释，每批新增要求都能在投影完全相等的条件下实现，恰好等价于全部旧模型可反向扩充。",
+    "proofs": [
+      "extension_iff",
+      "pinned",
+      "fiber",
+      "image_closed"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "旧模型要在逐批检验前给定。比较原有局部问题的投影范围须另行声明。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "允许无限多格参数时，逐批检验能否给出跨病例固定的同一张参数表？",
+    "status": "已证明",
+    "assumptions": [
+      "个案与参数各格为有限域。各个条件和各个参数读数的固定值有有限违例证据。"
+    ],
+    "result": "任意有限组输入与任意有限批条件都能共用一张参数表，等价于一张参数表对全部输入都有个别补全。",
+    "proofs": [
+      "uniform",
+      "image_closed",
+      "fiber"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "另有共用的病程或事件必须合并输入，或放入共用参数。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "已给定各家的全部行时，跨书对应只在有限批消元够不够？",
+    "status": "已证明",
+    "assumptions": [
+      "先核各自理论和可见位置一致。每条桥只含有限个不可见位置，允许引用无限多个已固定的可见位置。"
+    ],
+    "result": "各批有限消元结果在原行上都通过，等价于有一份共同模型原样投回整组。保持原意义和桥律的其他候选也受此限制。隐位置能列全时与原投影判据一致。",
+    "proofs": [
+      "Bridges.simultaneous",
+      "Bridges.full",
+      "Bridges.upper",
+      "Bridges.same_finite"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "此处的有限性约束隐位置。无限可见侧的真假判定未必有有限程序。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "只固定一家整行，其他家和桥律能否同时按有限批检验？",
+    "status": "已证明",
+    "assumptions": [
+      "各自理论逐行有有限违例证据，桥律连同可见位置也只读有限个位置。"
+    ],
+    "result": "允许每批重新选择其他各家。所有有限批都能保住给定整行，恰好保证最后同一份解释能保住它。",
+    "proofs": [
+      "Bridges.one_finite",
+      "Bridges.all_conditions",
+      "Bridges.short_legacy"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "选择项的相斥关系须按原有语义另验。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "五苓散两条中，病史条件相互成环时怎样同时恢复两书视图？",
+    "status": "已证明",
+    "assumptions": [
+      "限已对齐太阳病记录，微热和消渴合取对应。固定整张四候表，每项发汗后病史限制有有限违例证据。"
+    ],
+    "result": "两边局部模型均能完整恢复，当且仅当对每张允许的四候表，每批病史限制都能由一整份发汗后解释通过。",
+    "proofs": [
+      "Bridges.wuling"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "不由四候推出已经发汗，不裁决若字是否承接。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "任意多隐藏问项能将有限析取和单后件规则的表达范围扩大到哪里？",
+    "status": "已证明",
+    "assumptions": [
+      "可见问项和辅助问项均取真假。投影逐格读取，允许同一问项重用。"
+    ],
+    "result": "有限析取的任意合取可精确表示的模型族恰为闭族。只准肯定前件加单一肯定后件或矛盾，还恰须任意两模型逐格相交后仍被允许。",
+    "proofs": [
+      "Signed.languages",
+      "Signed.expressible_iff",
+      "Signed.direct",
+      "Signed.horn_iff"
+    ],
+    "local": [
+      "WB01A.7",
+      "WB02A.5"
+    ],
+    "sources": [],
+    "limits": [
+      "禁止所有未实现的有限组合是表达能力证明。建立医学规则仍需独立依据。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "青而滑润的两种析取读法能否逐诊保留并由单后件规则完整恢复？",
+    "status": "已反驳",
+    "assumptions": [
+      "已给青而滑润，胆腑气怯和肝脏气虚保留两种单选，另试是否允许同时成立。诊次非空。"
+    ],
+    "result": "两读均能用有限析取表示。即使增添任意多辅助问项，单后件语言也不能保留两种单选而排除二者皆无。",
+    "proofs": [
+      "Signed.alternatives",
+      "Signed.languages"
+    ],
+    "local": [],
+    "sources": [
+      "杨云峰《临症验舌法》上卷《驗舌分臟腑配主方法》，中医笈成电子本，页列清、公元 1917 年，未列底本。“青而滑潤者，非膽腑氣怯，即肝臟氣虛也。” https://jicheng.tw/tcm/book/臨症驗舌法/index.html"
+    ],
+    "limits": [
+      "只检验该句，不把气弱和气虚合并。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "自然时间上的三焦整段位置史何时可用有限析取条件精确表示？",
+    "status": "已证明",
+    "assumptions": [
+      "沿用共同过程和位置投影，额外背景有有限违例证据。时间为自然数，未治和逆传分别给出。"
+    ],
+    "result": "当且仅当上焦未治后见中焦、中焦未治后见下焦、逆传后见心包三项各自逐起点有跨所有病程的见证时刻上界。满足时，任意多闭记录可逐批检验。",
+    "proofs": [
+      "Course.history_iff",
+      "Course.entire",
+      "Course.necessary",
+      "Course.realize",
+      "finite_cover",
+      "Course.records"
+    ],
+    "local": [
+      "WB01A.7",
+      "WB02A.5"
+    ],
+    "sources": [],
+    "limits": [
+      "起点不同可用不同界。原文没有给出这些上界或具体天数。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "每个时刻只有真假两值就足以保证无期限传变的逐批检验有效吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "0 时上焦未治，严格以后须见中焦。另逐时明排中焦事件。"
+    ],
+    "result": "任意有限组明排都有共同过程，全部明排则与传变相冲。增添任意多隐藏真假问项仍不能用有限析取条件精确保留这个无期限历史族。",
+    "proofs": [
+      "Course.finite_delay",
+      "Course.no_delay",
+      "Course.no_finite_language"
+    ],
+    "local": [
+      "WB01A.7",
+      "WB02A.5"
+    ],
+    "sources": [],
+    "limits": [
+      "明排是逻辑试设，未到诊和未记均未作明排。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "补入三处后续事件及触发范围后，时刻 2 是否仍见中焦？",
+    "status": "前提不足",
+    "assumptions": [
+      "时刻 1、2、3 分别见中焦、下焦、心包。上焦未治和逆传只可能在 0 时，中焦未治只可能在 1 时。"
+    ],
+    "result": "三项见证上界可分别取 1、2、3。三项前件均可达，两个共同过程对时刻 2 仍见中焦给出相反答案。",
+    "proofs": [
+      "Course.panel_live",
+      "Course.panel_windows",
+      "Course.panel_closed"
+    ],
+    "local": [
+      "WB01A.7",
+      "WB02A.5"
+    ],
+    "sources": [],
+    "limits": [
+      "时刻为顺序号。这组试设没有临床时长含义。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "任意大的闭条件族失败或给出必然答案时，能否找到有限证据？",
+    "status": "已证明",
+    "assumptions": [
+      "各格为有限域。判为必然时还须整个背景有解，反答案满足闭条件。"
+    ],
+    "result": "无解有包含极小的有限反证，逐撤均有余项见证。必然答案已由某批有限要求推出。",
+    "proofs": [
+      "obstruction",
+      "forced_iff"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6",
+      "WB01A.7",
+      "WB02A.5"
+    ],
+    "sources": [],
+    "limits": [
+      "撤项见证仅对所列余项有效。未枚举某部著作的全部反证。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "每次有限批检验能否按实际涉及的坐标实算，并把检验规模固定在某个常数内？",
+    "status": "已反驳",
+    "assumptions": [
+      "坐标相等可判定，各格有完整枚举和底值，每条检验有有限读数表及布尔判定。"
+    ],
+    "result": "逐批枚举已证双向正确。相邻相等而首尾相反的环中，每条不可少，故反证条数无统一上界。三条时实算合用失败，三种逐撤均通过。",
+    "proofs": [
+      "Search.batch_iff",
+      "Search.global_iff",
+      "Circuit.exact",
+      "Circuit.triangle"
+    ],
+    "local": [
+      "SH06B.44",
+      "JG13.6"
+    ],
+    "sources": [],
+    "limits": [
+      "环用于检验逻辑边界，未给医学记录附加相反关系。"
+    ]
+  },
+  {
+    "module": "Compact",
+    "chapter": "任意理论族的有限检验.md",
+    "question": "每条只读一格时能否任意撤掉取值范围限制？",
+    "status": "已反驳",
+    "assumptions": [
+      "同一格取自然数，分别要求大于每个自然数。"
+    ],
+    "result": "各批可取表中数字之和加一，合在一起没有这样的值。",
+    "proofs": [
+      "Domain.escaping",
+      "Domain.fixed"
+    ],
+    "local": [
+      "WB01A.7",
+      "WB02A.5"
+    ],
+    "sources": [],
+    "limits": [
+      "这是共享数值反例，与自然时间上各格取真假而存在义务无界的反例分开。"
+    ]
+  }
+]

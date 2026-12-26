@@ -1,0 +1,498 @@
+[
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "三十八难数五脏六腑、三十九难数六脏五腑，能在同一组对象上成立吗？",
+    "status": "已证明",
+    "assumptions": [
+      "三十八难计外腑，三十九难计命门并只计正配之腑。另按二十五难心主别脉计经。"
+    ],
+    "result": "旧表分别得五、六和六、五。固定同一对数会矛盾。手少阳不因另计一经再添一腑。",
+    "proofs": [
+      "old_counts",
+      "fixed_count_impossible",
+      "duties_checked"
+    ],
+    "local": [
+      "NJ22.22",
+      "NJ36.3",
+      "NJ36.12",
+      "NJ36.15",
+      "NJ36.17",
+      "NJ42.4",
+      "SW03.24"
+    ],
+    "sources": [
+      "滑寿《难经本义》下卷三十八难，中医笈成日本宽永十年刊本及文渊阁本，“外有經而內無形” https://jicheng.tw/tcm/book/難經本義/index.html"
+    ],
+    "limits": [
+      "不直接判定三焦有形，也不把正配之数套到所有腑的称谓。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "只知数目是五，能还原腑的名单吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "比较三十五、三十九难正配名单与《五藏别论》“此五者”明列的五项。"
+    ],
+    "result": "两列共有小肠、胃、大肠、膀胱。前列另有胆，后列另有三焦。任何只读数目的成员判定都在至少一列失败。",
+    "proofs": [
+      "different_fives",
+      "no_count_decoder"
+    ],
+    "local": [
+      "NJ30.23",
+      "NJ36.17",
+      "SW08.61",
+      "SW08.62"
+    ],
+    "sources": [],
+    "limits": [
+      "不把“此五者”当作同篇后文“六府者”全部功能的排他定义。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "根结、标本、右肾与两肾中所说的命门可以固定为同一位置吗？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "足太阳根结按《灵枢》所释取目。《难经》右方、赵氏两肾中、张氏所说的门分别保留。",
+      "把位置区别作为前提，再要求所有称谓只落在同一位置。"
+    ],
+    "result": "一名只给一个位置并同时保留两处定位，当且仅当两处相同。保留目与右肾相异即可反证，同理适用于右肾与两肾中、右肾与张氏所指。分开定位有见证。",
+    "proofs": [
+      "named_sites",
+      "single_site_iff",
+      "location_conflicts"
+    ],
+    "local": [
+      "SW05.41",
+      "LS04.14",
+      "LS50.9",
+      "NJ36.3",
+      "NJ36.15",
+      "NJ08.3",
+      "NJ62.17"
+    ],
+    "sources": [
+      "《难经集注》卷三三十六难丁注，中医笈成守山阁本等，“蓋同名而異義也。” https://jicheng.tw/tcm/book/難經集註/index.html",
+      "赵献可《医贯》卷一《内经十二官论》，中医笈成明薛三才刊本，“以右為命門非也。命門在兩腎中。” https://jicheng.tw/tcm/book/醫貫/index.html",
+      "张介宾《类经附翼》卷三《三焦包络命门辨》，中医笈成《类经图翼》所附会稽张氏原刊本及文渊阁本，“子宮之下有一門”“則左腎將藏何物乎？” https://jicheng.tw/tcm/book/類經圖翼/index.html",
+      "孙一奎《医旨绪余》上卷第六《命门图说》，中医笈成新安孙氏家刊本及文渊阁本，转述“故知腎有二也。”又说“命門穴不在右腎，而在兩腎俞之中” https://jicheng.tw/tcm/book/醫旨緒餘/index.html"
+    ],
+    "limits": [
+      "不等同穴位、动气、右尺与脏器。未将张氏男女通称的子宫改写成现代解剖名。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "藏精、系胞两项功用及条件足以恢复命门所在吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "只保留三十九难两种带条件的功用，允许它们分别落实在两个不同位置。"
+    ],
+    "result": "全部输入下，只问有无承职者，两解相同。分别问男子藏精或女子系胞具体落在哪里就可区别。不存在只凭该功用记录恢复位置的算法。",
+    "proofs": [
+      "duties_without_location",
+      "function_not_site",
+      "no_site_decoder"
+    ],
+    "local": [
+      "NJ36.3",
+      "NJ36.15"
+    ],
+    "sources": [
+      "张介宾《类经附翼》卷三《三焦包络命门辨》，中医笈成《类经图翼》所附会稽张氏原刊本及文渊阁本，“子宮之下有一門”“則左腎將藏何物乎？” https://jicheng.tw/tcm/book/類經圖翼/index.html"
+    ],
+    "limits": [
+      "未给男女条件时没有这一条依据，不据此判无该功能。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "三十六难“一”“二”两种结语能否沿用同一计数条件？",
+    "status": "已反驳",
+    "assumptions": [
+      "只数左右两处，左方必须计入。三十六难本地及滑本“一”、孙氏转述及叶本“二”分列。"
+    ],
+    "result": "计一当且仅当右方不入，计二当且仅当右方也入。同一计数条件不能兼得。按分名计一、按枚计二可并存。四十二难肾重一斤一两沿旧表计十七两。",
+    "proofs": [
+      "kidney_count_iff",
+      "kidney_readings",
+      "old_counts"
+    ],
+    "local": [
+      "NJ36.3",
+      "NJ36.15",
+      "NJ42.4"
+    ],
+    "sources": [
+      "滑寿《难经本义》下卷三十六、三十九难，中医笈成日本宽永十年刊本及文渊阁本，“故知腎有一也。”“其氣相通，實皆腎而已。” https://jicheng.tw/tcm/book/難經本義/index.html",
+      "徐大椿《难经经释》三十九难，中医笈成浙大扫描本及光绪十八年重刊本，“命門氣雖通於腎，而實則非腎” https://jicheng.tw/tcm/book/難經經釋/index.html",
+      "孙一奎《医旨绪余》上卷第六《命门图说》，中医笈成新安孙氏家刊本及文渊阁本，转述“故知腎有二也。”又说“命門穴不在右腎，而在兩腎俞之中” https://jicheng.tw/tcm/book/醫旨緒餘/index.html",
+      "清叶霖《难经正义》卷三三十六难，中医笈成1936年《珍本医书集成》本及北大扫描本，所录“故知腎有二也。”注“然實指右腎為命門，恐未盡是” https://jicheng.tw/tcm/book/難經正義/index.html"
+    ],
+    "limits": [
+      "未裁定原字、早本优劣或古今重量换算。孙氏转述与叶本所录不作为两份独立早本。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "若藏精只许一处，三十四难与三十六难的男子条件能否兼容？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "三十四难的肾只取左，命门取右，二处不同。藏精合为同一功用，男子条件齐且只许一个承担者。"
+    ],
+    "result": "两处均须藏精，唯一性迫使左右相同。撤去前一项对齐、唯一性、男子条件或位置相异，各有模型。",
+    "proofs": [
+      "storage_iff",
+      "storage_boundary"
+    ],
+    "local": [
+      "NJ30.18",
+      "NJ36.3",
+      "NJ36.15"
+    ],
+    "sources": [
+      "张介宾《类经附翼》卷三《三焦包络命门辨》，中医笈成《类经图翼》所附会稽张氏原刊本及文渊阁本，“子宮之下有一門”“則左腎將藏何物乎？” https://jicheng.tw/tcm/book/類經圖翼/index.html"
+    ],
+    "limits": [
+      "唯一性是试设。女子系胞和条件未给均不转成无藏精的实证。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "《本藏》外候六项如何在不合并对象的情况下回读？",
+    "status": "已证明",
+    "assumptions": [
+      "厚薄接回原表。其余四项按同段保留所有条件，分别给六种输入。"
+    ],
+    "result": "按次得到三焦膀胱厚、薄、缓、急、直、结。每一行逐撤一个前件均不再由剩余输入得原判断，密理厚皮给出厚薄推论可触发的实例。",
+    "proofs": [
+      "all_conditions",
+      "examples_trigger",
+      "duties_checked"
+    ],
+    "local": [
+      "LS47.14",
+      "LS47.19",
+      "LS47.20",
+      "NJ30.6",
+      "NJ36.12",
+      "NJ36.17",
+      "NJ62.17",
+      "SW08.5"
+    ],
+    "sources": [],
+    "limits": [
+      "合称是否逐项分给三焦仍须解释。六组是条文输入，不是实测病例。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "无形与厚薄在什么条件下一定相抵？空域会掩盖它吗？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "三焦同指。取无形为无本腑特形，合称的厚薄分给三焦，承受厚薄者必有形，且至少有一例能触发厚或薄。"
+    ],
+    "result": "五项齐备即冲突。逐撤任一项有相容见证。即使保留疏腠理一例，去掉所有厚薄实例也能掩盖矛盾。",
+    "proofs": [
+      "shape_obstruction",
+      "restrictions",
+      "consistency_iff"
+    ],
+    "local": [
+      "NJ22.22",
+      "NJ36.12",
+      "LS47.19",
+      "LS47.20",
+      "LS10.11",
+      "LS10.12"
+    ],
+    "sources": [
+      "《难经集注》卷三二十五难杨注，中医笈成守山阁本等，“三焦有位而無形。” https://jicheng.tw/tcm/book/難經集註/index.html",
+      "滑寿《难经本义》下卷三十八难，中医笈成日本宽永十年刊本及文渊阁本，“外有經而內無形” https://jicheng.tw/tcm/book/難經本義/index.html",
+      "孙一奎《医旨绪余》上卷第九《〈难经正义〉三焦评》，中医笈成新安孙氏家刊本及文渊阁本，“厚、薄、直、結、緩、急等語，為膀胱而言也。”“實無二質可分也。” https://jicheng.tw/tcm/book/醫旨緒餘/index.html",
+      "马莳《黄帝内经灵枢注证发微》卷一邪气脏腑病形第四、卷六本脏第四十七，中医笈成日本宽永五年刊本及明天宝堂刊本，“三焦為右腎之腑，膀胱為左腎之腑。”“若《營衛生會篇》之三焦，則居於前者，果有名而無形也。” https://jicheng.tw/tcm/book/黃帝內經靈樞註證發微/index.html",
+      "清叶霖《难经正义》卷二二十五难、卷三三十八及三十九难，中医笈成1936年《珍本医书集成》本及北大扫描本，“三焦之形質可考，三焦之氣化難見”“三焦不附於臟” https://jicheng.tw/tcm/book/難經正義/index.html",
+      "张介宾《类经附翼》卷三《三焦包络命门辨》，中医笈成《类经图翼》所附会稽张氏原刊本，“若謂表裡則是，謂無形則非。” https://jicheng.tw/tcm/book/類經圖翼/index.html"
+    ],
+    "limits": [
+      "未把《本藏》末问当成无条件分说。未检验所有心包络主张或现代形态学证据。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "三十九难不属五脏与《本藏》肾合三焦膀胱何时冲突？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "三焦同指，不属取排除五脏正配，肾合分说至三焦，合肾必计入正配。"
+    ],
+    "result": "四项齐备即冲突。各撤一项有见证。此障碍独立于厚薄输入，删除全部病例也不消失。",
+    "proofs": [
+      "pairing_obstruction",
+      "simultaneous_repair"
+    ],
+    "local": [
+      "NJ36.17",
+      "LS01.20",
+      "LS47.14"
+    ],
+    "sources": [
+      "孙一奎《医旨绪余》上卷第九《〈难经正义〉三焦评》，中医笈成新安孙氏家刊本及文渊阁本，“厚、薄、直、結、緩、急等語，為膀胱而言也。”“實無二質可分也。” https://jicheng.tw/tcm/book/醫旨緒餘/index.html",
+      "马莳《黄帝内经灵枢注证发微》卷一邪气脏腑病形第四、卷六本脏第四十七，中医笈成日本宽永五年刊本及明天宝堂刊本，“三焦為右腎之腑，膀胱為左腎之腑。”“若《營衛生會篇》之三焦，則居於前者，果有名而無形也。” https://jicheng.tw/tcm/book/黃帝內經靈樞註證發微/index.html",
+      "清叶霖《难经正义》卷二二十五难、卷三三十八及三十九难，中医笈成1936年《珍本医书集成》本及北大扫描本，“三焦之形質可考，三焦之氣化難見”“三焦不附於臟” https://jicheng.tw/tcm/book/難經正義/index.html"
+    ],
+    "limits": [
+      "属、合、外应、表里间没有预设等价。马式右肾为正配另作试读。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "规定两种答案后，什么条件下能同时构造出有承载者的模型？",
+    "status": "已证明",
+    "assumptions": [
+      "指定《难经》三焦、《本藏》三焦及膀胱三处称谓。膀胱与两处三焦各异。全组观察固定所指，承接主持诸气、水道出和津液藏。"
+    ],
+    "result": "有形和正配均受同指时的否定上界及分说转用的肯定下界限制。四条条件合为充要条件。任意输入域满足条件时可取两个或三个承担功用的对象同时扩充。",
+    "proofs": [
+      "placement",
+      "no_idle_role",
+      "restrictions",
+      "realize",
+      "answers_exact",
+      "consistency_iff"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ36.17",
+      "NJ62.17",
+      "LS01.20",
+      "LS47.14",
+      "LS47.19",
+      "LS47.20",
+      "SW08.5"
+    ],
+    "sources": [],
+    "limits": [
+      "计数只及三处称谓的像。《灵兰秘典论》水道与《本藏》三焦对齐是试设，气化则能出不作无条件结论。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "用虚设对象或给每个对象安上全部功用，能否冒充有区分力的解释？",
+    "status": "已反驳",
+    "assumptions": [
+      "另要求每个对象至少有一项功用将其和其余对象区分开，同时保留全部合称读数。"
+    ],
+    "result": "仅用正向角色要求时全真模型可通过，但有多个对象时不能通过区分检验。每个原可行答案都有区分各对象、气化不易直接看清且公共读数相同的见证。",
+    "proofs": [
+      "all_true_not_enough",
+      "separation_witness",
+      "observation_preserved",
+      "common_answers_exact"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ62.17",
+      "SW08.5",
+      "LS47.14",
+      "LS47.19"
+    ],
+    "sources": [
+      "清叶霖《难经正义》卷二二十五难、卷三三十八及三十九难，中医笈成1936年《珍本医书集成》本及北大扫描本，“三焦之形質可考，三焦之氣化難見”“三焦不附於臟” https://jicheng.tw/tcm/book/難經正義/index.html"
+    ],
+    "limits": [
+      "区分要求用于构造见证。未把专属功用定为临床通则。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "合称外候和功用能否反推本腑有形及五脏正配？",
+    "status": "已反驳",
+    "assumptions": [
+      "孙式保留同指而不分说。马式另试前后分指、右肾入正配。叶式保留同指、按形质分说、气化难见，取不属五脏。"
+    ],
+    "result": "孙式无形且不正配，马式有形且正配，叶式有形而不正配。给定同指与否仍不能从公共读数恢复有形。给定有形与否仍不能恢复正配。",
+    "proofs": [
+      "three_readings",
+      "three_witnesses",
+      "common_answers_exact",
+      "no_shape_decoder",
+      "no_pair_decoder"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ36.17",
+      "LS04.10",
+      "LS15.16",
+      "LS15.17",
+      "LS15.18",
+      "LS47.14",
+      "LS47.19",
+      "SW08.5"
+    ],
+    "sources": [
+      "孙一奎《医旨绪余》上卷第九《〈难经正义〉三焦评》，中医笈成新安孙氏家刊本及文渊阁本，“厚、薄、直、結、緩、急等語，為膀胱而言也。”“實無二質可分也。” https://jicheng.tw/tcm/book/醫旨緒餘/index.html",
+      "马莳《黄帝内经灵枢注证发微》卷一邪气脏腑病形第四、卷六本脏第四十七，中医笈成日本宽永五年刊本及明天宝堂刊本，“三焦為右腎之腑，膀胱為左腎之腑。”“若《營衛生會篇》之三焦，則居於前者，果有名而無形也。” https://jicheng.tw/tcm/book/黃帝內經靈樞註證發微/index.html",
+      "清叶霖《难经正义》卷二二十五难、卷三三十八及三十九难，中医笈成1936年《珍本医书集成》本及北大扫描本，“三焦之形質可考，三焦之氣化難見”“三焦不附於臟” https://jicheng.tw/tcm/book/難經正義/index.html"
+    ],
+    "limits": [
+      "并列各说的局部译法，各自有模型。三十八难“其經屬手少陽”使其仅指马氏前三焦的调和假设仍可争。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "两处三焦何时必能转用水道与主持诸气的职能？",
+    "status": "已证明",
+    "assumptions": [
+      "有模型，保留《难经》主持诸气和《素问》《灵枢》水道之职。对齐后两处所指，不加入其他产生目标职能的规则。"
+    ],
+    "result": "《难经》三焦必有水道之职，当且仅当与《本藏》三焦同指。反向问《本藏》三焦必主持诸气，条件相同。不同指时均可构造不转用的模型。",
+    "proofs": [
+      "water_transfer_iff",
+      "gas_transfer_iff",
+      "duties_checked"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ62.17",
+      "SW08.5",
+      "LS01.20",
+      "LS47.14"
+    ],
+    "sources": [],
+    "limits": [
+      "必然转用只限当前规则集。不同指不否定另有独立来源。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "在七项条件的所有组合中，有多少套局部解释可行？",
+    "status": "已证明",
+    "assumptions": [
+      "同指一项，形体与正配各是否定、分说、转用三项。六组外候全部保留。"
+    ],
+    "result": "128种试设中，分指64种均可行，同指49种可行。合计113种可行、15种矛盾。两组障碍各占8种，重合1种。",
+    "proofs": [
+      "all_three_iff",
+      "consistency_iff",
+      "simultaneous_repair",
+      "gate_coverage",
+      "feasible_choices",
+      "counts_by_reading",
+      "grid_coverage",
+      "atlas_counts"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ36.17",
+      "LS47.14",
+      "LS47.19",
+      "LS47.20"
+    ],
+    "sources": [],
+    "limits": [
+      "分母是形式化前提试设，未要求每个组合都曾有独立医家采纳。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "要恢复有形和正配的所有可能组合，至少要保留几类不同回答？",
+    "status": "已证明",
+    "assumptions": [
+      "以七项前提组合为行，以有形、正配的四种联合答案为列。相容与否也要保留。"
+    ],
+    "result": "128行恰有9种非空可行答案集及1种空集。准确恢复等价于不合并不同的行。存在有交却不相同的行，不能套用有限阿贝尔群码的陪集公式。",
+    "proofs": [
+      "cell_iff",
+      "permits_iff",
+      "atlas_exact",
+      "atlas_counts",
+      "exact_summary",
+      "overlapping_rows"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ36.17",
+      "LS47.14",
+      "LS47.19",
+      "LS47.20"
+    ],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, ATG 382-1，目录2026-12-11，稿面2026-12-09，附录A定理A.1 Gaussian cut formula，build/main.tex 第7006–7038、7370–7384行。仅借用比较可接列集的方法。"
+    ],
+    "limits": [
+      "十种只够回答所定四问。不能恢复原文、各家的全部立场或现代解剖形状。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "只给合称而不分派厚薄与肾合，固定一套读法能排除哪种答案？",
+    "status": "前提不足",
+    "assumptions": [
+      "两书三焦分指，保留《难经》两项否定、《本藏》合称外候及肾合，均不要求分派到其三焦。"
+    ],
+    "result": "即使每个对象都有区分性的功用并固定同一公共读数，形体和正配的四种答案均有模型。",
+    "proofs": [
+      "even_fixed_reading",
+      "overlapping_rows"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ36.17",
+      "LS47.14",
+      "LS47.19",
+      "SW08.5"
+    ],
+    "sources": [],
+    "limits": [
+      "此项为研究设例。未分派不等于否定被分派的性质。"
+    ]
+  },
+  {
+    "module": "BodyFunction",
+    "chapter": "脏腑的形与用.md",
+    "question": "从不同医家各取一个回答，能否保证组合仍有同一读法支持？",
+    "status": "已反驳",
+    "assumptions": [
+      "先限孙、马、叶三种试读，再与固定单一读法以及分指不分派的对照比较。"
+    ],
+    "result": "单一读法下两项答案可自由组合。三种试读的联合答案恰满足正配则有形，因而无形而正配不能拼成。对照可以实现这一组。",
+    "proofs": [
+      "rectangular",
+      "selected_exact",
+      "mixed_reading_counterexample"
+    ],
+    "local": [
+      "NJ36.12",
+      "NJ36.17",
+      "LS47.14",
+      "LS47.19"
+    ],
+    "sources": [
+      "孙一奎《医旨绪余》上卷第九《〈难经正义〉三焦评》，中医笈成新安孙氏家刊本及文渊阁本，“厚、薄、直、結、緩、急等語，為膀胱而言也。”“實無二質可分也。” https://jicheng.tw/tcm/book/醫旨緒餘/index.html",
+      "马莳《黄帝内经灵枢注证发微》卷一邪气脏腑病形第四、卷六本脏第四十七，中医笈成日本宽永五年刊本及明天宝堂刊本，“三焦為右腎之腑，膀胱為左腎之腑。”“若《營衛生會篇》之三焦，則居於前者，果有名而無形也。” https://jicheng.tw/tcm/book/黃帝內經靈樞註證發微/index.html",
+      "清叶霖《难经正义》卷二二十五难、卷三三十八及三十九难，中医笈成1936年《珍本医书集成》本及北大扫描本，“三焦之形質可考，三焦之氣化難見”“三焦不附於臟” https://jicheng.tw/tcm/book/難經正義/index.html"
+    ],
+    "limits": [
+      "正配则有形仅是三种特定试读的共同限制，不可提升为普遍医理。"
+    ]
+  }
+]

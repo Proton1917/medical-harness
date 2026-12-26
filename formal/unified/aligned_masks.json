@@ -1,0 +1,57 @@
+[
+  {
+    "module": "MaskSelection",
+    "chapter": "三方记录的同步筛选.md",
+    "question": "三方仅按整串缺录位置各自筛选，等分时能保留多少个互不混配的分割？",
+    "status": "已证明",
+    "assumptions": [
+      "逐列恰一方整串未记，其余两方记录同一非空串，允许各列独立组合",
+      "共 3m 列，每方恰缺 m 列，各自只用本方掩码决定是否放行",
+      "每个保留掩码须唯一决定整个分割，三张表重配不得产生额外合法分割"
+    ],
+    "result": "对任意自然数 m，存在非负整数 u 与诱导匹配 A，满足 (u+1)²≤2m+3 且 |A|·4^m≤27^m≤(3m+1)·14·(u+2)·2^(5u+4)·|A|·4^m。任一匹配至多有 C(3m,m) 项。由整数界取对数，最大保留数每列的二进对数趋于 H₂(1/3)。",
+    "proofs": ["synchronized_masks", "no_mixing", "table_iff", "table_unique", "table_size", "neighbors_size", "size_upper", "mask_rate", "thirds_entropy"],
+    "local": ["SH20.35@2", "SH06A.45@2", "WB02A.4@29", "SH15.14@1", "SH20.16@4"],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11, p. 3, build/main.tex 303–334, https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=3",
+      "OpenAI, Euclidean geometry in the asymptotic spectrum of tensors, 2026-11-24, §5.1, build/ew.tex 121–138, https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf#page=24"
+    ],
+    "limits": [
+      "Lean 证明显示误差因子的整数界，取对数和极限见正文。分割计数不包括非空串在各块内的进一步筛选。",
+      "三方保存方式和均衡次数是额外试设。未记与明否分开。条文和注释只定位问题，并不提供独立重复或缺录频率的经验依据。"
+    ]
+  },
+  {
+    "module": "MaskSelection",
+    "chapter": "三方记录的同步筛选.md",
+    "question": "怎样用固定点权和两个偏移把三处局部条件合成一批孤立分割？",
+    "status": "已证明",
+    "assumptions": [
+      "E 为无重复的有限分割表，模数 M 为正且至少为最大邻边数的两倍",
+      "B 为模 M 的无非平凡三项等差集合。第三方检查补集权和加两偏移是否属于 B 的倍数集合 2B"
+    ],
+    "result": "不同掩码的权和相同的比例为 1/M。可先选点权使至少半数边不碰撞，再选一组偏移保留至少 |E|·|B|/(2M²) 条孤立边。无进位数位盒给出 |B|≥(r+1)^k/(kr²+1)，只须 (2r+1)^k≤M。整个构造不要求素数模。",
+    "proofs": ["finite_bound", "collision_count", "complement_sum", "many_clean", "shared_collision", "local_selection", "mask_bound", "balanced_bound", "sphere_midpoint", "large_free"],
+    "local": ["SH06A.45@2", "WB02A.4@29"],
+    "sources": [
+      "OpenAI, An exponential bound for sunflowers, 2026-11-24, build/filter.tex 38–65, https://github.com/openai/math/blob/main/preprints/An-exponential-bound-for-sunflowers-November-24-2026/paper.pdf",
+      "F. A. Behrend, On sets of integers which contain no three terms in arithmetical progression, 1946, DOI 10.1073/pnas.32.12.331"
+    ],
+    "limits": ["点权和偏移的均匀计数用于选一套固定表。对任意给定的一组点权或偏移并无同样保证。"]
+  },
+  {
+    "module": "MaskSelection",
+    "chapter": "三方记录的同步筛选.md",
+    "question": "能否把两个偏移强制取成同一个值，仍在非空等分表上筛出孤立边？",
+    "status": "已反驳",
+    "assumptions": [
+      "m 大于零，使用全部有序等分、同一套点权和无非平凡三项等差的 B",
+      "初筛后删除所有仍有同端邻边的边"
+    ],
+    "result": "两个偏移相同时，交换前两方必得到不同的通过边，第三端相同，故无孤立边。三列取模 13、B 为 1 和 2、点权依次为 0、1、2、偏移为 1 和 0，恰可保留 012 与 120。穷举三处全部 512 套本地表也仅能保留至多两项。",
+    "proofs": ["equal_shifts_fail", "two_reached", "no_mixing"],
+    "local": ["SH06A.45@2", "WB02A.4@29"],
+    "sources": [],
+    "limits": ["失败结论针对指定的对称初筛及取孤立边步骤。三列最优性的全表枚举见 unified_masks.py，Lean 直接验证两项可达。"]
+  }
+]

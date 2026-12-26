@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>一人多辨 · 五部经典的共同状态试验</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f3eb;--tile:#fffdf8;--ink:#142e32;--muted:#556768;--line:#cdd3c9;--green:#0b5d56;--pale:#e0eee6;--red:#a63723;--rust:#fae7dd;--grey:#ecefe8;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header,main,footer{max-width:1220px;margin:auto;padding-inline:clamp(18px,4vw,54px)}
+header{display:flex;align-items:center;justify-content:space-between;min-height:85px;border-bottom:1px solid var(--line)}
+header div{display:flex;align-items:center;gap:15px;font-size:15px;letter-spacing:.11em}
+.seal{background:var(--red);border:3px double var(--paper);outline:1px solid var(--red);color:white;font:700 23px/36px var(--serif);width:42px;text-align:center}
+a{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+a:hover{color:var(--red)}
+header a,footer,.hint,small{font-size:14px;color:var(--muted)}
+main{padding-bottom:27px}
+.intro{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center;margin:37px 0 27px}
+h1,h2,h3,blockquote{font-family:var(--serif);font-weight:700;margin:0;line-height:1.38}
+h1{font-size:clamp(35px,4.7vw,58px);letter-spacing:.04em}
+h2{font-size:clamp(24px,2.4vw,34px);margin-bottom:7px}
+h3{font-size:21px;margin-bottom:12px}
+p{margin:.5em 0}
+nav{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--ink);gap:0}
+button,input,select{font:inherit;accent-color:var(--green)}
+button,select{cursor:pointer;border:1px solid #b0bcb5;color:var(--ink);background:var(--tile);border-radius:4px;padding:7px 13px;max-width:100%;line-height:1.5}
+button:hover,select:hover{border-color:var(--green);background:#edf6ef}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c97e2a;outline-offset:4px}
+nav button{border:0;background:none;padding:14px 22px;border-radius:4px 4px 0 0;font-weight:600;font-size:17px}
+nav button[aria-pressed=true]{background:var(--ink)}
+nav span{font:13px ui-monospace,monospace;margin-right:12px;opacity:.78}
+section{margin-top:30px}
+[hidden]{display:none!important}
+.head{display:flex;gap:20px;justify-content:space-between;align-items:center;margin-bottom:20px}
+.head p{color:var(--muted)}
+.head select{min-width:204px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:20px}
+.panel{background:var(--tile);border:1px solid var(--line);border-radius:7px;padding:clamp(15px,2.2vw,26px);min-width:0}
+.panel+.panel.stacked,.bar{margin-top:18px}
+.brow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:11px}
+.brow small{margin-left:auto}
+.flex{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;line-height:1.5;display:inline-block;border:1px solid #cad6cc;color:#244544;background:#f0f5ef;padding:4px 9px;border-radius:3px}
+.neg{color:#812f22;background:#fff3ed;border-color:#e7b19e}
+.sample{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid #dce3da;gap:10px}
+.sample:last-child{padding-bottom:0}
+.sample strong{display:block;font-size:18px}
+.sample small{display:block}
+.pill{display:inline-block;white-space:nowrap;font-size:14px;border-radius:4px;padding:4px 10px;font-weight:600}
+.good{background:var(--pale);color:#075349}
+.bad{background:var(--rust);color:var(--red)}
+.grey{background:#eeeae0;color:#605540}
+.strip{padding:15px 19px;background:var(--pale);border-left:3px solid var(--green);border-radius:0 4px 4px 0;margin:18px 0}
+.strip.bad{background:var(--rust);border-color:var(--red)}
+blockquote{font-size:18px;border-left:2px solid #b4c4b4;padding-left:16px;margin:18px 0}
+blockquote small{display:block;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;line-height:1.7;margin-top:8px;font-weight:400}
+label.choice{display:flex;gap:10px;align-items:flex-start;padding:11px 10px;border:1px solid var(--line);border-radius:5px;background:#fffefb;cursor:pointer}
+label:has(input:checked){border-color:var(--green);background:#eff7f0}
+input[type=checkbox]{width:18px;height:18px;flex:none;margin-top:4px}
+.choice small{display:block}
+#switches{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+#switches b{font:600 15px ui-monospace,monospace}
+#switches .math{display:block;font:17px Georgia,serif}
+#switches small{font-size:13px}
+.big{font:700 27px/1.4 var(--serif)}
+.hypo{font-size:14px;margin:2px 0 14px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;margin-top:14px}
+.legend b{margin-right:7px;font-family:Georgia,serif;color:var(--green)}
+.tiny{font-size:13px;padding:5px 8px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+.num{font-variant-numeric:tabular-nums}
+td.selected{background:var(--pale);color:var(--green);font-weight:700}
+#points td,#points th{text-align:center}
+#points td:first-child,#points th:first-child{text-align:left}
+.scroll{overflow:auto}
+details{margin-top:17px;border-top:1px solid var(--line);padding-top:11px}summary{cursor:pointer;color:var(--green)}
+blockquote small a{font-weight:400}
+.sep{height:1px;background:var(--line);margin:20px 0}
+.line{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#wetSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:11px;margin:17px 0}
+#wetSteps .step{padding:12px 15px;background:var(--grey);border-left:3px solid var(--muted)}
+#wetSteps .step.pass{background:var(--pale);border-color:var(--green);color:var(--green)}
+#wetSteps small{display:block}
+.res{margin:10px 0 20px}
+#reasons button{margin:5px 6px 0 0}
+#states button{font-size:14px}
+.choices{display:grid;gap:10px}
+.notes{margin:15px 0;color:var(--muted);font-size:14px}
+footer{padding-block:19px 36px;border-top:1px solid var(--line)}
+@media(max-width:800px){.grid,.intro{grid-template-columns:1fr}.intro{gap:8px;margin-top:24px}.head{align-items:start;flex-direction:column;gap:6px}nav button{padding:10px 6px;font-size:15px;flex:1 0 auto}nav span{display:none}.head select{width:100%}header{min-height:70px}header div{font-size:13px;gap:10px}.seal{font-size:20px;width:34px;line-height:28px}}
+@media(max-width:460px){#switches{grid-template-columns:1fr}.panel{padding:15px}.grid{gap:12px}.hint{font-size:13px}.legend{font-size:13px}header a{font-size:12px}nav{display:grid;grid-template-columns:1fr 1fr}}
+@media print{button{display:none}a{color:inherit}body{background:#fff}.panel{break-inside:avoid}}
+</style>
+<body>
+<header><div><span class="seal">辨</span><b>五部经典 · 共同状态试验</b></div><a href="全局一致性研究结果.md">阅读报告 ↗</a></header>
+<main>
+<div class="intro">
+<div><h1>同一人，几种判断</h1><p>改变一项观察或释义，看哪些结论还能成立。</p></div>
+<p class="hint" id="basis"></p></div>
+<nav aria-label="切换研究主题">
+<button data-tab="cases" aria-pressed="true"><span>01</span>同诊与分类</button>
+<button data-tab="pulse" aria-pressed="false"><span>02</span>脉象假设</button>
+<button data-tab="treat" aria-pressed="false"><span>03</span>宜汗与禁汗</button>
+<button data-tab="dose" aria-pressed="false"><span>04</span>两处停后服</button>
+</nav>
+<section id="cases">
+<div class="head"><div><h2>病名能还原所有所见吗？</h2><p>固定同一诊察，保留三套分类的前提和方向。每次选一个已核过的输入。</p></div><button id="base">回到三系同诊</button></div>
+<div class="grid">
+<div class="panel">
+<h3>选择一项对照</h3><div class="flex" id="states"></div>
+<div class="strip" id="caseNote" aria-live="polite"></div>
+<div class="brow"><strong>本次给定的证据</strong><small class="num" id="column"></small></div>
+<div class="flex" id="signs"></div>
+<p class="notes">“明否”指明确排除。没有列出的项目保持未知。分类作为适用条件时也必须明给或经规则推出。</p>
+</div>
+<div class="panel"><div class="line"><h3>同一状态上的判断</h3><span id="caseTag"></span></div>
+<div id="verdicts" aria-live="polite"></div>
+<p class="notes">“必然”要求输入相容且加上反面无解。“未定”表示两个方向都有见证。试验号可在统一导出的 global.naming.state_space 中复核。</p></div>
+</div>
+<details><summary>这三套判据怎样接在一起？</summary>
+<blockquote>不更衣，內實，大便難者，此名陽明也。<small><a href="../corpus/伤寒杂病论.txt#L769">《伤寒论》第 181 条</a>　此处取末三候。前情与三阳明分型另作试验。</small></blockquote>
+<blockquote>面目俱赤，語聲重濁，呼吸俱粗，大便閉，小便澀，舌苔老黃，甚則黑有芒刺，但惡熱，不惡寒，日晡益甚者，傳至中焦，陽明溫病也。<small><a href="../corpus/温病条辨.txt#L444">《温病条辨》中焦篇第一条</a>　同条另明确排除暑温、湿温、温疟。本例“面目俱赤”可给“面赤”，反向缺少目色依据。</small></blockquote>
+<blockquote>假令得心脈，其外證：面赤，口乾，喜笑；其內證：齊上有動氣，按之牢若痛，其病：煩心，心痛，掌中熱而啘。有是者心也，無是者非也。<small><a href="../corpus/难经.txt#L103">《难经》十六难</a>　只在假令内试验。所问为受病归脏，未否定诊得的脉。</small></blockquote>
+</details>
+<div class="panel stacked">
+<div class="line"><h3>命名以后，哪些规则会接着生效？</h3><select id="wetChoice" aria-label="撤去一项湿温证据"></select></div>
+<blockquote>頭痛惡寒，身重疼痛，舌白不渴，脈弦細而濡，面色淡黃，胸悶不飢，午後身熱，狀若陰虛，病難速已，名曰濕溫。<small><a href="../corpus/温病条辨.txt#L296">《温病条辨》上焦篇第四十三条</a></small></blockquote>
+<div id="wetSteps" aria-live="polite"></div><p class="notes" id="wetScope"></p>
+</div>
+</section>
+<section id="pulse" hidden>
+<div class="head"><div><h2>浮数与浮紧能否相交？</h2><p>先选原文背景，再叠加假设。各背景均核过 256 种取舍。</p></div><select id="background" aria-label="脉候背景"></select></div>
+<div id="bk" class="strip"></div>
+<div class="grid">
+<div class="panel"><h3>哪些条件成立？</h3>
+<div id="switches"></div>
+<div class="flex bar"><button id="reset">全不预设</button><button id="test50">试 H2 与 H8</button><button id="test49">试复诊浮且数</button></div>
+<div class="legend" id="legend"></div>
+<p class="notes">D₅₁ 是第 51 条的适用域。H7 同时要求适用域非空、真包含于浮的特征域。原文没有规定各特征独立或互斥。</p>
+</div>
+<div class="panel">
+<div class="line" id="pulseTitle"></div>
+<p id="range" class="hint"></p><div id="reasons" aria-live="polite"></div>
+<div id="relations">
+<h3>同一模型容许的外延关系</h3><div id="pairs"></div>
+<p class="notes" id="shapeNote"></p><div class="sep"></div>
+<h3>存在符合条件的点吗？</h3>
+<div class="scroll"><table><thead><tr><th>问题</th><th>判定</th><th>正 / 反模型号</th></tr></thead><tbody id="qtable"></tbody></table></div>
+</div>
+</div>
+</div>
+<div id="pointPanel" class="panel stacked">
+<div class="line"><h3>核对模型中的状态</h3><select id="witness" aria-label="选择见证"></select></div>
+<div class="scroll"><table><thead><tr><th>诊察背景</th><th>A</th><th>B</th><th>C</th><th>F</th><th>N</th><th>T</th><th>I</th><th>P</th></tr></thead><tbody id="points"></tbody></table></div>
+<p class="notes">每行一个状态，● 为真，空心圆为假。这是一个完整补值的例子，不能把模型里取假的项目补写成原文否定。</p>
+</div>
+<details><summary>读法与适用限度</summary>
+<p>第 49 条在误下前写浮数，复诊是否仍见要另给。第 50 条的尺中迟是不同位置的证据。第 51 条与第 52 条分别看脉浮原称、同次浮且数。这里用 I 表示指征，H8 另试是否等于最终许可。</p>
+<p><a href="../corpus/伤寒杂病论.txt#L335-L341">第 49 至 52 条</a>　<a href="../corpus/伤寒杂病论.txt#L454">第 83 条</a>　<a href="../corpus/伤寒杂病论.txt#L809">第 201 条</a></p>
+<p id="shapeSummary"></p>
+</details>
+</section>
+<section id="treat" hidden>
+<div class="head"><div><h2>“可發汗”与“溫病忌汗”</h2><p>同一病者，下后无汗而脉浮。改变第 51 条的适用条件、许可语气和方剂与汗法的关系。</p></div></div>
+<div class="grid">
+<div class="panel"><div class="choices">
+<label>第 51 条的适用范围　<select id="scope"></select></label>
+<label>解释“可”　<select id="mode"><option>同一发汗</option><option>仅作指征</option></select></label>
+<label>同一病例的补充资料　<select id="more"><option>原证</option><option>里通欲汗未能</option><option>另给该读条件</option><option>同诊另给数</option></select></label>
+<p class="hint" id="qualifier"></p>
+<label class="choice"><input id="ma" type="checkbox"><span>宜麻黄汤就许可所禁的发汗法<small>另假定本次推荐必获许可，且确是吴氏所禁的同一种方法。</small></span></label>
+<label class="choice"><input id="yin" type="checkbox"><span>宜银翘汤就许可所禁的发汗法<small>此处为下后银翘汤。上焦方论所载银翘散与它分列。</small></span></label>
+</div></div>
+<div class="panel"><div id="judgment" aria-live="polite"></div>
+<div class="sep"></div><h3>不改其他条件，只动两项方剂假设</h3>
+<table><thead><tr><th>麻黄汤</th><th>银翘汤</th><th>全表复算</th></tr></thead><tbody id="rxTable"></tbody></table>
+<p class="notes">关闭某项仅表示不采用这条转用假设。不能据此推出该方不能使人出汗。</p></div>
+</div>
+<blockquote>脈浮者，病在表，可發汗，宜麻黃湯。<small><a href="../corpus/伤寒杂病论.txt#L339">《伤寒论》第 51 条</a></small></blockquote>
+<blockquote>下後無汗脈浮者，銀翹湯主之；<small><a href="../corpus/温病条辨.txt#L497-L498">《温病条辨》中焦篇第十三条</a>　与<a href="../corpus/温病条辨.txt#L105">上焦篇方论“溫病忌汗”</a>对读。</small></blockquote>
+</section>
+<section id="dose" hidden>
+<div class="head"><div><h2>两处“停後服”，条件有何不同？</h2><p>两方各固定自己的制本和服次，分别给同样的三项证据。结果取自联合模型中的原判据。</p></div></div>
+<div class="grid">
+<div class="panel"><h3>给出同一服次的观察</h3><div id="doseInputs" class="choices">
+<label class="choice"><input type="checkbox" value="1" checked>呕止</label>
+<label class="choice"><input type="checkbox" value="2">一服汗出</label>
+<label class="choice"><input type="checkbox" value="4">病瘥</label></div>
+<p class="notes">未勾选即未知。下方列出两方各八个输入组合；无依据支持停服也不能推出应该继续。</p></div>
+<div id="doseResults" class="panel" aria-live="polite"></div></div>
+<div class="panel stacked"><h3>全部 16 次试验</h3><div class="scroll"><table><thead><tr><th>已给证据</th><th>桂枝汤</th><th>生姜半夏汤</th></tr></thead><tbody id="doseRows"></tbody></table></div></div>
+</section>
+</main>
+<footer>本页离线读取已核验的有限模型。未列出的读法、现代病名对应、临床疗效和用药安全仍需独立证据。<br>按当前模型作古籍研究，不能据此自行诊治。　<a href="数学对象与证书.md">数据与复核方法</a></footer>
+<script id="verified" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("verified").textContent);
+const by=id=>document.getElementById(id);
+const html=(id,t)=>{by(id).innerHTML=t};
+const text=(id,t)=>{by(id).textContent=t};
+const escapeHtml=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const opt=(id,s)=>'<option value="'+escapeHtml(id)+'">'+escapeHtml(s)+'</option>';
+const badge=(msg,t)=>'<span class="pill '+t+'">'+escapeHtml(msg)+'</span>';
+const relation={必然:"good",被排除:"bad",未定:"grey",输入冲突:"bad"};
+const fmt=n=>n.toLocaleString("zh-CN");
+const tabs=Array.from(document.querySelectorAll("[data-tab]"));
+for(const b of tabs)b.onclick=()=>{for(const t of tabs){const on=t===b;t.setAttribute("aria-pressed",on);by(t.dataset.tab).hidden=!on}};
+text("basis","有据联合回代 "+fmt(data.laws)+" 条约束。按临床同诊范围，"+fmt(data.full)+" 个原有分支中有 "+fmt(data.reachable)+" 个前件可达。下列试验另列解释条件。");
+const titles=[
+ ["仲景六经","归属阳明"],["吴氏三焦","当下位在中焦"],["吴氏病类","阳明温病"],["十六难假令","受病归心"],
+ ["吴氏三焦","当下位在上焦"],["仲景六经","归属少阴"],["病程阶段","表已解"],["共有观察","面赤"]];
+const notes={
+ "三系同诊":"不更衣、内实、大便难与吴氏中焦证、十六难心脉假例合给。三种判断可以并存。",
+ "另有渴":"本次明给口渴。与“另有不渴”对读，三套分类保持不变。",
+ "另有不渴":"口渴取反，现有分类仍可以完全相同。病名无法恢复全部观察。",
+ "撤内实":"缺了第 181 条的一项。其余两书的适用依据仍在。",
+ "撤面目俱赤":"少给一项会同时失去两条路径的依据。不能凭缺证断为不赤。",
+ "只给面赤":"由面目俱赤可取面赤，反过来不能补出目赤。十六难的条件仍足。",
+ "脐上换脐左":"按之牢若痛还要核部位。脐左的观察不能代替脐上。",
+ "无十六难假令":"保留相同症候，只撤所设的假令范围，不能无条件断受病归心。",
+ "湿温未明":"只撤去对湿温的明确排除。缺记不能当作已排除。",
+ "上焦未清已入中焦":"上焦未清、已入中焦阳明。当前部位可以兼见两处。",
+ "病初上焦":"始病位置不能单独确定复诊时的病位。",
+ "两书伤寒分读":"同一次诊察可以满足少阳和阳明温病的判据。未由仲景伤寒反推吴氏伤寒。",
+ "另给吴氏伤寒":"若再给吴氏伤寒，‘最喜發汗’按同次宜汗直读时，遇少阳与温病禁汗。不能由冲突推出任一诊断。",
+ "阳明已知":"只给阳明名。不由分类倒推三候、目色或另一体系中的阳明温病。",
+ "伤寒明否少阴":"第 148 条明确排除少阴。单一诊脉不足以作此判断。",
+ "少阴同次对齐试验":"第 148 与 283 条的条件同人同刻同义时给出相反归属。两组前件临床能否同见仍待证。",
+ "表未解":"第 164 条的初次观察明确表未解。后来的许可不能移来。",
+ "表解后":"保留原有恶寒的病史。复诊表解已另给，起初的明否不能直接沿用。"};
+function chooseCase(k){
+ const r=data.cases[k],failed=r.results[0]==="输入冲突";
+ for(const el of by("states").children)el.setAttribute("aria-pressed",el.textContent===k);
+ text("caseNote",notes[k]);by("caseNote").className="strip"+(failed?" bad":"");
+ text("column","输入 "+r.column);html("caseTag",badge(failed?"同给冲突":"可以共存",failed?"bad":"good"));
+ html("signs",r.signs.map(x=>'<span class="chip '+(x[0]==="明否"?"neg":"")+'">'+(x[0]==="明否"?"明否 · ":"")+escapeHtml(x[1])+'</span>').join(""));
+ html("verdicts",failed?'<div class="strip bad">完整输入已经不相容，停止本行的真假判断。</div>':titles.map((x,i)=>
+ '<div class="sample"><div><strong>'+x[1]+'</strong><small>'+x[0]+'　正反试验 '+r.sides[i].join(" / ")+'</small></div>'+badge(r.results[i],relation[r.results[i]])+'</div>').join(""));
+}
+for(const k of Object.keys(data.cases)){
+ const b=document.createElement("button");b.textContent=k;b.onclick=()=>chooseCase(k);by("states").append(b);
+}
+by("base").onclick=()=>chooseCase("三系同诊");by("base").click();
+const steps=["七组表现支持命名","归入吴氏湿温","按第一条归温病","触发本书一般汗禁"];
+html("wetChoice",data.wet.trials.map((v,i)=>opt(i,v.title)).join(""));
+function wet(){
+ const r=data.wet.trials[Number(by("wetChoice").value)];
+ html("wetSteps",r.hits.map((b,i)=>'<div class="step '+(b?'pass':'')+'"><small>'+(i+1)+'　律 '+data.wet.laws[i]+' · '+(b?'命中':'未命中')+'</small><strong>'+steps[i]+'</strong></div>').join(""));
+ text("wetScope","试验 "+r.number+"。只核这条推导。撤去表示未给，不能据此断定没有湿温。同书后续判断仍受方法和原有条件限制，未给《难经》添加同名归属。");
+}
+by("wetChoice").onchange=wet;wet();
+const ids=Object.keys(data.names),titlesH=["浮数必属脉浮","浮紧必属脉浮","浮数与浮紧互斥","浮数恰为浮且数","浮紧恰为浮且紧","第 51 条覆盖所有浮","适用域非空且较窄","一般指征即最终许可"];
+const setBits=n=>ids.filter((_,i)=>(n>>i)&1).join(" + ")||"无附加假设";
+html("background",Object.entries(data.pulse).map(([k,x])=>opt(k,x.title)).join(""));
+html("switches",ids.map((k,i)=>'<label class="choice"><input type="checkbox" value="'+(1<<i)+'"><span><b>'+k+'</b> '+titlesH[i]+'<span class="math">'+data.names[k]+'</span><small id="status'+i+'"></small></span></label>').join(""));
+html("legend",Object.entries(data.fields).map(([k,s])=>'<span><b>'+k+'</b>'+s+'</span>').join(""));
+text("shapeSummary","每种背景与假设都同时检验三对关系的 125 种搭配。合计 "+fmt(data.n)+" 格，"+fmt(data.valid)+" 格具有共同见证。计数受所选背景、判据和非空要求影响，不能用作病例概率。");
+const boxes=Array.from(by("switches").querySelectorAll("input"));
+const aims=["同点既为浮数又为浮紧","浮、数、紧三个特征共见","浮且数而不属浮数","浮且紧而不属浮紧","有一般指征却未获许可","咽干而有同次许可"];
+const phases=["一般观察","下后","尺中迟","咽喉干燥"];
+const chosen=()=>boxes.reduce((n,x)=>n+(x.checked?Number(x.value):0),0);
+function witness(){
+ const f=data.pulse[by("background").value],i=Number(by("witness").value);
+ html("points",f.models[i].map(n=>'<tr><td>'+phases[Math.floor(n/256)%4]+(by("background").value==="qualified"?(n<1024?" · 域内":" · 域外"):"")+'</td>'+ids.map((_,b)=>n&(1<<b)?'<td class="selected">●</td>':'<td>○</td>').join("")+'</tr>').join(""));
+}
+function changePulse(){
+ const k=by("background").value,f=data.pulse[k],mask=chosen(),r=f.rows[mask],bad=r.m===null;
+ text("bk",f.note);
+ html("pulseTitle",'<span class="big">组合 '+mask+'</span>'+badge(bad?"前提矛盾":"存在模型",bad?"bad":"good"));
+ text("range",setBits(mask)+" · 本背景下 "+f.feasible+"/256 组相容");
+ ids.forEach((_,i)=>text("status"+i,bad?"本组合无模型":boxes[i].checked?"本次给定":r.h[i]==="反驳"?"与给定条件不相容":"其余条件下"+r.h[i]));
+ by("relations").hidden=bad;by("pointPanel").hidden=bad;
+ if(bad){
+  const cuts=f.blocked.filter(x=>(mask&x.mask)===x.mask);
+  html("reasons",'<p class="strip bad">以下任一组已经足以阻断共同模型。点选一项，可查看只撤去它的极小对照。</p>'+
+   cuts.map(x=>'<div class="res"><b>'+setBits(x.mask)+'</b><br>'+Object.entries(x.deletions).map(([h,m])=>
+   '<button class="tiny" data-mask="'+(x.mask^(1<<ids.indexOf(h)))+'">撤 '+h+' · 见证 '+m+'</button>').join("")+'</div>').join("")+
+   '<p class="notes">撤项以该极小组为起点，组外开关同时复位。不会从矛盾背景返回必然命题。</p>');
+  for(const el of by("reasons").querySelectorAll("button"))el.onclick=()=>setPulse(k,+el.dataset.mask);
+  return;
+ }
+ html("reasons","");
+ const pairs=[["B","C","浮数与浮紧"],["A","B","浮与浮数"],["A","C","浮与浮紧"]];
+ html("pairs",pairs.map(([a,b,label],i)=>{
+  const digits=new Set(r.combinations.map(n=>Math.floor(n/[25,5,1][i])%5));
+  const names=[a+" = "+b,a+" ⊊ "+b,b+" ⊊ "+a,"部分重叠","互斥"];
+  return '<div class="res"><strong>'+label+'</strong><div class="flex">'+names.map((s,j)=>digits.has(j)?'<span class="chip">'+s+'</span>':"").join("")+'</div></div>'
+ }).join(""));
+ text("shapeNote","三对关系合起来，125 种取法中有 "+r.combinations.length+" 种可同时成立。不能从每一行任选一个结果自由拼接。");
+ let choices=[opt(r.m,"一份共同模型 · "+r.m)];
+ html("qtable",r.q.map(([yes,no],i)=>{
+  const verdict=yes===null?"被排除":no===null?"必然":"未定";
+  if(yes!==null)choices.push(opt(yes,aims[i]+" · 正例 "+yes));
+  if(no!==null)choices.push(opt(no,aims[i]+" · 反例 "+no));
+  return '<tr><td>'+aims[i]+'</td><td>'+badge(verdict,relation[verdict])+'</td><td>'+(yes??"—")+" / "+(no??"—")+'</td></tr>';
+ }).join(""));
+ html("witness",choices.join(""));witness();
+}
+function setPulse(k,n){by("background").value=k;boxes.forEach((b,i)=>b.checked=!!(n&(1<<i)));changePulse()}
+boxes.forEach(b=>b.onchange=changePulse);by("witness").onchange=witness;by("background").onchange=changePulse;
+by("reset").onclick=()=>setPulse("open",0);by("test50").onclick=()=>setPulse("open",130);by("test49").onclick=()=>setPulse("reexamined",128);setPulse("open",0);
+html("scope",Object.keys(data.conditions).map(s=>opt(s,s)).join(""));
+function decide(){
+ const name=by("scope").value,meaning=by("mode").value,extra=by("more").value;
+ const mask=(by("ma").checked?1:0)+(by("yin").checked?2:0);
+ const result=data.methods.find(r=>r.scope===name&&r.reading===meaning).cells[extra];
+ const need=data.conditions[name];
+ text("qualifier",need.length?"本读法所需的另加条件为 "+need.join("、")+"。无汗已由下后原证给出。":"第 51 条只取原称脉浮。此处“同一发汗”指一般许可与吴氏所禁的是同一处置。");
+ const ok=result[mask];
+ const reason=extra==="同诊另给数"?"第 52 条还会独立给出许可。改变第 51 条的范围不能取消这一条。":
+   !result[0]?"脉浮许可与温病禁汗已经相冲，无须借助两张处方。":
+   ok?"在这些解释条件下，原给定资料有共同模型。未证明某法临床上适用。":"方剂转用另给出吴氏所禁方法的许可。撤去该假设可复查冲突来自哪一步。";
+ html("judgment",'<div class="big">'+(ok?"存在共同模型":"同次判断不相容")+'</div><p class="strip '+(ok?"":"bad")+'">'+reason+'</p>');
+ html("rxTable",result.map((v,i)=>'<tr>'+[i&1,i&2].map(j=>'<td class="'+(i===mask?"selected":"")+'">'+(j?"采纳":"未加")+'</td>').join("")+'<td>'+badge(v?"相容":"冲突",v?"good":"bad")+'</td></tr>').join(""));
+}
+["scope","mode","more","ma","yin"].forEach(id=>by(id).onchange=decide);decide();
+const checks=Array.from(by("doseInputs").querySelectorAll("input"));
+function dose(){
+ const m=checks.reduce((n,b)=>n+(b.checked?Number(b.value):0),0);
+ const cols=["桂枝汤","生姜半夏汤"];
+ html("doseResults",cols.map((k,i)=>{
+  const row=data.stops[k],due=row.rows[m]===1;
+  return '<div class="sample"><div><strong>'+k+'</strong><small>'+row.key+'</small></div>'+badge(due?"支持停后服":"证据不足",due?"good":"grey")+'</div><blockquote>'+(i?"嘔止、停後服。":"若一服汗出病瘥，停後服。")+'<small><a href="../corpus/伤寒杂病论.txt#L'+(i?"2661":"2701")+'">《金匮要略》第 '+(i?"17.21":"17.36")+' 条</a></small></blockquote>'
+ }).join("")+'<p class="notes">桂枝汤限定一服。生姜半夏汤分四服，未说只限首服。版本 3 曾将桂枝汤错接为“呕止”，原记录保留在 research 中。</p>');
+ html("doseRows",Array.from({length:8},(_,n)=>'<tr><td class="'+(m===n?"selected":"")+'">'+(["呕止","一服汗出","病瘥"].filter((_,j)=>n&(1<<j)).join("、")||"均未给")+'</td>'+cols.map(k=>'<td>'+badge(data.stops[k].rows[n]?"支持停后服":"证据不足",data.stops[k].rows[n]?"good":"grey")+'</td>').join("")+'</tr>').join(""));
+}
+checks.forEach(x=>x.onchange=dose);dose()
+</script>
+</body>
+</html>

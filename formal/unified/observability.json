@@ -1,0 +1,591 @@
+[
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "怎样判断一组选项在所有合法记录上足以恢复联合答案？",
+    "status": "已证明",
+    "assumptions": [
+      "固定原有资料、可达状态与整份记录的误差和缺测协议",
+      "选项只投影既有记录"
+    ],
+    "result": "当且仅当原有资料相同且能给出同一所选记录的任意两行，联合答案也相同。等价于每对异答行至少有一个选项可区分，极小组中每项都有单独区分的一对见证。",
+    "proofs": [
+      "Trial.decoder_iff",
+      "Trial.unique_iff",
+      "Trial.hits_iff",
+      "Trial.private_pair_iff",
+      "Trial.finite_cover",
+      "shared_record_iff"
+    ],
+    "local": [
+      "JG10.3",
+      "JG16.11"
+    ],
+    "sources": [],
+    "limits": [
+      "有限选项保证充分组含极小组，未假设病人数有限。测量操作改变病程或误差结构时须重定协议。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "每个固定校准方向均可恢复，能否保证跨校准也可恢复？",
+    "status": "已反驳",
+    "assumptions": [
+      "设例有两个二值通道，第一项记录共同误差，第二项记录目标、误差和校准方向的异或"
+    ],
+    "result": "固定校准方向须合读两通道。未知校准方向时，同一记录可以对应相反答案。若所有状态都可能全部漏记，普遍恢复仅在原有资料已足够时成立。",
+    "proofs": [
+      "paired_exact",
+      "unknown_calibration",
+      "missing_limit"
+    ],
+    "local": [
+      "JG16.11"
+    ],
+    "sources": [],
+    "limits": [
+      "通道取研究者设例，未估计临床误差。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "无限时窗中只要有充分组，就必有极小充分组吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "事件可在任意自然数时刻发生或永不发生",
+      "每项只回答截至该时是否已发生"
+    ],
+    "result": "恢复最终是否发生要求所选时刻无上界。删去任一时刻仍无上界，因而无极小充分组。",
+    "proofs": [
+      "windows_iff",
+      "no_minimal_windows"
+    ],
+    "local": [
+      "SH06D.19"
+    ],
+    "sources": [],
+    "limits": [
+      "一般时窗反例没有给第109条指定观察期限。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "只有相容的明示肯否资料时，何时可以或必须认定外延包含？",
+    "status": "已证明",
+    "assumptions": [
+      "两组各自相容，可独立补全，先检查空外延"
+    ],
+    "result": "至少一种补全下前者包含于后者，等价于前者的肯定与后者的明否不相交。所有补全都包含，则要求前者未被明否处均有后者肯定。",
+    "proofs": [
+      "Extent.order",
+      "Extent.alternatives",
+      "Extent.inclusion_bounds"
+    ],
+    "local": [
+      "SH06B.53",
+      "JG13.7"
+    ],
+    "sources": [],
+    "limits": [
+      "有关联限制时两端未必同时可取。外延相同不足以证明词义相同。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "自言满和按痛能替代腹诊，判定《金匮》10.2虚实两支吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "分开诊者所见、按痛与患者自述",
+      "按之不痛与痛均承腹满"
+    ],
+    "result": "第16.10条有腹不满而自言满。同一自述与按痛可给不同的虚实分支答案。",
+    "proofs": [
+      "reported_full",
+      "Abdomen.matches_source",
+      "Abdomen.speech_distinct",
+      "Abdomen.chart_iff"
+    ],
+    "local": [
+      "JG10.3",
+      "JG16.11"
+    ],
+    "sources": [],
+    "limits": [
+      "不能由该例推定所有自述不可靠，未给按痛不等于按之不痛。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "腹满虚实两支有哪些极小补证组？",
+    "status": "已证明",
+    "assumptions": [
+      "腹诊、按痛、自述各有两值且八组补值均允许",
+      "另设同次两份记录的肯定总数可取得"
+    ],
+    "result": "只有按痛加腹诊，或按痛加自述和肯定总数两组。每项都已给撤除后的异答见证。",
+    "proofs": [
+      "Abdomen.chart_iff",
+      "Abdomen.all_minimal",
+      "Abdomen.withdrawals"
+    ],
+    "local": [
+      "JG10.3",
+      "JG16.11"
+    ],
+    "sources": [],
+    "limits": [
+      "肯定总数是设例，原典没有给出这种计数。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "第109条腹满预断何时能严格收窄《金匮》腹满虚实两支？",
+    "status": "已证明",
+    "assumptions": [
+      "伤寒、发热、啬啬恶寒、大渴欲饮俱足",
+      "把必读为约束同次实际所见，人、病程、时点、方法及部位对齐"
+    ],
+    "result": "在该假设下只须再辨按痛，撤去强读、身份对齐或任一来源条件都可保留腹不满的补全。",
+    "proofs": [
+      "Abdomen.projection",
+      "Abdomen.exact_answers",
+      "Abdomen.gain_iff",
+      "Abdomen.each_condition",
+      "Abdomen.reduced_iff"
+    ],
+    "local": [
+      "SH06D.19",
+      "JG10.3"
+    ],
+    "sources": [],
+    "limits": [
+      "原表未采纳预断到本次腹诊的强读。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "第109条单凭原文是否已给定腹诊方法和核对时点？",
+    "status": "前提不足",
+    "assumptions": [
+      "腹满预断和本次腹诊先分别记录"
+    ],
+    "result": "若不额外连接，腹满与腹不满均有补全。强读加齐前件与同诊腹不满则冲突。三种配置各144列的试算仅加试验律后出现3列冲突。",
+    "proofs": [
+      "Abdomen.negative_exam",
+      "Abdomen.each_condition",
+      "Abdomen.gain_iff"
+    ],
+    "local": [
+      "SH06D.19",
+      "JG10.3"
+    ],
+    "sources": [],
+    "limits": [
+      "数值来自本章程序回代。没有独立的观测协议或预断效度证据。"
+    ]
+  },
+  {
+    "module": "Observation",
+    "chapter": "观察与最少补证.md",
+    "question": "水逆两条能否在相同观察外提供独有的跨书推论？",
+    "status": "已反驳",
+    "assumptions": [
+      "第74条额外保留中风、发热、六七日不解、烦和有表里证",
+      "两书只对齐同次渴欲饮水、水入则吐"
+    ],
+    "result": "两条适用配对仅为00、01和11。第74条投影已有的答案集合不因增加第13.5条再缩小，增益来自补入观察。",
+    "proofs": [
+      "Water.source",
+      "Water.strict_source",
+      "Water.pairs",
+      "Water.data_only",
+      "Water.gain_from_record"
+    ],
+    "local": [
+      "SH06B.53",
+      "JG13.7"
+    ],
+    "sources": [],
+    "limits": [
+      "未等同方本、用量和其他水逆定义。"
+    ]
+  },
+  {
+    "module": "CrossInference",
+    "chapter": "跨书推论与独有证据.md",
+    "question": "有其他证据来源时，何时才算严格跨书增益？",
+    "status": "已证明",
+    "assumptions": [
+      "目标有号，接收书单验允许正反，联合须有模型和正向推导",
+      "在单向片段另列本地接收项、余项及独立目标支持"
+    ],
+    "result": "片段的全部可行联合赋值恰为包含最少要求的集合。只有余项俱足、确有传入、接收项无独立证据、目标无其他支持时严格收窄。",
+    "proofs": [
+      "gain_iff",
+      "global_gain",
+      "Data.inhabited",
+      "Data.exact_projection",
+      "Data.novel_iff",
+      "Data.substitute",
+      "Data.aligned_iff"
+    ],
+    "local": [
+      "SW31.21",
+      "JG17A.15",
+      "JG16.12",
+      "WB02H.23"
+    ],
+    "sources": [],
+    "limits": [
+      "有拒绝律和真析取的全表另作回代，片段逆向扩充不能直接套用。"
+    ]
+  },
+  {
+    "module": "CrossInference",
+    "chapter": "跨书推论与独有证据.md",
+    "question": "原有分书程序中，哪些三步联系通过给证、分列和逐撤对照？",
+    "status": "已证明",
+    "assumptions": [
+      "限有据联合的直接律、单前件对应、异书直接律",
+      "使用原外给域与34项共用量"
+    ],
+    "result": "程序枚举832条，759条通过各项结构对照，涉及544组给证和368个有号目标。两感第三日耳聋、心热争头痛、瘀血与方后加味、脾热争腰痛均有实例。",
+    "proofs": [
+      "global_gain",
+      "preserve_pair",
+      "split_minima",
+      "Data.aligned_iff"
+    ],
+    "local": [
+      "SW31.17",
+      "LS19.42",
+      "SW31.21",
+      "JG17A.15",
+      "JG16.12",
+      "WB02H.19",
+      "WB02H.23",
+      "SW31.22",
+      "LS26.3"
+    ],
+    "sources": [],
+    "limits": [
+      "数量由程序核验，严格性限原有形式语言。兼候和接收书同文另见跨书联系的医学条件。"
+    ]
+  },
+  {
+    "module": "CrossInference",
+    "chapter": "跨书推论与独有证据.md",
+    "question": "两书都能依据见肝之病预见传脾，能算来源独有判断吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "两书观察同指，预见和实脾分开，另验四季脾旺不受邪的例外"
+    ],
+    "result": "单撤任一书预见律仍能保留两书预见及各自实脾要求。例外排除不足时不能径取《金匮》的先实脾。",
+    "proofs": [
+      "Liver.independent",
+      "Liver.observations_only",
+      "Liver.exception_open"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "不把实脾气、实脾与补脾互换。"
+    ]
+  },
+  {
+    "module": "CrossInference",
+    "chapter": "跨书推论与独有证据.md",
+    "question": "对齐先病、冬伤寒或痉，能否自动得到接收书的全部判断？",
+    "status": "前提不足",
+    "assumptions": [
+      "只采纳前件的有向对应，先热须为本次先病，明确未藏精和初起湿因分别另给"
+    ],
+    "result": "先病后中满可用接收书自己的治标条。冬伤寒未给未藏精、初起痉未明湿因时，对应结果仍两可。",
+    "proofs": [
+      "Data.open_iff",
+      "Data.substitute",
+      "Data.no_private_decoder"
+    ],
+    "local": [
+      "SW65.5",
+      "LS25.2",
+      "SW03.14",
+      "SW05.10",
+      "WB00B.4",
+      "WB00B.8",
+      "SW74D.3",
+      "WB06A.15"
+    ],
+    "sources": [],
+    "limits": [
+      "实例按原表另验，未使用强读的病温结果对应或属湿转湿因。"
+    ]
+  },
+  {
+    "module": "CrossInference",
+    "chapter": "跨书推论与独有证据.md",
+    "question": "腰项都痛时，一项无部位的不可俯仰能否保留两支？",
+    "status": "已反驳",
+    "assumptions": [
+      "两个部位允许不同的活动状况，保留两支全部联合取值"
+    ],
+    "result": "腰限而项不限足以否定共用肯否值。若两处的四种限制配对都允许，保留联合答案的编码必须可区分四种配对。",
+    "proofs": [
+      "site_erasure",
+      "site_minimum",
+      "Data.other_source"
+    ],
+    "local": [
+      "SW31.22",
+      "LS26.3"
+    ],
+    "sources": [],
+    "limits": [
+      "分别绑定后仍须核对部位、诊次和独立支持。"
+    ]
+  },
+  {
+    "module": "TransferScope",
+    "chapter": "跨书联系的医学条件.md",
+    "question": "对齐依据和所有备用来源固定时，何种合并会平白排除原来可行的判断？",
+    "status": "已证明",
+    "assumptions": [
+      "同一组编码用于单向片段的全部受用和给证试验",
+      "合并后只需存在一对可接代表"
+    ],
+    "result": "原来可行的联合答案消失，恰在某个接收项多得一条必然判断。能保留所有试验的编码只能分别合并有向联系完全一样的行或列。用行列本身作编码可达到该界。",
+    "proofs": [
+      "retained",
+      "false_gain_iff",
+      "lost_iff",
+      "preserves_iff",
+      "profiles",
+      "identity_iff"
+    ],
+    "local": [
+      "SW31.22",
+      "LS26.3",
+      "WB00C.9"
+    ],
+    "sources": [],
+    "limits": [
+      "必要性允许逐点单独给证。可达输入更少时须重新核对见证。"
+    ]
+  },
+  {
+    "module": "TransferScope",
+    "chapter": "跨书联系的医学条件.md",
+    "question": "只凭另一处活动受限也可以把本处的判断列为必然吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "腰、项按相等部位接续，原有疼痛、受限和其他独立支持均分开"
+    ],
+    "result": "误增必然判断恰在本处痛、另处确有限制、本处缺独立限制和其他支持时出现。全表32组对照中无部位写法多得腰支2次、项支6次。",
+    "proofs": [
+      "site_iff",
+      "site_witness",
+      "opposite_pair"
+    ],
+    "local": [
+      "SW31.22",
+      "SW39.65",
+      "LS26.3",
+      "WB00C.9",
+      "WB00C.10"
+    ],
+    "sources": [],
+    "limits": [
+      "本处缺证允许两值，并非断定本处一定能俯仰。次数只对应试验输入。"
+    ]
+  },
+  {
+    "module": "TransferScope",
+    "chapter": "跨书联系的医学条件.md",
+    "question": "759条结构路径中，有多少能用原句支持同诊的一项转用？",
+    "status": "已证明",
+    "assumptions": [
+      "限既定解释和列出的保守纳入标准，确认同人、病程、发作、观察节点、部位、方法及所指",
+      "各条其余前件和例外均按原条给定"
+    ],
+    "result": "程序核对36条对应、41条来源律、419条接收律和206处接收原文。209条列为条件性候选，其中148条转现候，51条转现病，10条限于选定方本的加减。",
+    "proofs": [
+      "false_gain_iff",
+      "parallel_evidence",
+      "one_conflict",
+      "one_support",
+      "exact_inputs"
+    ],
+    "local": [
+      "SW31.17",
+      "SW31.20",
+      "SW31.21",
+      "SW31.22",
+      "SW31.23",
+      "SW31.48",
+      "SW42.13",
+      "SW60.21",
+      "NJ14.9",
+      "NJ14.23",
+      "NJ14.25",
+      "NJ14.27",
+      "NJ14.29",
+      "SH02.7",
+      "SH08C.1",
+      "WB02F.19",
+      "LS19.42",
+      "JG17A.15",
+      "JG25.57",
+      "WB02G.6"
+    ],
+    "sources": [],
+    "limits": [
+      "209是明确选择准则下的程序统计，不是最大范围、真实病人数或互相独立的疗效证据。"
+    ]
+  },
+  {
+    "module": "TransferScope",
+    "chapter": "跨书联系的医学条件.md",
+    "question": "把十四项兼候解释加入同一规则表，哪些原极小输入不能维持？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "各项仅在同一观察窗口并按章内指定读法启用",
+      "以原759条的极小给证逐案试验"
+    ],
+    "result": "全开时43条路径的输入矛盾。各由一项开关独自阻断，只关该项即可恢复。其余716条可与旧有10134列及34项共用量一起满足。",
+    "proofs": [
+      "opposite_iff",
+      "opposite_pair",
+      "restrict",
+      "one_conflict"
+    ],
+    "local": [
+      "SW31.21",
+      "SW31.23",
+      "SW31.48",
+      "SW05.19",
+      "SH06B.49",
+      "SH07A.12",
+      "SH08B.12",
+      "SH08C.1",
+      "SH08D.1",
+      "SH15.15",
+      "SH20.22",
+      "JG02A.3",
+      "JG03.45",
+      "JG10.10",
+      "JG14A.5",
+      "WB00C.12"
+    ],
+    "sources": [],
+    "limits": [
+      "矛盾限新给证与附加解释，不能归给原联合表或全部解释。"
+    ]
+  },
+  {
+    "module": "TransferScope",
+    "chapter": "跨书联系的医学条件.md",
+    "question": "加入兼候后，原来必需的给证和来源律是否仍全都不可省？",
+    "status": "已反驳",
+    "assumptions": [
+      "逐项试停14条附加投影并保留反面模型，原规则及观察键固定"
+    ],
+    "result": "40条原给证可以再减，38条减一项，2条减两项。肾风气至兼渴时，《金匮》第17.29条能替代经汗出而到第17.28条的推断。其余676条在全部开关选择中保留原结构对照。",
+    "proofs": [
+      "one_support",
+      "exact_inputs",
+      "parallel_evidence"
+    ],
+    "local": [
+      "SW31.23",
+      "SW31.48",
+      "SW42.11",
+      "SW42.13",
+      "JG02B.15",
+      "JG14B.6",
+      "JG17B.5",
+      "JG17B.6",
+      "WB00C.12"
+    ],
+    "sources": [],
+    "limits": [
+      "个数由程序核验。开关只向固定背景追加单向条件，不包括换读改变拒绝规则的方案。"
+    ]
+  },
+  {
+    "module": "TransferScope",
+    "chapter": "跨书联系的医学条件.md",
+    "question": "原给证在接收书没有别的依据吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "脉涩或宿食仅在原句同一取法下对齐",
+      "另做吴氏把所引热争判断采作本书规则的试验"
+    ],
+    "result": "《灵枢》一条、《金匮》两条用本书已有律即可推出。另采引文时，《温病条辨》还可自行推出64条中的相同目标。",
+    "proofs": [
+      "parallel_evidence",
+      "false_gain_iff"
+    ],
+    "local": [
+      "NJ08.19",
+      "LS04.6",
+      "LS74.2",
+      "SH20.31",
+      "JG10.65",
+      "JG10.68",
+      "SW31.21",
+      "SW31.22",
+      "SW31.23",
+      "WB00C.7",
+      "WB00C.9",
+      "WB00C.11"
+    ],
+    "sources": [],
+    "limits": [
+      "单收引文不自动视为作者采纳。64条转引不是64份新来源。"
+    ]
+  },
+  {
+    "module": "TransferScope",
+    "chapter": "跨书联系的医学条件.md",
+    "question": "其余保留结构对照的路径，能否一概作同次医学转用？",
+    "status": "前提不足",
+    "assumptions": [
+      "逐项核对施法、剂次、时间、病因、分类和受事"
+    ],
+    "result": "除候选和另有平行文字者外，400条尚须另证。第14.18条若要求实际发汗，三种外来汗出均不能单独补足该要求。",
+    "proofs": [
+      "false_gain_iff",
+      "identity_iff",
+      "opposite_pair"
+    ],
+    "local": [
+      "SW31.17",
+      "SW31.23",
+      "SW31.48",
+      "SW42.13",
+      "SW56.6",
+      "LS66.3",
+      "SH08C.1",
+      "SH13.10",
+      "JG14B.1",
+      "JG16.12",
+      "WB02G.2",
+      "WB03A.8",
+      "WB04C.8"
+    ],
+    "sources": [],
+    "limits": [
+      "不能据此否定全部受限转用。原作者个案、实际病程、同法指征和临床效果需独立证据。"
+    ]
+  }
+]

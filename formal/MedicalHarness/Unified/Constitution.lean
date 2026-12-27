@@ -1,4 +1,6 @@
 import MedicalHarness.Unified.Measurement
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Validation
 import MedicalHarness.Studies.LS42
 import MedicalHarness.Studies.SW12
 
@@ -50,17 +52,23 @@ def Cells (m a b c x y z : Nat) :=
 def Possible (m a b c d : Nat) :=
   ∃ x y z, Cells m a b c x y z ∧ d = c + x
 
-/-- 固定边际量时每一个界内整数均能实现。 -/
+/-- 已由粗理兼皮不致密入选的 c 人单计。其余 b−c 人与 a 人的交叉格是 d−c。 -/
 theorem sharpBounds (m a b c d : Nat) :
     Possible m a b c d ↔
     c ≤ b ∧ b ≤ m ∧ a ≤ m ∧ max c (a+b-m) ≤ d ∧ d ≤ min b (a+c) := by
-  constructor
-  · rintro ⟨x,y,z,⟨_,_,_,_,_,_⟩,_⟩
-    omega
-  · rintro ⟨_,_,_,_,_⟩
-    refine ⟨d-c, min c (a-(d-c)), a-d, ?_⟩
-    unfold Cells
-    omega
+  have four : Global.ExactProjection
+      (fun n => c ≤ b ∧ b ≤ m ∧ c ≤ n ∧ Validation.joint m a (b-c) (n-c))
+      (fun (x,y,z) => Cells m a b c x y z) (fun t => c+t.1) := by
+    apply Core.projection
+    · rintro ⟨x,y,z⟩ ⟨h,k,_,_,_,_⟩
+      dsimp only
+      exact ⟨h,k,by omega,y+z,b-c-x,m-b+c-(y+z),by omega⟩
+    · rintro n ⟨_,_,_,u,v,w,_,_,_⟩
+      exact ⟨(n-c,min c u,u-c),by simp only [Cells]; omega⟩
+  have values := four d
+  simp only [Prod.exists,Validation.joint_iff] at values
+  rw [show Possible m a b c d ↔ _ by simpa only [Possible,eq_comm] using values.symm]
+  omega
 
 theorem identifiable (m a b c : Nat) (hab : a ≤ m) (hbc : c ≤ b) (hbm : b ≤ m) :
     (∀ d e, Possible m a b c d → Possible m a b c e → d = e) ↔
@@ -75,7 +83,7 @@ theorem identifiable (m a b c : Nat) (hab : a ≤ m) (hbc : c ≤ b) (hbm : b �
 /-- 当边际不能唯一确定重叠时，一个交叉格已足够。 -/
 theorem oneCell (m a b c x y z x' y' z' : Nat)
     (_left : Cells m a b c x y z) (_right : Cells m a b c x' y' z') :
-    c+x = c+x' ↔ x = x' := by omega
+    c+x = c+x' ↔ x = x' := Nat.add_left_cancel_iff
 
 /-- 同一边际、同一直接疏理与粗理交集，交集中的证据来源不同。 -/
 theorem wrongCell :

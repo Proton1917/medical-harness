@@ -6,9 +6,9 @@ import MedicalHarness.Export.Exceptions
 import MedicalHarness.Sources
 import MedicalHarness.Vocabulary
 import MedicalHarness.Global
-
-/-! 检查既有定义中哪些区分可以消去，哪些区分有反例支持。
-等价只限于给定的一组前提，不把它写回医学术语的定义。 -/
+import MedicalHarness.Unified
+import MedicalHarness.Application
+/-! 从反例和可消去的区分检查词义。等价只限于给定前提，不写回医学术语的定义。 -/
 namespace MedicalHarness.SemanticAudit
 
 section
@@ -632,13 +632,8 @@ theorem observation_projection_iff {A B : Type} (e : Global.Interpretation.Regio
     (index : A → B) :
     (∃ m : B → Prop, e.Fits (m ∘ index)) ↔
       ∀ x y, e.positive x → e.negative y → index x ≠ index y := by
-  constructor
-  · rintro ⟨m,p,n⟩ x y hx hy eq
-    exact n y hy (show m (index y) from eq ▸ (show m (index x) from p x hx))
-  · intro h
-    refine ⟨fun b => ∃ x, e.positive x ∧ index x = b,fun x p => ⟨x,p,rfl⟩,?_⟩
-    rintro y n ⟨x,p,eq⟩
-    exact h x y p n eq
+  exact (Unified.Core.signed e.positive e.negative index).trans
+    ⟨fun h x y hx hy eq => h x y eq hx hy,fun h x y eq hx hy => h x y hx hy eq⟩
 
 /-- 第209条的单向读法只新增一种阻碍，即具体所见与通项的明否同位。
     两项自身的肯否一致仍须分别成立。 -/
@@ -675,4 +670,92 @@ theorem compound_guard {A : Type} (pulse urine heat thirst : Region A) :
 
 end
 
+section
+open Unified
+
+/-- 来源可用于记载，不能让相同的观察索引偷偷决定两种相反的原数。
+    替换候选解释时，同一个标签若给出两个不同答案，必须另拿证据区分。 -/
+theorem common_test {X A B : Type} (T : X → Prop) (p : X → A) (q : X → B)
+    (x y : X) (hx : T x) (hy : T y) (same : p x = p y) (diff : q x ≠ q y) :
+    ¬∃ f : A → B, ∀ t, T t → f (p t) = q t := by
+  letI : Nonempty B := ⟨q x⟩
+  exact fun h => diff ((Core.recover_iff T p q).mp h x y hx hy same)
+
+/-- 按篇对照、换本、消去药位时点、撤去当诊发热和兼证例外分别试验。 -/
+theorem scope_controls :
+    (∀ early, ¬Studies.X19.common (Studies.X19.compare early) (· = "厥阴")) ∧
+    (¬∃ f : Bool → Measurement.Channels.Level,
+      ∀ x ∈ Measurement.Channels.contextRows true, f x.1 = x.2) ∧
+    ¬Preparation.Recovers Preparation.exampleColumn Preparation.rhubarb (fun _ => False) ∧
+    (∀ r s z, z.fever = false → Standard.modern r s z 6 ≠ true) ∧
+    Classification.OpenAt Classification.inException .w := by
+  refine ⟨fun early h => ((Studies.X19.subset_iff early _).mp h).1 rfl,
+    fun h => Bool.noConfusion ((Measurement.Channels.context_iff true).mp h),
+    fun h => (Preparation.time_required _).mp h,?_,
+    Classification.opposed_and_unknown.2.1.2.2⟩
+  intro r s z cold h
+  exact Bool.noConfusion (cold.symm.trans ((Standard.fever_now r s z).mp h).2)
+
+end
+
+section
+open Application Unified
+
+/-- 部位同指、共同方名和可执行的下一步属于三种不同的要求。 -/
+theorem decision_boundaries :
+    ¬Global.Possible (Record.facts (fun _ : Bool => True) id (fun _ => ())).Fits ∧
+    ¬Core.image (Decision.shared (fun _ => True) Prescriptions.column) Prod.fst "桂枝汤" ∧
+    ¬Obstruction.Selects (fun x a => Prescriptions.nextDose x a = true) (fun _ => True)
+      (fun _ (_ : Unit) => () = ()) :=
+  ⟨(Record.site_loss false true Bool.false_ne_true).2, Prescriptions.strict.2.1,
+    fun h => (Prescriptions.fifth_key (fun _ => ())).mp h rfl⟩
+
+/-- 兼候不足以指认见过全部前件。去药和设定总量必须审查同一终值。 -/
+theorem prescription_scope :
+    Prescriptions.summer false Prescriptions.nine = [] ∧
+    (∀ s ∈ Prescriptions.nine,
+      Prescriptions.summer true (Prescriptions.nine.filter (· != s)) = []) ∧
+    ¬Modification.Compatible [fun _ : Unit => some (0 : Nat),fun _ => some 9] :=
+  ⟨Prescriptions.summer_scope.2.1, Prescriptions.summer_scope.2.2.1,
+    Modification.ginseng_conflict.2.2.2.2⟩
+
+/-- 同句的湿蕴可由原来三组所见供给，不能反向充作三组所见。
+    只认经络对应而不认湿热对应，也不能闭合中焦六十五条。 -/
+theorem local_causes :
+    let hit := fun g => "湿疟、厚朴草果汤" ∈
+      Studies.WBCore.answers Studies.WB02K.paths[0] (Support.enter true g)
+    hit ["舌白脘闷","寒起四末","渴喜热饮"] ∧ ¬hit ["湿蕴"] ∧
+    "湿痹、宣痹汤" ∉ Studies.WBCore.answers Studies.WB02I.paths[0]
+      (Support.note false true ["寒战热炽","骨骱烦疼","舌色灰滞","面目萎黄"]) := by
+  dsimp only
+  rw [Support.malarial_iff,Support.malarial_iff]
+  exact ⟨by decide,by decide,fun h => Bool.false_ne_true
+    (((Support.separate_notes false true).1.mp h).1)⟩
+
+end
+
+section
+open Application
+
+/-- 数药味、同一主体兼有两项性质、以及一份整方经补证后仍然成立，是三个读数。
+    同名同制药位的两两量比可行也不能替代整张方的可行性。 -/
+theorem joint_action_checks :
+    ((Synthesis.sweet false).length = 87 ∧ (Synthesis.sweet true).length = 16) ∧
+    (∀ a, (Unified.Supplement.Minimal Synthesis.composed a ∧
+       ∃ i, (i,true) ∈ Synthesis.indicated "欬逆" ∧ a i) ↔
+       a = (fun i => i = 170 ∨ i = 23)) ∧
+    (¬∃ q, Blend.Preserves Blend.triangle q) :=
+  ⟨Synthesis.sweet_cold, Synthesis.refinement, Blend.triangle_obstruction.2.2⟩
+
+/-- 未记录病情后继时，允许某一补值命中目标不强制各补值均命中。 -/
+theorem post_not_inferred :
+    let unknown : Transition.Cell Bool :=
+      ⟨fun _ => False,fun _ => True,False,fun _ _ => trivial,fun h => h.elim⟩
+    let recovered := Transition.ensures (· = true)
+    Global.Reachable (Transition.ok unknown) recovered ∧
+    ¬Global.Forced (Transition.ok unknown) recovered := by
+  dsimp only
+  rw [(Transition.ensure_bounds _ _).1, (Transition.ensure_bounds _ _).2]
+  exact ⟨⟨fun _ h => h.elim,true,trivial,rfl⟩,fun h => Bool.false_ne_true (h.1 false trivial)⟩
+end
 end MedicalHarness.SemanticAudit

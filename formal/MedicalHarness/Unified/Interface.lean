@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Solver.Options
+import MedicalHarness.Unified.Core
 
 /-! 只向共同记录写入明给的肯定和否定。外包集合可以暂时容纳同一观察的
 两种取值，实际交付的模型不取这个并集，而取每一份输入自己的有据闭包。 -/
@@ -170,5 +171,47 @@ theorem two_free : (∀ a p f n c u : Bool,
     (a = false ∨ p = false ∨ (f = false ∧ n = false)) →
     (f = false ∨ c = false ∨ u = false) →
     possible (a && p) f n (c && u)) := by decide
+
+/-- f、n 只指脉名的肯定记录。direct 为真时脉浮直接给最终许可，
+    否则只问合读表在相同 22 项上的可扩充性。未记和明否只在此问同答。 -/
+def panelFor (direct : Bool) (x : (Bool × Bool) × (Bool × Bool)) :=
+  possible x.2.1 x.1.1 x.1.2 (direct && x.2.2)
+
+abbrev panel := panelFor true
+
+def classes (direct : Bool) (x : Bool × Bool) :=
+  if direct then interfaceCode x.1 x.2 else interfaceCode false (x.1 || x.2)
+
+/-- 两表分别有三种和两种续答集合。证明不要求原记录相互独立。 -/
+theorem least_for {C : Type} (direct : Bool) (k : Bool × Bool → C) :
+    Core.Keeps (panelFor direct) Prod.fst Prod.snd k ↔
+    ∀ x y, k x = k y → classes direct x = classes direct y := by
+  rw [Core.rows_iff _ k (fun x => ⟨(false,false),by simp [panelFor,possible]⟩)]
+  have test (x y : Bool × Bool) :
+      (∀ b, panelFor direct (x,b) ↔ panelFor direct (y,b)) ↔
+      classes direct x = classes direct y := by
+    rcases x with ⟨f,n⟩
+    rcases y with ⟨g,z⟩
+    cases direct
+    · simp only [panelFor, Prod.forall]
+      cases f <;> cases n <;> cases g <;> cases z <;> decide
+    · simp only [panelFor, Bool.true_and, classes, ↓reduceIte, Prod.forall]
+      exact (three f n g z).symm
+  simp only [test]
+
+theorem least_panel {C : Type} (k : Bool × Bool → C) :
+    Core.Keeps panel Prod.fst Prod.snd k ↔
+    ∀ f n g z, k (f,n) = k (g,z) → interfaceCode f n = interfaceCode g z := by
+  simp only [panel, least_for, Prod.forall, classes, ↓reduceIte]
+
+/-- 合读允许的两类只答本次可补性。若编码还要兼答原表问题，恰须保留原三类。 -/
+theorem two_readings {C : Type} (k : Bool × Bool → C) :
+    (∀ d, Core.Keeps (panelFor d) Prod.fst Prod.snd k) ↔
+    Core.Keeps panel Prod.fst Prod.snd k := by
+  refine ⟨fun h => h true,fun h d => ?_⟩
+  have refineCode (x y : Bool × Bool) :
+      classes true x = classes true y → classes d x = classes d y := by
+    rcases x with ⟨_|_,_|_⟩ <;> rcases y with ⟨_|_,_|_⟩ <;> cases d <;> decide
+  exact (least_for d k).mpr fun x y e => refineCode x y ((least_for true k).mp h x y e)
 
 end MedicalHarness.Unified.Interface

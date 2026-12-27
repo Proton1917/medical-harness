@@ -1,4 +1,4 @@
-import Std
+import MedicalHarness.Unified.Core
 
 /-! 三处各自接受一个共同取值，局部判断只读本处的坐标和这个值。
     以下运算只问给定元组是否可实现，不允许用负系数消去多余的元组。 -/
@@ -18,18 +18,45 @@ def Generates (r : X → Y → Z → Prop) (u : Local X Y Z H) :=
 def Copies (r : X → Y → Z → Prop) (K : Type) (x : K → X) (y : K → Y) (z : K → Z) :=
   ∀ j, r (x j) (y j) (z j)
 
+/-- 固定三个输入序列后，逐行选择同一个共同值就够。合用处置的情形还须
+    在这些输入上核对处置相同，不能让三个位置各挑一列。 -/
+theorem rows {r : X → Y → Z → Prop} {u : Local X Y Z H}
+    (ok : Generates r u) (x : K → X) (y : K → Y) (z : K → Z) :
+    Copies r K x y z ↔ ∃ h : K → H, (∀ j, u.left (h j) (x j)) ∧
+      (∀ j, u.middle (h j) (y j)) ∧ ∀ j, u.right (h j) (z j) := by
+  unfold Generates at ok
+  unfold Copies
+  simp only [ok]
+  rw [← Core.fixed]
+  simp only [forall_and]
+
 theorem combine {r : X → Y → Z → Prop} {u : Local X Y Z H}
     (ok : Generates r u) (K : Type) :
     ∃ v : Local (K → X) (K → Y) (K → Z) (K → H), Generates (Copies r K) v := by
-  refine ⟨⟨fun h x => ∀ j, u.left (h j) (x j),fun h y => ∀ j, u.middle (h j) (y j),
-    fun h z => ∀ j, u.right (h j) (z j)⟩,?_⟩
-  intro x y z
-  constructor
-  · intro valid
-    have a j := (ok _ _ _).mp (valid j)
-    exact ⟨fun j => Classical.choose (a j), fun j => (Classical.choose_spec (a j)).1,
-      fun j => (Classical.choose_spec (a j)).2.1,fun j => (Classical.choose_spec (a j)).2.2⟩
-  · exact fun ⟨h,a,b,c⟩ j => (ok _ _ _).mpr ⟨h j,a j,b j,c j⟩
+  exact ⟨⟨fun h x => ∀ j, u.left (h j) (x j),fun h y => ∀ j, u.middle (h j) (y j),
+    fun h z => ∀ j, u.right (h j) (z j)⟩,rows ok⟩
+
+/-- 同码时每一份的全部混拼均可行。若这迫使两行相同，共同值就能区分
+    任意见证序列。还保留每条序列用这个码同时读出的三项证据。 -/
+theorem shared_rows {r : X → Y → Z → Prop} (x : J → X) (y : J → Y) (z : J → Z)
+    (live : ∀ i, r (x i) (y i) (z i))
+    (blocked : ∀ i j, (∀ a b c, (a = i ∨ a = j) → (b = i ∨ b = j) →
+      (c = i ∨ c = j) → r (x a) (y b) (z c)) → i = j)
+    (v : Local (K → X) (K → Y) (K → Z) H) (ok : Generates (Copies r K) v) :
+    ∃ code : (K → J) → H, Function.Injective code ∧ ∀ i,
+      v.left (code i) (x ∘ i) ∧ v.middle (code i) (y ∘ i) ∧ v.right (code i) (z ∘ i) := by
+  let R (i : K → J) h := v.left h (x ∘ i) ∧ v.middle h (y ∘ i) ∧ v.right h (z ∘ i)
+  apply Core.matching R (fun i => (ok _ _ _).mp (fun k => live (i k)))
+  intro i j h hi hj
+  funext k
+  apply blocked
+  have pick (u : J) (hu : u = i k ∨ u = j k) : ∃ s, R s h ∧ u = s k :=
+    hu.elim (fun p => ⟨i,hi,p⟩) (fun p => ⟨j,hj,p⟩)
+  intro a b c ha hb hc
+  obtain ⟨p,hp,rfl⟩ := pick a ha
+  obtain ⟨q,hq,rfl⟩ := pick b hb
+  obtain ⟨s,hs,rfl⟩ := pick c hc
+  exact (ok _ _ _).mpr ⟨h,hp.1,hq.2.1,hs.2.2⟩ k
 
 /-- 同一个值产生的元组可自由互换任一处。找出两两不能互换的一批指定点，
     可对联合处理任意份数的编码器直接给出单射下界。 -/
@@ -39,17 +66,10 @@ theorem lower {r : X → Y → Z → Prop} (a : J → X) (b : J → Y) (c : J �
       r (a j) (b j) (c l) → r (a l) (b l) (c j) → j = l)
     (v : Local (K → X) (K → Y) (K → Z) H) (ok : Generates (Copies r K) v) :
     ∃ code : (K → J) → H, ∀ i j, code i = code j → i = j := by
-  have good (i : K → J) := (ok (a ∘ i) (b ∘ i) (c ∘ i)).mp (fun x => inR (i x))
-  refine ⟨fun i => Classical.choose (good i),?_⟩
-  intro i j eq
-  have hi := Classical.choose_spec (good i)
-  have hj := Classical.choose_spec (good j)
-  change Classical.choose (good i) = Classical.choose (good j) at eq
-  rw [eq] at hi
-  funext x
-  exact separate (i x) (j x)
-    ((ok _ _ _).mpr ⟨_,hi.1,hj.2⟩ x) ((ok _ _ _).mpr ⟨_,hj.1,hi.2⟩ x)
-    ((ok _ _ _).mpr ⟨_,hi.1,hi.2.1,hj.2.2⟩ x) ((ok _ _ _).mpr ⟨_,hj.1,hj.2.1,hi.2.2⟩ x)
+  obtain ⟨code,inj,_⟩ := shared_rows a b c inR (fun i j h => separate i j
+    (h _ _ _ (.inl rfl) (.inr rfl) (.inr rfl)) (h _ _ _ (.inr rfl) (.inl rfl) (.inl rfl))
+    (h _ _ _ (.inl rfl) (.inl rfl) (.inr rfl)) (h _ _ _ (.inr rfl) (.inr rfl) (.inl rfl))) v ok
+  exact ⟨code,fun _ _ e => inj e⟩
 
 -- 左列按 A、B、C，中列按 F、N、T。第三列按 D、E、I、P、X。
 abbrev Triple := Bool × Bool × Bool

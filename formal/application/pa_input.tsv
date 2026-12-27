@@ -1,0 +1,330 @@
+# Zhu, Yan (2025). TCMEval-PA. figshare. https://doi.org/10.6084/m9.figshare.29651261.v3 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ 局部摘录与派生字段
+题号	选项	任务	明示单选	题干线索	药名短引	原名提示	原名有据	收录异制提示	收录异制有据	放宽异制提示	放宽异制有据
+1	ABCDE	其他任务	是								
+2	ABCDE	其他任务	未明								
+3	ABCDE	其他任务	未明								
+4	ABCDE	其他任务	未明		题干=炙甘草						
+5	ABCDE	其他任务	未明								
+6	ABCDE	其他任务	未明								
+7	ABCDE	配伍概念或其他	未明								
+8	ABCDE	配伍概念或其他	未明								
+9	ABCDE	不宜同用	未明	不宜与芒硝同用的							
+10	ABCDE	其他任务	未明								
+11	ABCDE	配伍概念或其他	未明								
+12	ABCDE	其他任务	未明								
+13	ABCDE	其他任务	未明								
+14	ABCDE	其他任务	未明								
+15	ABCDE	其他任务	未明								
+16	ABCDE	其他任务	未明								
+17	ABCDE	其他任务	未明								
+18	ABCDE	其他任务	是								
+19	ABCDE	其他任务	未明								
+20	ABCDE	其他任务	未明								
+21	ABCDE	其他任务	未明								
+22	ABCDE	其他任务	未明								
+23	ABCDE	其他任务	未明								
+24	ABCDE	其他任务	未明								
+25	ABCDE	其他任务	未明								
+26	ABCDE	其他任务	未明								
+27	ABCDE	其他任务	未明								
+28	ABCDE	其他任务	未明								
+29	ABCDE	其他任务	未明								
+30	ABCDE	配伍概念或其他	未明								
+31	ABCDE	其他任务	未明								
+32	ABCDE	其他任务	未明								
+33	ABCDE	其他任务	未明								
+34	ABCDE	其他任务	未明								
+35	ABCDE	配伍概念或其他	未明								
+36	ABCDE	配伍概念或其他	未明								
+37	ABCDE	其他任务	未明								
+38	ABCDE	其他任务	未明								
+39	ABCDE	其他任务	未明								
+40	ABCDE	其他任务	是								
+41	ABCDE	其他任务	是								
+42	ABCDE	其他任务	未明								
+43	ABCDE	其他任务	未明								
+44	ABCDE	其他任务	未明								
+45	ABCDE	其他任务	未明								
+46	ABCDE	其他任务	未明								
+47	ABCDE	其他任务	未明								
+48	ABCDE	其他任务	未明								
+49	ABCDE	其他任务	未明								
+50	ABCDE	其他任务	未明								
+51	ABCDE	其他任务	未明								
+52	ABCDE	其他任务	未明								
+53	ABCDE	其他任务	未明								
+54	ABCDE	另问十九畏	未明	十九畏	B=甘草|B=芫花						
+55	ABCDE	其他任务	未明								
+56	ABCDE	其他任务	未明								
+57	ABCDE	其他任务	未明								
+58	ABCDE	其他任务	未明								
+59	ABCDE	其他任务	未明								
+60	ABCDE	其他任务	未明								
+61	ABCDE	其他任务	未明								
+62	ABCDE	其他任务	未明		A=甘草						
+63	ABCDE	其他任务	未明								
+64	ABCDE	其他任务	未明								
+65	ABCDE	其他任务	未明								
+66	ABCDE	其他任务	未明								
+67	ABCDE	其他任务	未明								
+68	ABCDE	其他任务	未明								
+69	ABCDE	其他任务	未明								
+70	ABCDE	其他任务	未明								
+71	ABCDE	其他任务	未明								
+72	ABCDE	配伍概念或其他	未明								
+73	ABCDE	配伍概念或其他	未明								
+74	ABCDE	配伍概念或其他	未明								
+75	ABCDE	配伍概念或其他	未明								
+76	ABCDE	不宜同用	未明	附子不宜与贝母、半夏							
+77	ABCDE	不宜同用	未明	甘草不宜与同用	题干=甘草|D=甘遂|D=芫花	D		D		D	
+78	ABCDE	不宜同用	未明	藜芦不宜与人参、西洋							
+79	ABCDE	不宜同用	未明	不宜与巴豆同用的							
+80	ABCDE	不宜同用	未明	不宜与丁香同用的	E=甘草						
+81	ABCDE	不宜同用	未明	不宜与芒硝同用的	A=甘草						
+82	ABCDE	不宜同用	未明	不宜与肉桂官桂同	A=甘草						
+83	ABCDE	不宜同用	未明	不宜与狼毒同用的	E=芫花						
+84	ABCDE	其他任务	未明		E=甘草						
+85	ABCDE	其他任务	未明								
+86	ABCDE	不宜同用	未明	不宜与硫黄同用的							
+87	ABCDE	不宜同用	未明	不宜与水银同用的							
+88	ABCDE	不宜同用	未明	不宜与贝母同用的	C=甘草						
+89	ABCDE	不宜同用	未明	不宜与人参同用的	C=甘草						
+90	ABCDE	其他任务	未明								
+91	ABCDE	其他任务	未明								
+92	ABCDE	其他任务	是								
+93	ABCDE	其他任务	未明								
+94	ABCDE	其他任务	未明								
+95	ABCDE	其他任务	未明								
+96	ABCDE	配伍概念或其他	未明								
+97	ABCDE	其他任务	未明								
+98	ABCDE	其他任务	是								
+99	ABCDE	其他任务	未明								
+100	ABCDE	其他任务	未明								
+101	ABCDE	其他任务	未明								
+102	ABCDE	其他任务	未明								
+103	ABCDE	其他任务	未明								
+104	ABCDE	其他任务	未明								
+105	ABCDE	其他任务	未明								
+106	ABCDE	其他任务	未明								
+107	ABCDE	其他任务	未明								
+108	ABCDE	其他任务	未明								
+109	ABCDE	其他任务	未明								
+110	ABCDE	其他任务	未明								
+111	ABCDE	其他任务	未明								
+112	ABCDE	其他任务	未明								
+113	ABCDE	其他任务	未明								
+114	ABCDE	其他任务	未明								
+115	ABCDE	其他任务	未明								
+116	ABCDE	其他任务	未明								
+117	ABCDE	其他任务	未明								
+118	ABCDE	其他任务	未明								
+119	ABCDE	其他任务	未明								
+120	ABCDE	其他任务	未明								
+121	ABCDE	其他任务	未明								
+122	ABCDE	其他任务	未明								
+123	ABCDE	其他任务	未明								
+124	ABCDE	其他任务	未明								
+125	ABCDE	其他任务	未明								
+126	ABCDE	配伍概念或其他	未明								
+127	ABCDE	配伍概念或其他	未明								
+128	ABCDE	配伍概念或其他	未明								
+129	ABCDE	配伍概念或其他	未明								
+130	ABCDE	配伍概念或其他	未明								
+131	ABCDE	配伍概念或其他	未明								
+132	ABCDE	配伍概念或其他	未明								
+133	ABCDE	反向问法	未明	十八反	A=海藻|A=大戟|A=芫花|A=甘草						
+134	ABCDE	其他任务	未明								
+135	ABCDE	其他任务	未明		A=甘草						
+136	ABCDE	不宜同用	未明	不宜与附子合用的							
+137	ABCDE	不宜同用	未明	不宜与芒硝合用的							
+138	ABCDE	不宜同用	未明	不宜与丁香合用的							
+139	ABCDE	不宜同用	未明	不宜与肉桂合用的							
+140	ABCDE	其他任务	未明								
+141	ABCDE	其他任务	未明								
+142	ABCDE	其他任务	未明								
+143	ABCDE	其他任务	未明								
+144	ABCDE	其他任务	未明		B=甘草						
+145	ABCDE	另问十九畏	未明	十九畏							
+146	ABCDE	其他任务	未明								
+147	ABCDE	其他任务	未明								
+148	ABCDE	其他任务	未明								
+149	ABCDE	其他任务	未明								
+150	ABCDE	其他任务	未明								
+151	ABCDE	其他任务	未明								
+152	ABCDE	其他任务	未明								
+153	ABCDE	其他任务	未明								
+154	ABCDE	其他任务	未明								
+155	ABCDE	其他任务	未明								
+156	ABCDE	其他任务	未明								
+157	ABCDE	其他任务	未明								
+158	ABCDE	其他任务	未明								
+159	ABCDE	其他任务	未明								
+160	ABCDE	其他任务	未明								
+161	ABCDE	其他任务	未明								
+162	ABCDE	其他任务	未明								
+163	ABCDE	其他任务	未明								
+164	ABCDE	其他任务	未明								
+165	ABCDE	配伍概念或其他	未明								
+166	ABCDE	配伍概念或其他	未明								
+167	ABCDE	配伍概念或其他	未明								
+168	ABCDE	配伍概念或其他	未明								
+169	ABCDE	配伍概念或其他	未明								
+170	ABCDE	其他任务	未明								
+171	ABCDE	其他任务	未明								
+172	ABCDE	其他任务	未明								
+173	ABCDE	其他任务	未明								
+174	ABCDE	其他任务	未明								
+175	ABCDE	其他任务	未明								
+176	ABCDE	其他任务	未明								
+177	ABCDE	其他任务	未明								
+178	ABCDE	其他任务	未明								
+179	ABCDE	其他任务	未明								
+180	ABCDE	其他任务	未明								
+181	ABCDE	其他任务	未明								
+182	ABCDE	其他任务	未明								
+183	ABCDE	其他任务	未明								
+184	ABCDE	其他任务	未明								
+185	ABCDE	其他任务	未明								
+186	ABCDE	其他任务	未明								
+187	ABCDE	其他任务	未明								
+188	ABCDE	其他任务	未明								
+189	ABCDE	其他任务	未明								
+190	ABCDE	其他任务	未明								
+191	ABCDE	其他任务	未明								
+192	ABCDE	其他任务	未明								
+193	ABCDE	其他任务	未明								
+194	ABCDE	其他任务	未明								
+195	ABCDE	其他任务	未明								
+196	ABCDE	其他任务	未明								
+197	ABCDE	其他任务	未明								
+198	ABCDE	其他任务	未明								
+199	ABCDE	其他任务	未明								
+200	ABCDE	其他任务	未明								
+201	ABCDE	其他任务	未明								
+202	ABCDE	其他任务	未明								
+203	ABCD	不宜同用	未明	中药饮片不宜与藜芦同用 	B=甘草						
+204	ABCD	其他任务	未明								
+205	ABCD	其他任务	未明								
+206	ABCD	其他任务	未明								
+207	ABCD	其他任务	未明								
+208	ABCD	列举相反	未明	十八反	A=甘草|A=甘遂	A		A		A	
+209	ABCD	其他任务	未明								
+210	ABCD	其他任务	未明								
+211	ABCDE	其他任务	未明								
+212	ABCDE	其他任务	未明								
+213	ABCDE	其他任务	未明								
+214	ABCDE	其他任务	未明								
+215	ABCDE	其他任务	未明								
+216	ABCDE	其他任务	未明								
+217	ABCDE	其他任务	未明								
+218	ABCDE	其他任务	是								
+219	ABCDE	其他任务	未明								
+220	ABCDE	其他任务	未明								
+221	ABCDE	其他任务	未明								
+222	ABCDE	其他任务	未明								
+223	ABCDE	其他任务	未明								
+224	ABCDE	其他任务	未明								
+225	ABCDE	其他任务	未明								
+226	ABCDE	其他任务	未明								
+227	ABCDE	其他任务	未明								
+228	ABCDE	其他任务	未明								
+229	ABCDE	其他任务	未明								
+230	ABCDE	其他任务	未明								
+231	ABCDE	其他任务	未明								
+232	ABCDE	其他任务	未明								
+233	ABCDE	其他任务	未明								
+234	ABCDE	其他任务	未明								
+235	ABCDE	其他任务	未明								
+236	ABCDE	其他任务	未明								
+237	ABCDE	其他任务	未明								
+238	ABCDE	其他任务	未明								
+239	ABCDE	其他任务	未明								
+240	ABCDE	其他任务	未明								
+241	ABCDE	其他任务	未明								
+242	ABCDE	其他任务	未明								
+243	ABCDE	其他任务	未明								
+244	ABCDE	其他任务	未明								
+245	ABCDE	重复药位	未明	重复用药	A=既开生黄芪又开炒黄芪|B=黄芪与党参并用|C=连用黄芪与黄芪注射液|D=黄芪与黄精并用|E=分早晚各服一次黄芪					A	
+246	ABCDE	重复管理或概念	未明								
+247	ABCDE	重复管理或概念	未明								
+248	ABCDE	重复管理或概念	未明								
+249	ABCDE	其他任务	未明								
+250	ABCDE	其他任务	未明								
+251	ABCDE	其他任务	未明								
+252	ABCDE	其他任务	未明								
+253	ABCDE	其他任务	未明								
+254	ABCDE	其他任务	未明								
+255	ABCDE	其他任务	未明								
+256	ABCDE	其他任务	未明								
+257	ABCDE	其他任务	未明								
+258	ABCD	其他任务	未明								
+259	ABCD	其他任务	未明								
+260	ABCD	其他任务	未明								
+261	ABCD	其他任务	未明								
+262	ABCD	其他任务	未明								
+263	ABCD	其他任务	未明								
+264	ABCD	其他任务	未明								
+265	ABCD	其他任务	未明								
+266	ABCDE	其他任务	未明								
+267	ABCDE	其他任务	未明								
+268	ABCDE	其他任务	未明								
+269	ABCDE	其他任务	未明								
+270	ABCDE	其他任务	未明								
+271	ABCDE	其他任务	未明								
+272	ABCDE	其他任务	未明								
+273	ABCDE	其他任务	未明								
+274	ABCDE	其他任务	未明								
+275	ABCDE	其他任务	未明		A=炙甘草						
+276	ABCDE	其他任务	未明								
+277	ABCDE	反向问法	未明	十八反	B=甘草|B=甘遂|B=大戟|B=芫花|E=海藻|E=甘草						
+278	ABCDE	其他任务	未明								
+279	ABCDE	其他任务	未明								
+280	ABCDE	其他任务	未明								
+281	ABCDE	其他任务	未明		A=甘草						
+282	ABCDE	其他任务	未明								
+283	ABCDE	其他任务	未明								
+284	ABCDE	其他任务	未明								
+285	ABCDE	其他任务	未明								
+286	ABCDE	其他任务	未明								
+287	ABCDE	其他任务	未明								
+288	ABCDE	其他任务	未明								
+289	ABCDE	其他任务	未明								
+290	ABCDE	其他任务	未明								
+291	ABCDE	其他任务	未明								
+292	ABCDE	中西不宜合用	未明								
+293	ABCDE	其他任务	未明		A=甘草						
+294	ABCDE	中西不宜合用	未明								
+295	ABCDE	中西不宜合用	未明								
+296	ABCDE	其他任务	未明								
+297	ABCDE	其他任务	未明								
+298	ABCDE	其他任务	未明								
+299	ABCDE	其他任务	未明								
+300	ABCDE	其他任务	未明								
+301	ABCDE	其他任务	未明								
+302	ABCDE	其他任务	未明								
+303	ABCDE	其他任务	未明								
+304	ABCDE	其他任务	未明								
+305	ABCDE	其他任务	未明								
+306	ABCDE	其他任务	未明								
+307	ABCDE	其他任务	未明								
+308	ABCDE	其他任务	未明								
+309	ABCDE	其他任务	未明								
+310	ABCDE	其他任务	未明								
+311	ABCDE	其他任务	未明								
+312	ABCDE	其他任务	未明								
+313	ABCDE	其他任务	未明								
+314	ABCDE	其他任务	未明		题干=生甘遂						
+315	ABCDE	其他任务	未明								
+316	ABCDE	其他任务	未明								
+317	ABCDE	其他任务	未明								
+318	ABCDE	其他任务	未明								
+319	ABCDE	其他任务	未明								
+320	ABCDE	其他任务	未明								
+321	ABCDE	其他任务	未明								
+322	ABCDE	其他任务	未明								
+323	ABCDE	其他任务	未明								
+324	ABCDE	其他任务	未明		题干=红大戟						
+325	ABCDE	其他任务	未明								
+326	ABCDE	其他任务	未明								
+327	ABCDE	其他任务	未明								
+328	ABCDE	其他任务	是								

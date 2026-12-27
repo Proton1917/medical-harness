@@ -1,0 +1,8 @@
+{
+  "path": "formal/application/modern_textbook.json",
+  "columns": {
+    "method": {"field": "method", "split": "，、。"},
+    "formula": {"field": "formula"},
+    "members": {"field": "members"}
+  }
+}

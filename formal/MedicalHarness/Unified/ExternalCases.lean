@@ -1,4 +1,5 @@
 import MedicalHarness.Global.PulseRegions
+import MedicalHarness.Unified.Core
 
 /-! 医案的几种记录精度。引用、说话者和逐段判读见《脉证医案的独立对照》。
     沿用脉名试验的外延和 H1 至 H8，不以给药事实替代许可。 -/
@@ -141,7 +142,7 @@ theorem group_fit (l a b c : Nat) :
     unfold Bounds at h
     omega
   intro h
-  obtain ⟨xs,ct⟩ := fill_zero l a b c (by unfold Bounds; omega)
+  obtain ⟨xs,ct⟩ := (exact_counts l a b c 0).mpr (by unfold Bounds; omega)
   obtain ⟨m,rep,h'⟩ := representable xs ct.2.2.2.2
   exact ⟨xs,0,m,ct,rep,h'⟩
 
@@ -258,7 +259,7 @@ theorem three_cases (r : Options) :
     这里的键只定所见或立场的归属，不决定谁对。 -/
 theorem separated_reports (u v : Ω) :
     (∃ read : Region Ω, read u ∧ ¬read v) ↔ u ≠ v := by
-  exact ⟨fun ⟨_,p,n⟩ e => n (e ▸ p),fun d => ⟨fun x => x ≠ v,d,fun h => h rfl⟩⟩
+  simpa using Core.signed (· = u) (· = v) id
 
 /-- 第十五案三个同病者。输出只问书面选方是否去掉麻黄，非汗法许可。
     两名无汗者未去，一名有汗者去。 -/
@@ -279,9 +280,12 @@ theorem missing_judgment (x : Ω) (e : Evidence Ω) (forced : Region Ω)
   · rintro ⟨_,z,h,k⟩ a
     exact k (h.2 x a)
   intro a
-  exact ⟨⟨fun i => ¬e.negative i,⟨⟨fun i p n => ok i n p,fun _ h k => k h⟩,
-      fun i p n => cross i n p⟩,neg⟩,
-    ⟨fun i => e.positive i ∨ forced i,⟨⟨fun _ => Or.inl,fun i n p =>
-      p.elim (ok i n) (cross i n)⟩,fun _ => Or.inr⟩,fun p => p.elim pos a⟩⟩
+  let total : Evidence Ω := ⟨fun i => e.positive i ∨ forced i,e.negative⟩
+  have fits : (fun y => e.Fits y ∧ Included forced y) = total.Fits := by
+    funext y
+    simp [Evidence.Fits,total,Included,or_imp,forall_and,and_left_comm,and_comm]
+  rw [fits]
+  exact silence total (fun i n p => p.elim (ok i n) (cross i n))
+    (fun p => p.elim pos a) neg
 
 end MedicalHarness.Unified.ExternalCases

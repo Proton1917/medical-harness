@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 import unified_calendar as calendar
-from unified_courses import count_maps, lingshu, nanjing, require, suwen
+from unified_courses import DAYS, NORMAL, count_maps, lingshu, nanjing, require, suwen
 
 FORMAL = Path(__file__).resolve().parents[1]
 CORPUS = FORMAL.parent / "corpus"
@@ -132,26 +132,59 @@ def year_search(sw):
           "误取", sorted(set(fallible) - actual), "。")
 
 
+def course_pairs(sw, signs, events):
+    """按 X18 以起病处对读三段日数、末候和冬夏时称。肾组夏时保留两读。"""
+    def timing(row):
+        days = [DAYS[d] for d in re.findall(r"[。，]([一二三五六十])日", row)]
+        end = re.search(r"死[。，]冬([^，]+)，夏([^。]+)。", row)
+        require(len(days) == 4 and end, row)
+        return days, end[1].translate(NORMAL), end[2]
+
+    left = dict(zip(signs, map(timing, sw[1319:1326])))
+    right = dict(zip(events, map(timing, sw[2545].split("病先發於")[1:])))
+    original, adopted = set(), set()
+    for source, (days, winter, summer) in left.items():
+        gaps, cold, hot = right[source]
+        require(days[:3] == gaps[:3], ("三段日数", source, days, gaps))
+        if source == "胃":
+            require((days[3], gaps[3], winter, cold) == (6, 2, "夜半后", "夜半"), "胃组末候与冬时")
+        if hot == "蚤食":
+            hot = "早食"
+        require(summer == hot or (source, summer, hot) == ("肾", "晏晡", "早晡"), ("夏时", source))
+        if days == gaps and winter == cold:
+            adopted.add(source)
+            if summer == hot:
+                original.add(source)
+    require(original == signs.keys() - {"胃", "肾"} and adopted == signs.keys() - {"胃"},
+            ("两读合段", original, adopted))
+    return original, adopted
+
+
 def course_search(sw, law):
     _, signs = suwen(sw)
     _, events = lingshu(sw[2545])
     views = count_maps(events, law)
     require(len(views) == 8 and signs.keys() == events.keys(), "病传路径与归属")
+    original, adopted = course_pairs(sw, signs, events)
     answers = {}
     for view in views:
         bits = view["胃"] == "肾", view["膂膀胱"] == "心", view["膀胱"] == "肾"
-        cells = []
+        cells, raw, meanings = [], [], {}
         for source, visits in events.items():
-            if source == "胃":  # 整段含末候与冬夏时刻的旧对读，不取胃组。
-                continue
             now, path = 0, [(0, view[source])]
-            for delay, place in visits:
+            for phrase, (delay, place) in zip(signs[source], visits):
+                require(meanings.setdefault(phrase, view[place]) == view[place], ("候位不一", phrase))
                 now += delay
                 if path[-1][1] != view[place]:
                     path.append((now, view[place]))
+            if source not in adopted:
+                continue
             for (_, x), (t, y), (u, z) in zip(path, path[1:], path[2:]):
                 require(law[x] == y and law[y] == z, path)
                 cells.append((SIMPLE.index(y), u-t))
+                if source in original:
+                    raw.append(cells[-1])
+        require(raw == cells, ("肾组夏时两读下的三脏日数", bits))
         require([d for i, d in cells if i == 0] == [5, 1], cells)
         answers[bits] = set(cells)
         a = (2, 5) in cells

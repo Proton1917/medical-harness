@@ -1,0 +1,222 @@
+{
+  "Bensoussan1998": {
+    "doi": "10.1001/jama.280.18.1585",
+    "review": "10.1002/14651858.CD004116.pub2",
+    "arms": [
+      "个体方",
+      "固定方",
+      "安慰剂"
+    ],
+    "n": [
+      38,
+      43,
+      35
+    ],
+    "1.1": [
+      18,
+      29,
+      11
+    ],
+    "1.2": [
+      15,
+      29,
+      9
+    ],
+    "RR1.1": [
+      "1.51",
+      "2.15"
+    ],
+    "RR1.2": [
+      "1.54",
+      "2.62"
+    ],
+    "1.14_end_n": [
+      29,
+      38,
+      32
+    ],
+    "1.14_end_mean": [
+      "103",
+      "106.1",
+      "150"
+    ],
+    "1.14_follow_n": [
+      24,
+      35,
+      18
+    ],
+    "1.14_follow_mean": [
+      "99.4",
+      "132.6",
+      "155.7"
+    ]
+  },
+  "NCT00741936": {
+    "doi": "10.1038/ajg.2010.305",
+    "arms": [
+      "麻子仁丸",
+      "安慰剂"
+    ],
+    "screened": 456,
+    "flow": {
+      "STARTED": [
+        60,
+        60
+      ],
+      "COMPLETED": [
+        51,
+        52
+      ],
+      "NOT COMPLETED": [
+        9,
+        8
+      ]
+    },
+    "withdrawals": {
+      "Lost to Follow-up": [
+        1,
+        1
+      ],
+      "Adverse Event": [
+        3,
+        4
+      ],
+      "Pregnancy": [
+        0,
+        1
+      ],
+      "Protocol Violation": [
+        2,
+        0
+      ],
+      "Lack of Efficacy": [
+        0,
+        2
+      ],
+      "Low compliance": [
+        3,
+        0
+      ]
+    },
+    "responder": {
+      "End of follow up (wk18)": {
+        "Responder": [
+          18,
+          9
+        ],
+        "Non-responder": [
+          42,
+          51
+        ]
+      },
+      "End of treatment (wk10)": {
+        "Responder": [
+          26,
+          5
+        ],
+        "Non-responder": [
+          34,
+          55
+        ]
+      }
+    },
+    "percent": [
+      [
+        "43.3",
+        "8.3"
+      ],
+      [
+        "30.0",
+        "15.0"
+      ]
+    ],
+    "safety_period": "Within the whole 18 weeks study period",
+    "safety": {
+      "seriousNumAffected": [
+        0,
+        0
+      ],
+      "seriousNumAtRisk": [
+        60,
+        60
+      ],
+      "otherNumAffected": [
+        11,
+        7
+      ],
+      "otherNumAtRisk": [
+        60,
+        60
+      ]
+    },
+    "events": {
+      "Abdominal pain / cramping or bloating": [
+        8,
+        2
+      ],
+      "nausea or stomach discomfort": [
+        4,
+        4
+      ],
+      "diarrhea and passing of gas": [
+        1,
+        0
+      ],
+      "dizziness or headache": [
+        1,
+        2
+      ],
+      "palpitations and trembling hands": [
+        0,
+        1
+      ],
+      "difficulty in micturition": [
+        1,
+        0
+      ],
+      "aggravation of rhinitis symptoms": [
+        1,
+        0
+      ],
+      "skin itching": [
+        0,
+        1
+      ]
+    }
+  },
+  "NCT01695850": {
+    "doi": "10.1016/j.cgh.2018.04.005",
+    "protocol": "10.1186/1745-6215-14-366",
+    "arms": [
+      "麻子仁丸",
+      "番泻叶",
+      "安慰剂"
+    ],
+    "randomized": 291,
+    "planned_n": [
+      97,
+      97,
+      97
+    ],
+    "percent": [
+      [
+        "68",
+        "57.7",
+        "33.0"
+      ],
+      [
+        "47.4",
+        "20.6",
+        "17.5"
+      ]
+    ],
+    "raw_g_sachet": {
+      "火麻仁": "10.8",
+      "大黄": "5.4",
+      "苦杏仁": "5.4",
+      "白芍": "2.7",
+      "厚朴": "3.3",
+      "枳实": "2.7"
+    }
+  }
+}

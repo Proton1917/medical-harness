@@ -54,7 +54,7 @@ def sources(doc, p, active):
 def enters(row, v, wind_cold):
     # 按文稿序号 1 至 15 复写共享三列，私有各列可实现性由 Standard.realize 给出。
     fever, chill, thirst = (a > 0 for a in v[:3])
-    return ((row not in (1, 2, 3, 4, 6, 8, 14, 15) or fever)
+    return ((row not in (1, 2, 3, 4, 6, 7, 8, 14, 15) or fever)
             and (row != 15 or chill)
             and (row != 4 or not wind_cold or chill)
             and (row not in (8, 12) or thirst))
@@ -97,6 +97,8 @@ def check(p, fixed, shared, force_chill):
         require(CLASS_CHILL in m and (COLD in m) == c and (WARM in m) == w, ("见证改变", v))
         counts["伤寒" if c else "温病" if w else "均未触发"] += 1
         for wind in (False, True):
+            # 合并不同观察后的配对总数无法检出漏项。第 7 行不能用既往发热代替本诊发热。
+            require(enters(7, v, wind) == f, ("疫毒闭肺证的本诊发热条件不符", v))
             for vec in VECTORS:
                 if all(enters(row, v, wind) for row in vec):
                     support[wind].add((vec, c, w))

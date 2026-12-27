@@ -15,13 +15,8 @@ theorem namedSchedules :
 
 /-- 以换齿岁数校准，所有允许解释在其余三个位置上都相同。 -/
 theorem identify (a b : Nat) :
-    (schedule a).2.1 = (schedule b).2.1 ↔ schedule a = schedule b := by
-  constructor
-  · intro h
-    change a = b at h
-    rw [h]
-  · intro h
-    rw [h]
+    (schedule a).2.1 = (schedule b).2.1 ↔ schedule a = schedule b :=
+  ⟨congrArg schedule, congrArg (fun s : Schedule => s.2.1)⟩
 
 theorem noSingleCalendar :
     ¬ ∃ k, (schedule k).2.1 = 7 ∧ (schedule k).2.1 = 8 := by
@@ -111,12 +106,11 @@ def sharedMargin (extra : Nat) :=
   ∀ k : Nat, k = 7 ∨ k = 8 → ∃ day : Nat, 1 ≤ day ∧ day ≤ (k+1)*31 + extra ∧ 320 < day
 
 theorem marginExact (extra : Nat) : sharedMargin extra ↔ 73 ≤ extra := by
+  simp only [sharedMargin, overlap]
   constructor
   · intro h
-    obtain ⟨d, _, up, lo⟩ := h 7 (.inl rfl)
+    have := h 7 (.inl rfl)
     omega
-  · intro h k hk
-    refine ⟨321, by decide, ?_, by decide⟩
-    omega
+  · intro h k hk; omega
 
 end MedicalHarness.Unified.Population

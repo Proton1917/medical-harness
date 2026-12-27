@@ -1,0 +1,13 @@
+{
+  "alignment":"exact",
+  "weight":{"name":1,"properties":1,"effects":1,"indications":1},
+  "columns":{
+    "name":{"kind":"identity"},
+    "properties":{"kind":"product","fields":["flavour","nature"]},
+    "effects":{"kind":"term","predicate":"effect","details":["action","target"]},
+    "indications":{"kind":"term","predicate":"indication","details":[]}
+  },
+  "role":"member",
+  "mode":"陈述",
+  "missing":"未映射的药位在该块保留独立的原名坐标，只有同一原名才重合。另列只取有据坐标的读数。"
+}

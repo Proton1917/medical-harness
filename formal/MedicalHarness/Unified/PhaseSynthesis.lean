@@ -198,7 +198,12 @@ theorem derive (f : Map5) (e : agreesWith NJ53.overcomes f) :
     agreesWith NJ53.nourishes (f ∘ f ∘ f) ∧ (∀ i, f (f i) = threat 1 i) ∧
     ∀ i, f (f (f (f i))) = threat 2 i := by
   rw [(no_unseen_edges _).mp e]
-  exact ⟨by unfold agreesWith; decide, by decide, by decide⟩
+  refine ⟨?_,fun i => (powers i).2.2.1,fun i =>
+    ((powers (Controls i)).2.1).trans (powers i).2.2.2⟩
+  intro i
+  change _ = some (organ (Controls (Controls (Controls i))))
+  rw [(powers i).2.1]
+  exact basis.2.2.2.2.1 i
 
 def letters (i : Site) :=
   (YearReading.stem[stem false i]?.getD "") ++ (YearReading.stem[stem true i]?.getD "")
@@ -295,15 +300,13 @@ theorem conservative :
 theorem least_interface {A : Type} (left : A → Site → Prop) (right : A → Site → Site → Prop)
     (exactly : ∀ u v w, Joint u v w ↔ ∃ a, left a u ∧ right a v w) :
     ∃ encode : Site → A, ∀ i j, encode i = encode j → i = j := by
-  have point : ∀ i, ∃ a, left a i ∧ right a (Generates i) (Controls i) :=
-    fun i => (exactly ..).mp ((joint_iff ..).mpr ⟨rfl,rfl⟩)
-  let f := fun i => Classical.choose (point i)
-  refine ⟨f,fun i j h => ?_⟩
-  have li : left (f i) i := (Classical.choose_spec (point i)).1
-  have rj : right (f j) (Generates j) (Controls j) := (Classical.choose_spec (point j)).2
-  rw [h] at li
-  have e := (joint_iff ..).mp ((exactly ..).mpr ⟨_,li,rj⟩)
-  exact (by decide : ∀ i j, Generates j = Generates i → i = j) _ _ e.1
+  let fits (i : Site) (a : A) := left a i ∧ right a (Generates i) (Controls i)
+  have live : ∀ i, ∃ a, fits i a := fun i => (exactly ..).mp ((joint_iff ..).mpr ⟨rfl,rfl⟩)
+  obtain ⟨f,inj,_⟩ := Core.matching fits live (by
+    intro i j a h k
+    have e := (joint_iff ..).mp ((exactly ..).mpr ⟨a,h.1,k.2⟩)
+    exact (by decide : ∀ i j, Generates j = Generates i → i = j) _ _ e.1)
+  exact ⟨f,fun _ _ e => inj e⟩
 
 namespace Years
 
@@ -467,18 +470,18 @@ def accepts (c s : Prop) (h : Histories) :=
 /-- 在脾旺例外已独立给定时，每份可行旧响应都能扩充，不用根据结局改变动作词义。 -/
 theorem extension (c s : Prop) (r : Response Liver.Act) :
     (∃ h, accepts c s h ∧ Liver.project h = r) ↔ ¬(c ∧ s) ∧ Liver.Initial r ∧ Law r := by
+  -- 关闭首日必传和首日未入，只取已证的处置条件，再放回任意累计响应。
+  have advice := Five.coexist (fun _ => none) c s False False
   constructor
-  · rintro ⟨h,⟨j,e,y⟩,eq⟩
-    obtain ⟨⟨_,b,u,v⟩,a⟩ := (Liver.exact_advice none j c s r).mpr ⟨h,y,eq⟩
-    exact ⟨fun k => b e (v k.2 (u k.1 nanjing_model.2.1)),a⟩
+  · rintro ⟨h,a,rfl⟩
+    have k := (advice.mp ⟨h,a,False.elim,False.elim⟩).1
+    obtain ⟨j,_,y⟩ := a
+    exact ⟨k,((Liver.exact_advice none j c s _).mpr ⟨h,y,rfl⟩).2⟩
   · rintro ⟨k,x⟩
-    let j : JinAdvice := ⟨True,True,True,fun a => a = fortifySpleen ∧ c⟩
-    have e : Prevention.Exception j := ⟨trivial,trivial,trivial⟩
-    have v : supplementSpleen ≠ fortifySpleen := by decide
-    have a : Liver.Advice j c s := ⟨fun z => (z e).elim,fun _ b => v b.1,
-      fun q _ => ⟨rfl,q⟩,fun q b => (k ⟨b.2,q⟩).elim⟩
-    obtain ⟨h,y,z⟩ := (Liver.exact_advice none j c s r).mp ⟨a,x⟩
-    exact ⟨h,⟨j,e,y⟩,z⟩
+    obtain ⟨h,⟨j,e,y⟩,_⟩ := advice.mpr ⟨k,fun z => z.1⟩
+    have a := ((Liver.exact_advice none j c s _).mpr ⟨h,y,rfl⟩).1
+    obtain ⟨g,b,eq⟩ := (Liver.exact_advice none j c s r).mp ⟨a,x⟩
+    exact ⟨g,⟨j,e,b⟩,eq⟩
 
 /-- 可有任意多个安排。若到较早发病日为止的行动前缀相同，则首次入脾日相同。 -/
 def Compatible (p n : Report) :=
@@ -510,9 +513,12 @@ theorem realizing (p n : Report) (h : Compatible p n) :
 
 theorem schedule (p n : Report) (c s : Prop) :
     (∃ h, accepts c s h ∧ marked p n (Liver.project h)) ↔ ¬(c ∧ s) ∧ Compatible p n := by
+  have exactHistory : Global.ExactProjection
+      (fun r : Response Liver.Act => ¬(c ∧ s) ∧ Liver.Initial r ∧ Law r)
+      (accepts c s) Liver.project := fun r => (extension c s r).symm
+  refine (Global.projection_reachable exactHistory (marked p n)).symm.trans ?_
   constructor
-  · rintro ⟨h,j,yes,no⟩
-    obtain ⟨k,a,l⟩ := (extension ..).mp ⟨h,j,rfl⟩
+  · rintro ⟨r,⟨k,a,l⟩,yes,no⟩
     refine ⟨k,fun u d b => ?_⟩
     have hit := (yes u d b d).mpr (Nat.le_refl d)
     refine ⟨Nat.lt_of_not_ge fun z => a u ((yes u d b 0).mpr z),?_,?_⟩
@@ -522,8 +528,7 @@ theorem schedule (p n : Report) (c s : Prop) :
     · exact fun v t f g => no v t f (l _ _ g hit)
   · rintro ⟨k,b⟩
     obtain ⟨z,a⟩ := realizing p n b
-    obtain ⟨h,j,g⟩ := (extension c s _).mpr ⟨k,z⟩
-    exact ⟨h,j,g.symm ▸ a⟩
+    exact ⟨_,⟨k,z⟩,a⟩
 
 /-- u 上指定首达日，v 上另给阻断窗。预断时点沿用原试验，是否必在一日内到达另设。 -/
 def scenario (u v : Plan) (d w : Nat) (c s certain block : Prop) :=
@@ -593,24 +598,28 @@ def fromLung (u : Plan) (w : Nat) (c s z b : Prop) (d : Nat) :=
   (∃ r ∈ outgoing 0, inbound 0 r ∧ r.site = organ (Controls 0) ∧ r.gap = d) ∧
     scenario u u d w c s z b
 
+private theorem prior_days (d : Nat) :
+    (∃ r ∈ outgoing 0, inbound 0 r ∧ r.site = organ (Controls 0) ∧ r.gap = d) ↔
+      d = 1 ∨ d = 5 := by
+  have sites : ∀ r ∈ outgoing 0, r.site = organ (Controls 0) := by
+    rw [timings.1]
+    simp only [List.mem_cons,List.not_mem_nil,or_false]
+    rintro _ (rfl|rfl|rfl) <;> rfl
+  have gaps : d ∈ ((outgoing 0).filter (inbound 0)).map Visit.gap ↔ d = 1 ∨ d = 5 := by
+    rw [timings.2.1]
+    simp [or_comm]
+  rw [← gaps,List.mem_map]
+  constructor
+  · rintro ⟨r,m,i,_,e⟩
+    exact ⟨r,List.mem_filter.mpr ⟨m,i⟩,e⟩
+  · rintro ⟨r,h,e⟩
+    obtain ⟨m,i⟩ := List.mem_filter.mp h
+    exact ⟨r,m,i,sites r m,e⟩
+
 theorem possible_days (u : Plan) (w : Nat) (c s z b : Prop) (d : Nat) :
     fromLung u w c s z b d ↔
       ¬(c ∧ s) ∧ ((d = 1 ∧ (b → w = 0)) ∨ (d = 5 ∧ ¬z ∧ (b → w < 5))) := by
-  have paths : (outgoing 0).filter (inbound 0) =
-      [⟨"心","肝",5,"閉塞不通，身痛體重","脾"⟩,⟨"肺","肝",1,"身重體痛","脾"⟩] := by decide
-  have options : (∃ r ∈ outgoing 0, inbound 0 r ∧ r.site = organ (Controls 0) ∧ r.gap = d) ↔
-      d = 1 ∨ d = 5 := by
-    have h : ∀ r, r ∈ outgoing 0 ∧ inbound 0 r ↔
-        r ∈ (outgoing 0).filter (inbound 0) := fun _ => List.mem_filter.symm
-    simp only [← and_assoc, h, paths, List.mem_cons,List.not_mem_nil,or_false]
-    constructor
-    · rintro ⟨r,⟨rfl|rfl,_⟩,rfl⟩
-      · exact .inr rfl
-      · exact .inl rfl
-    · rintro (rfl|rfl)
-      · exact ⟨_,⟨.inr rfl,rfl⟩,rfl⟩
-      · exact ⟨_,⟨.inl rfl,rfl⟩,rfl⟩
-  rw [fromLung,options,same_course]
+  rw [fromLung,prior_days,same_course]
   constructor
   · rintro ⟨rfl|rfl,a,_,k,l⟩
     · exact ⟨a,.inl ⟨rfl,fun t => by have := l t; omega⟩⟩
@@ -753,54 +762,42 @@ theorem tests (x : Choice) :
   revert a b c
   decide
 
-private theorem force (ask : Key → Prop) (h : identifies ask)
-    (x y : Choice) (ne : x ≠ y) (k : Key) (u : List Key)
-    (a : fields (expected x) = u) (b : fields (expected y) = u ++ [k]) : ask k := by
-  apply Classical.byContradiction
-  intro n
-  apply ne
-  apply h
-  intro w e
-  have m : k ≠ w := fun eq => n (eq.symm ▸ e)
-  simp [asks,a,b,Ne.symm m]
-
-/-- 对所有固定提问集合的必要充分条件，包含关系下恰两组极小解。 -/
+/-- 每个有效问法只读取四格之一，痞气八日与痞气五日互为反答。
+    其余格的值可由原表确定，与三处归类无关。 -/
 theorem stationary (ask : Key → Prop) :
     identifies ask ↔ (ask (2,5) ∨ ask (2,8)) ∧ ask (4,3) ∧ ask (4,5) ∧ ask (4,1) := by
-  constructor
-  · intro h
-    refine ⟨?_,force ask h (false,false,true) (false,true,true) (by decide) _
-      [(0,5),(0,1),(2,8),(3,3)] rfl rfl,
-      force ask h (true,false,true) (true,true,true) (by decide) _
-      [(0,5),(0,1),(2,5),(2,5),(3,3)] rfl rfl,
-      force ask h (false,false,true) (false,false,false) (by decide) _
-      [(0,5),(0,1),(2,8),(3,3)] rfl rfl⟩
-    apply Classical.byContradiction
-    intro n
-    apply (by decide : (false,false,true) ≠ (true,false,true))
-    apply h
-    intro k e
-    have a : (2,5) ≠ k := fun eq => n (.inl (eq.symm ▸ e))
-    have b : (2,8) ≠ k := fun eq => n (.inr (eq.symm ▸ e))
-    have l : fields (expected (false,false,true)) = [(0,5),(0,1),(2,8),(3,3)] := rfl
-    have r : fields (expected (true,false,true)) = [(0,5),(0,1),(2,5),(2,5),(3,3)] := rfl
-    simp [asks,l,r,Ne.symm a,Ne.symm b]
-  · rintro ⟨a,b,c,d⟩ x y e
-    have i : x.1 = y.1 := by
-      rcases a with a|a
-      · simpa only [(tests x).1,(tests y).1] using e _ a
-      · simpa [(tests x).2.1,(tests y).2.1] using e _ a
-    have j : x.2.2 = y.2.2 := by
-      simpa [(tests x).2.2.2.2,(tests y).2.2.2.2] using e _ d
-    have p := e _ b
-    have q := e _ c
-    rw [(tests x).2.2.1,(tests y).2.2.1,i] at p
-    rw [(tests x).2.2.2.1,(tests y).2.2.2.1,i] at q
-    have g : x.2.1 = y.2.1 := by
-      cases t : y.1
-      · simpa [t] using p
-      · simpa [t] using q
-    exact Prod.ext i (Prod.ext g j)
+  let key : Fin 4 → Key
+    | 0 => (2,5) | 1 => (4,3) | 2 => (4,5) | 3 => (4,1)
+  let read (x : Choice) (i : Fin 4) := asks x (key i)
+  let keep (i : Fin 4) := ask (key i) ∨ i = 0 ∧ ask (2,8)
+  have visible (x y : Choice) : (∀ k, ask k → asks x k = asks y k) ↔
+      ∀ i, keep i → read x i = read y i := by
+    have switch : asks x (2,8) = asks y (2,8) ↔ asks x (2,5) = asks y (2,5) := by
+      simp [(tests x).1,(tests y).1,(tests x).2.1,(tests y).2.1]
+    constructor
+    · rintro e i (h|⟨rfl,h⟩)
+      · exact e _ h
+      · exact switch.mp (e _ h)
+    · intro e k h
+      by_cases a : k = (2,8)
+      · subst k
+        exact switch.mpr (e 0 (.inr ⟨rfl,h⟩))
+      by_cases b : ∃ i, k = key i
+      · obtain ⟨i,rfl⟩ := b
+        exact e i (.inl h)
+      have common : ∀ a b c, ∀ j ∈ fields (expected (a,b,c)),
+          j ≠ (2,8) → (∀ i, j ≠ key i) → ∀ r s t, asks (r,s,t) j = true := by decide
+      have fixed (z w : Choice) (hit : asks z k) : asks w k :=
+        common z.1 z.2.1 z.2.2 k (List.contains_iff_mem.mp hit) a
+          (fun i eq => b ⟨i,eq⟩) w.1 w.2.1 w.2.2
+      exact Bool.eq_iff_iff.mpr ⟨fixed x y,fixed y x⟩
+  have full : ∀ x y, (∀ i, read x i = read y i) → x = y := by
+    simp only [Prod.forall]
+    decide
+  have criterion := sampled_iff read id keep (fun _ _ h => full _ _ (congrFun h))
+    (by simp only [Prod.exists]; decide)
+  simp only [identifies,visible]
+  simpa [Fin.forall_fin_succ,keep,key] using criterion
 
 /-- 先问痞气对应的五日格，再据答复选择贲豚对应的三日或五日格。 -/
 def adaptive (xs : List (List Nat)) : Choice :=
@@ -867,14 +864,8 @@ theorem liver_window (f : Map5) (law : agreesWith NJ53.overcomes f)
     rw [eq,asks,List.contains_iff_mem]
     cases i <;> cases j <;> cases k <;>
       simp [fields,expected,ring,List.zip,or_comm]
-  rw [show "戊己" = letters 2 from rfl, inverse_lookup _ law _ fix w,column0, same_course]
-  constructor
-  · rintro ⟨rfl|rfl,h,_,q,l⟩
-    · exact ⟨h,.inl ⟨rfl,fun x => by have := l x; omega⟩⟩
-    · exact ⟨h,.inr ⟨rfl,fun x => by have := q x; omega,l⟩⟩
-  · rintro ⟨h,⟨rfl,l⟩|⟨rfl,n,l⟩⟩
-    · exact ⟨.inl rfl,h,by decide,fun _ => Nat.le_refl _,fun x => by rw [l x]; decide⟩
-    · exact ⟨.inr rfl,h,by decide,fun x => (n x).elim,l⟩
+  rw [show "戊己" = letters 2 from rfl, inverse_lookup _ law _ fix w,column0,
+    ← possible_days u t c s z b d,fromLung,prior_days]
 
 theorem preserve (f : Map5) (law : agreesWith NJ53.overcomes f)
     (π : String → String) (fix : fixed π) (w : weak NJ53.overcomes π)
@@ -1097,12 +1088,12 @@ theorem scope_iff (p : Process) (h : Common p) (s t x d : Prop) :
 theorem image (w : Positions) (y : Layers) (s t x d : Prop) :
     (∃ p, Common p ∧ places p = w ∧ layers p = y ∧ joined p s t x d) ↔
     (Located w ∧ Phased y ∧ Link w y) ∧ (s ∧ t ∧ x ∧ d → ∀ u, ¬y.ying u) := by
-  constructor
-  · rintro ⟨p,h,rfl,rfl,k⟩
-    exact ⟨(joint_image ..).mp ⟨p,h,rfl,rfl⟩,(scope_iff p h ..).mp k⟩
-  · rintro ⟨base,k⟩
-    obtain ⟨p,h,rfl,rfl⟩ := (joint_image ..).mpr base
-    exact ⟨p,h,rfl,rfl,(scope_iff p h ..).mpr k⟩
+  refine Iff.trans ?_ (Core.restrict histories
+    (fun z => s ∧ t ∧ x ∧ d → ∀ u, ¬z.2.ying u) (w,y)).symm
+  apply exists_congr
+  intro p
+  simp only [Prod.mk.injEq,and_assoc]
+  exact and_congr_right fun h => by rw [scope_iff p h,←and_assoc,and_comm]
 
 /-- 不限定总时长。四项全开排除任何逆传标志，但尚有未传实例。
 少开任何一项，原来每一条病程都能扩充。 -/

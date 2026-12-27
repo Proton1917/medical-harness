@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Joint
+import MedicalHarness.Unified.Core
 
 /-! 七分书的有向推理。一次局部运算已经允许任意有限步。
 先后次序只计各书之间转交判断的次数。以下沿用 Joint.Derived 的有限证明树。 -/
@@ -104,6 +105,11 @@ def pool (books : I → Rules A) (s : Facts A) : Facts A :=
 def pass (books : I → Rules A) (s mail : Facts A) : Facts A :=
   fun x => s x ∨ (mail x ∧ pool books s x)
 
+/-- 0 为原给证，1 为独立算完，第 n 次交换后各书算完的并集在 n+1 层。 -/
+def level (books : I → Rules A) (s : Facts A) : Nat → Facts A
+  | 0 => s
+  | n+1 => pool books (level books s n)
+
 /-- 指定一批目标。逐条选择能在本地复现末律的书，逆查所有前件。
     遇到已交付的事实可以停，其余前驱必须在同一本书内闭合。
     这是可局部核对的充分证书，不要求依赖图无环。 -/
@@ -146,25 +152,27 @@ theorem pool_mono (h : Sub s t) : Sub (pool books s) (pool books t) := by
   · exact .inl (h x k)
   · exact .inr ⟨i,forward_mono h k⟩
 
+private theorem level_sound (part : ∀ i, Sub (books i) r) (n : Nat) :
+    Sub (level books s n) (Derived r s) := by
+  induction n with
+  | zero => exact Derived.input
+  | succ _ ih => exact pool_sound part ih
+
+/-- 筛去不寄送的项只会减少本轮可用的事实，下一轮的本地推理也保持包含。 -/
+private theorem limited {first second : Facts A} :
+    Sub (pool books (pass books (pass books s first) second)) (level books s 3) := by
+  have step {u v mail : Facts A} (h : Sub u v) : Sub (pass books u mail) (pool books v) :=
+    fun x k => k.elim (fun y => .inl (h x y)) (fun y => pool_mono h x y.2)
+  exact pool_mono (step (step (fun _ => id)))
+
 /-- 全部回传不慢于只转交选定事实。每次增加的仍有来自给证的有限证明。 -/
 theorem unrestricted {first second : Facts A}
     (part : ∀ i, Sub (books i) r)
     (exactPass : pool books (pass books (pass books s first) second) = Derived r s) :
     pool books (pool books (pool books s)) = Derived r s := by
-  have sub : Sub (pass books s first) (pool books s) := by
-    rintro x (h | ⟨_,h⟩)
-    · exact .inl h
-    · exact h
-  apply funext
-  intro x
-  apply propext
-  refine ⟨pool_sound part (pool_sound part (pool_sound part Derived.input)) x, ?_⟩
-  intro h
-  rw [← exactPass] at h
-  refine pool_mono ?_ x h
-  rintro y (k | ⟨_,k⟩)
-  · exact .inl (sub y k)
-  · exact pool_mono sub y k
+  have sub := limited (books := books) (s := s) (first := first) (second := second)
+  rw [exactPass] at sub
+  exact funext fun x => propext ⟨level_sound part 3 x,sub x⟩
 
 /-- 总表已闭合后再投递一次，全体可见结论到齐，任何分书不能再推得新项。 -/
 theorem delivery (part : Sub p r) (body : ∀ q, p q → ∀ x ∈ q.needs, u x)
@@ -192,18 +200,11 @@ theorem two_exchanges {first second : Facts A} {redundant : I → Facts A}
   have reply : ∀ x, second x → Derived r s x → w x :=
     fun x hx d => .inr ⟨hx,cover_sound two st
       (fun _ y k h => .input _ (send y k h)) x hx d⟩
-  have sound : Sub t (Derived r s) := by
-    rintro x (h | ⟨_,h⟩)
-    · exact .input _ h
-    · exact pool_sound part Derived.input _ h
   apply funext
   intro x
   apply propext
   constructor
-  · apply pool_sound part
-    rintro y (h | ⟨_,h⟩)
-    · exact sound y h
-    · exact pool_sound part sound y h
+  · exact fun h => level_sound part 3 x (limited x h)
   · intro hx
     refine cover_sound all (fun y k => tw y (st y k)) ?_ x trivial hx
     rintro i y (p | q | k) h
@@ -247,23 +248,20 @@ theorem ceiling {mail : Facts A} (base : Sub s u) (closed : Sub (pass books u ma
   | succ n ih =>
     rintro x (h | ⟨k,h⟩)
     · exact ih x h
-    · refine closed x (.inr ⟨k,?_⟩)
-      rcases h with hx | ⟨i,hx⟩
-      · exact .inl (ih x hx)
-      · exact .inr ⟨i,forward_mono ih hx⟩
+    · exact closed x (.inr ⟨k,pool_mono ih x h⟩)
 
 theorem omission {mail : Facts A} (base : Sub s u) (closed : Sub (pass books u mail) u)
-    (miss : ¬pool books u a) (n : Nat) : ¬pool books (broadcast books mail s n) a := by
-  rintro (h | ⟨i,h⟩)
-  · exact miss (.inl (ceiling base closed n _ h))
-  · exact miss (.inr ⟨i,forward_mono (ceiling base closed n) h⟩)
+    (miss : ¬pool books u a) (n : Nat) : ¬pool books (broadcast books mail s n) a :=
+  mt (pool_mono (ceiling base closed n) a) miss
 
 /-- 即使读者可任意计算，若收信后的全部可读记录仍相同，就不能答出不同结果。 -/
 theorem indistinguishable {X Y Z : Type} (view : X → Y) (answer : X → Z)
     (x y : X) (same : view x = view y) (diff : answer x ≠ answer y) :
     ¬∃ decode : Y → Z, ∀ s, decode (view s) = answer s := by
   rintro ⟨f,h⟩
-  exact diff ((h x).symm.trans ((congrArg f same).trans (h y)))
+  letI : Nonempty Z := ⟨answer x⟩
+  have determines := (Core.recover_iff (fun _ => True) view answer).mp ⟨f,fun s _ => h s⟩
+  exact diff (determines x y trivial trivial same)
 
 namespace Return
 
@@ -360,12 +358,6 @@ theorem return_needed : ¬pool read (pool read initial) 3513 ∧
 
 end Return
 
-/-- 也可把联合所用的对应放在单独一处。0 为原给证，1 为独立算完，
-    第 n 次交换后各书算完并集在 n+1 层。 -/
-def level (books : I → Rules A) (s : Facts A) : Nat → Facts A
-  | 0 => s
-  | n+1 => pool books (level books s n)
-
 theorem level_mono {m n : Nat} (le : m ≤ n) :
     Sub (level books s m) (level books s n) := by
   induction le with
@@ -380,11 +372,6 @@ theorem rank_bound (owner : Law A → I) (rank : Law A → Nat) (n : Nat)
     (edge : ∀ q, r q → ∀ x ∈ q.needs, ∀ w, r w → w.gives = some x →
       rank w < rank q ∨ (rank w ≤ rank q ∧ owner w = owner q)) :
     level books s (n + 1) = Derived r s := by
-  have sound : ∀ m, Sub (level books s m) (Derived r s) := by
-    intro m
-    induction m with
-    | zero => exact Derived.input
-    | succ _ ih => exact pool_sound part ih
   have witness : ∀ x, Derived r s x → s x ∨ ∃ q, r q ∧ q.gives = some x ∧
       Derived (books (owner q)) (level books s (rank q)) x := by
     intro x d
@@ -402,7 +389,7 @@ theorem rank_bound (owner : Law A → I) (rank : Law A → Nat) (n : Nat)
   apply funext
   intro x
   apply propext
-  refine ⟨sound _ x, fun h => ?_⟩
+  refine ⟨level_sound part _ x, fun h => ?_⟩
   rcases witness x h with h | ⟨q,hq,_,d⟩
   · exact level_mono (Nat.zero_le _) x h
   · exact .inr ⟨owner q,forward_mono (level_mono (cap _ hq)) d⟩

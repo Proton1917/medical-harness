@@ -65,22 +65,11 @@ def Gap (D : A → Prop) :=
 
 theorem recheck_iff (ok : ∀ i s, obey (m i) (e s).rule) (keep : A → Prop) :
     Preparation.Recovers m e keep ↔ ∀ D, Gap e m D → ∃ a, D a ∧ keep a := by
+  rw [Preparation.recheck_iff m e ok]
   constructor
-  · rintro read D ⟨⟨a,ha⟩,i,s,head,rfl⟩
-    apply Classical.byContradiction
-    intro h
-    exact ha.2 ((read i s).mp ⟨head,fun b hb k => Classical.byContradiction
-      (fun t => h ⟨b,⟨hb,t⟩,k⟩)⟩ a ha.1)
-  · intro hits i s
-    constructor
-    · rintro ⟨head,checks⟩ a ha
-      apply Classical.byContradiction
-      intro bad
-      obtain ⟨b,⟨hb,no⟩,k⟩ := hits (Preparation.Missing m e i s) ⟨⟨a,ha,bad⟩,i,s,head,rfl⟩
-      exact no (checks b hb k)
-    · intro u
-      obtain ⟨a,eq,ha⟩ := ok i s u
-      exact ⟨(Option.some.inj eq).symm ▸ ha,fun a h _ => u a h⟩
+  · rintro h d ⟨missing,i,s,head,rfl⟩
+    exact h i s head missing
+  · exact fun h i s head missing => h _ ⟨missing,i,s,head,rfl⟩
 
 /-- 只需真实出现且按包含极小的缺项集。无需枚举所有候选复核表。 -/
 theorem reduced_iff (ok : ∀ i s, obey (m i) (e s).rule)
@@ -105,16 +94,12 @@ theorem one_per_block (B : (A → Prop) → Prop)
   have need : ∀ a, ¬Hits B (fun b => W b ∧ b ≠ a) →
       ∃ d, B d ∧ d a ∧ ∀ b, d b → W b → b = a := by
     intro a h
-    apply Classical.byContradiction
-    intro bad
-    apply h
-    intro d hd
+    simp only [Hits,Classical.not_forall] at h
+    obtain ⟨d,hd,blocked⟩ := h
+    have only : ∀ b, d b → W b → b = a :=
+      fun b u v => Classical.byContradiction fun ne => blocked ⟨b,u,v,ne⟩
     obtain ⟨x,u,v⟩ := hit d hd
-    by_cases t : x = a
-    · subst x
-      exact Classical.byContradiction fun no => bad ⟨d,hd,u,fun y k l =>
-        Classical.byContradiction fun ne => no ⟨y,k,l,ne⟩⟩
-    exact ⟨x,u,v,t⟩
+    exact ⟨d,hd,only x u v ▸ u,only⟩
   constructor
   · intro minimal
     constructor
@@ -129,6 +114,7 @@ theorem one_per_block (B : (A → Prop) → Prop)
     obtain ⟨d,hd,u⟩ := inside a ha
     obtain ⟨b,hb,wb,ne⟩ := h d hd
     exact ne (one d hd b a hb wb u ha)
+
 /-- 检验所有允许列。head 有一条前件齐全的生效来路 t。若 s 与 t 可同选，
     核对 s 新增的前件。若两方互斥，核对 s 所选制本即可。
     下界见证可以来自不同的列，分别满足同一套固定背景。 -/
@@ -145,23 +131,22 @@ theorem grounded_minimum {T : Type} (producer : T → Entry K V A)
       ¬m a ∧ ∀ b ∈ (e s).requires, b ≠ a → m b) (keep : A → Prop) :
     (∀ m, models m → Preparation.Recovers (fun _ : Unit => m) e keep) ↔
       ∀ a, W a → keep a := by
+  have test (u) (hu : models u) :=
+    Preparation.recheck_iff (fun _ : Unit => u) e (fun _ => sound u hu) keep
   constructor
   · intro recover a ha
-    obtain ⟨u,s,hu,h,ins,no,rest⟩ := witness a ha
-    apply Classical.byContradiction
-    intro missed
-    exact no (((recover u hu) () s).mp
-      ⟨h,fun b hb k => rest b hb (fun eq => missed (eq ▸ k))⟩ a ins)
-  · intro all u hu _ s
-    constructor
-    · rintro ⟨head,check⟩
-      obtain ⟨t,eq,req⟩ := ground u hu s head
-      rcases upper s t eq with extra|⟨a,ha,b,hb,k,ne⟩
-      · exact fun a ha => (extra a ha).elim (req a) (fun k => check a ha (all a k))
-      exact (mutex u hu a b ne (check a ha (all a k)) (req b hb)).elim
-    · intro req
-      obtain ⟨a,eq,ha⟩ := sound u hu s req
-      exact ⟨(Option.some.inj eq).symm ▸ ha,fun a h _ => req a h⟩
+    obtain ⟨u,s,hu,head,ins,no,rest⟩ := witness a ha
+    obtain ⟨b,⟨hb,miss⟩,k⟩ :=
+      (test u hu).mp (recover u hu) () s head ⟨a,ins,no⟩
+    have eq : b = a := Classical.byContradiction fun ne => miss (rest b hb ne)
+    exact eq ▸ k
+  · intro all u hu
+    apply (test u hu).mpr
+    rintro _ s head ⟨a,ha,missing⟩
+    obtain ⟨t,eq,req⟩ := ground u hu s head
+    rcases upper s t eq with extra|⟨c,hc,b,hb,k,ne⟩
+    · exact ⟨a,⟨ha,missing⟩,all a ((extra a ha).resolve_left (fun h => missing (req a h)))⟩
+    exact ⟨c,⟨hc,fun h => mutex u hu c b ne h (req b hb)⟩,all c k⟩
 end Table
 
 section Processing
@@ -327,6 +312,21 @@ theorem reading_forced (a b : Rat) (n : Prop) :
   · intro h
     exact ⟨¬n,False,by grind⟩
 
+/-- 同一读法对任意一批指定输入可用，恰须各输入同取“初量等于增量”的真值。 -/
+theorem common_reading {I : Type} (a b : I → Rat) :
+    (∃ n, ∀ i, ∃ z, Compatible (a i) (b i) (some true) (some true) (some false) n
+      True True False z) ↔ ∀ i j, a i = b i → a j = b j := by
+  simp only [reading_forced]
+  have one := Core.predicate (fun _ : I => True) (fun _ => ()) (fun i => a i ≠ b i)
+  constructor
+  · rintro ⟨n,h⟩ i j hi
+    have same := one.mp ⟨fun _ => n,fun i _ => h i⟩ i j trivial trivial rfl
+    exact Classical.byContradiction fun ne => same.mpr ne hi
+  · intro h
+    obtain ⟨f,hf⟩ := one.mpr (fun i j _ _ _ =>
+      ⟨fun ne eq => ne (h j i eq),fun ne eq => ne (h i j eq)⟩)
+    exact ⟨f (),fun i => hf i trivial⟩
+
 /-- 两个次日决策可各自选取反应与量，但必须用同一套校读。 -/
 theorem no_casewise (a b : Rat) (diff : a ≠ b) :
     (∃ n z, Compatible b b (some true) (some true) (some false) n True True False z) ∧
@@ -336,18 +336,10 @@ theorem no_casewise (a b : Rat) (diff : a ≠ b) :
   refine ⟨⟨False,(reading_forced b b False).mpr (by simp)⟩,
     ⟨True,(reading_forced a b True).mpr (by simp [diff])⟩,?_⟩
   rintro ⟨n,z,w,h,k⟩
-  exact ((reading_forced b b n).mp ⟨z,h⟩).mp (((reading_forced a b n).mp ⟨w,k⟩).mpr diff) rfl
+  have all := (common_reading (fun i : Bool => if i then b else a) (fun _ => b)).mp
+    ⟨n,by intro i; cases i; exact ⟨w,k⟩; exact ⟨z,h⟩⟩
+  exact diff (all true false rfl)
 
-/-- 同一读法对任意一批指定输入可用，恰须各输入同取“初量等于增量”的真值。 -/
-theorem common_reading {I : Type} (a b : I → Rat) :
-    (∃ n, ∀ i, ∃ z, Compatible (a i) (b i) (some true) (some true) (some false) n
-      True True False z) ↔ ∀ i j, a i = b i → a j = b j := by
-  simp only [reading_forced]
-  constructor
-  · rintro ⟨n,h⟩ i j hi
-    exact Classical.byContradiction fun ne => ((h i).mp ((h j).mpr ne)) hi
-  · intro h
-    exact ⟨∀ i, a i ≠ b i,fun i => ⟨fun all => all i,fun ne j t => ne (h j i t)⟩⟩
 end Jujube
 
 
@@ -361,24 +353,23 @@ def Project (a b : Rat) (s j c : Review) :=
 
 theorem aligned_iff (a b : Rat) (s j c : Review) :
     Project a b s j c ↔ (s = j ∧ j = c → a = b) := by
-  constructor
-  · rintro ⟨down,z,sh,jg,bc⟩ ⟨rfl,rfl⟩
-    apply (double_iff a b).mp
-    rw [← (bc trivial).1 trivial]
-    by_cases h : down s.dose
-    · exact sh ⟨h,trivial⟩
-    exact jg h
-  · intro h
-    let z := fun u => if u = c then some (2*a) else some (a+b)
-    refine ⟨fun _ => j = c,z,?_,?_,?_⟩
-    · rintro ⟨t,_⟩
-      by_cases u : s = c
-      · simpa only [z,u,if_true] using (double_iff a b).mpr (h ⟨u.trans t.symm,t⟩)
-      simp [z,u]
-    · intro v
-      change j ≠ c at v
-      simp [z,v]
-    · simp [Guidance,z]
+  -- 只留下同指序录那次复察的要求。其余复察可统一取加量。
+  have slice : Project a b s j c ↔
+      ∃ d z, Common a b (s = c ∧ X20.nextSong d True) (j = c ∧ X20.nextJin d)
+        True True False False z := by
+    constructor
+    · rintro ⟨down,z,sh,jg,bc⟩
+      refine ⟨down c.dose,z c,⟨?_,False.elim⟩,⟨?_,False.elim⟩,bc⟩
+      · rintro ⟨rfl,h⟩
+        exact sh h
+      · rintro ⟨rfl,h⟩
+        exact jg h
+    · rintro ⟨d,z,sh,jg,bc⟩
+      refine ⟨fun _ => d,fun u => if u = c then z else some (a+b),?_,?_,by simpa using bc⟩
+      · exact fun h => ite_eq_right_iff.mpr (fun eq => sh.1 ⟨eq,h⟩)
+      · exact fun h => ite_eq_right_iff.mpr (fun eq => jg.1 ⟨eq,h⟩)
+  rw [slice,triple_iff]
+  grind
 
 def visit (n : Nat) (name : String) : Review :=
   ⟨⟨⟨⟨⟨0,0⟩,0⟩,n⟩,0,0,1,name⟩,⟨⟨⟨0,0⟩,0⟩,n+1⟩⟩
@@ -436,10 +427,24 @@ def Cinnamon (s u : Review) (v : Response) (cite warm resolved residual strict :
 /-- 一份记录说汗出，另一份说本方不汗。仅当确认是同一服同一窗口时无法同立。 -/
 theorem sweat_identity (s t : Review) :
     (∃ obs : Review → Prop, obs s ∧ ¬obs t) ↔ s ≠ t := by
-  constructor
-  · rintro ⟨_,h,no⟩ rfl
-    exact no h
-  · exact fun h => ⟨(· = s),rfl,Ne.symm h⟩
+  simpa using Preparation.pair_decoder s t True False (by simp)
+
+-- 停与续只依赖同一服的反应和同一次决定，与煎服量的倍率无关。
+private theorem cinnamon_guard (s u : Review) (v : Response)
+    (name : s.dose.name = "桂枝汤") (first : s.dose.ordinal = 1)
+    (cite warm resolved residual strict : Prop) :
+    Cinnamon s u v cite warm resolved residual strict ↔
+    ¬(cite ∧ v.sweat = some false ∧ s = u ∧ warm ∧ resolved ∧ (strict → residual)) := by
+  -- 两行分别投到伤寒初服的决定与吴氏禁令所指的决定。
+  have orders := Core.signed
+    (fun i : Bool => ¬i ∧ cite ∧ v.sweat = some false)
+    (fun i => if i then warm ∧ resolved ∧ (strict → residual) else Stop s.dose v)
+    (fun i => if i then u else s)
+  simp [Bool.forall_bool] at orders
+  unfold Cinnamon
+  rw [orders,cinnamon_agreement _ name first _ _ _ rfl rfl]
+  unfold SH.stop
+  grind
 
 /-- 已在合法首次施用背景，保留吴氏所指煎服比例和两家停服条件。
     strict 开启时采用另明给“止余温病”的窄域。 -/
@@ -449,20 +454,8 @@ theorem cinnamon_iff (s u : Review) (v : Response)
     (FormulaScale.method a b c ∧ Cinnamon s u v cite warm resolved residual strict) ↔
       (0 < c ∧ 3*a = 7*b ∧ b = 3*c) ∧
       ¬(cite ∧ v.sweat = some false ∧ s = u ∧ warm ∧ resolved ∧ (strict → residual)) := by
-  rw [FormulaScale.method_iff]
-  apply and_congr_right
-  intro _
-  constructor
-  · rintro ⟨f,k,_,h⟩ ⟨p,t,rfl,w,r,q⟩
-    exact h w r q (k p t)
-  · intro ok
-    refine ⟨fun x => x = s ∧ cite ∧ v.sweat = some false,fun p t => ⟨rfl,p,t⟩,?_,?_⟩
-    · intro stop
-      rw [cinnamon_agreement _ name first _ _ _ rfl rfl] at stop
-      simp [SH.stop] at stop
-      simp [stop.1]
-    · rintro w r q ⟨h,p,t⟩
-      exact ok ⟨p,t,h.symm,w,r,q⟩
+  exact and_congr (FormulaScale.method_iff a b c)
+    (cinnamon_guard s u v name first cite warm resolved residual strict)
 
 /-- 固定任意适用范围 D。若要无条件移入续服支，D 中必须排除哪一组合。
     其中任意一项撤去都可由上一定理构造决定。 -/
@@ -471,14 +464,8 @@ theorem cinnamon_domain (s : Review)
     (D : Response → Prop → Prop → Prop) (strict : Prop) :
     (∀ v a b, D v a b → Cinnamon s s v True True a b strict) ↔
     ∀ v a b, D v a b → v.sweat = some false → a → ¬(strict → b) := by
-  have h (v a b) := cinnamon_iff s s v name first True True a b strict 7 3 1
-  have firstMethod := FormulaScale.method_not_formula.1
-  constructor
-  · exact fun all v a b d no r k =>
-      ((h v a b).mp ⟨firstMethod,all v a b d⟩).2 ⟨trivial,no,rfl,trivial,r,k⟩
-  · intro all v a b d
-    exact ((h v a b).mpr ⟨(FormulaScale.method_iff _ _ _).mp firstMethod,
-      fun ⟨_,no,_,_,r,k⟩ => all v a b d no r k⟩).2
+  simp only [cinnamon_guard s s _ name first]
+  grind
 
 /-- 同一决定、同一不汗读数。方法本身相容，加入无例外续服才失败。
     换成未知汗时不能启动不汗支。 -/
@@ -493,15 +480,8 @@ theorem warm_release :
     Cinnamon s s v True True True False True ∧
     ¬Cinnamon s s v True True True False False ∧
     Cinnamon s s {v with sweat := none} True True True True True := by
-  have key (u v c r b) := cinnamon_iff (visit 0 "桂枝汤") u v rfl rfl c True True r b 7 3 1
-  have eq (u v c r b) : Cinnamon (visit 0 "桂枝汤") u v c True True r b ↔
-      ¬(c ∧ v.sweat = some false ∧ visit 0 "桂枝汤" = u ∧ (b → r)) := by
-    have h := (FormulaScale.method_iff _ _ _).mp FormulaScale.method_not_formula.1
-    have f := key u v c r b
-    have q := FormulaScale.method_not_formula.1
-    grind
   have h : visit 0 "桂枝汤" ≠ visit 2 "桂枝汤" := by decide
-  simp [eq,h,FormulaScale.method_not_formula.1]
+  simp [cinnamon_guard (visit 0 "桂枝汤") _ _ rfl rfl,h,FormulaScale.method_not_formula.1]
 end Cinnamon
 
 section Pinellia
@@ -552,16 +532,8 @@ theorem binding_iff (p b before across : Prop) (code : Nat) (L R : String → Pr
       ¬(before ∧ L "炙甘草" ∧ R "甘遂") ∧
       ((code = 1 ∧ ¬b ∧ ¬(across ∧ before)) ∨
        (code = 2 ∧ ¬p ∧ ¬(across ∧ L "炙甘草" ∧ R "甘遂"))) := by
-  have h (v h : Bool) :
-      (∃ u j k x, Readings.Counting p b v h u j ∧ code = 2*v.toNat + h.toNat ∧
-        Counted before across h k x L R) ↔
-      (∃ u j, Readings.Counting p b v h u j) ∧ code = 2*v.toNat + h.toNat ∧
-        (∃ k x, Counted before across h k x L R) := by
-    constructor
-    · exact fun ⟨u,j,k,x,t,e,f⟩ => ⟨⟨u,j,t⟩,e,k,x,f⟩
-    · exact fun ⟨⟨u,j,t⟩,e,⟨k,x,f⟩⟩ => ⟨u,j,k,x,t,e,f⟩
-  unfold Binding
-  simp only [h,Readings.counting_fibre,counted_iff]
+  -- 保留共同的蜜位 h 后，两边的其余选择才可以各自消去。
+  simp only [Binding,exists_and_left,exists_and_right,Readings.counting_fibre,counted_iff]
   simp [Bool.exists_bool]
   grind
 

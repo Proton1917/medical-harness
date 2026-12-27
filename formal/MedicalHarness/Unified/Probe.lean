@@ -9,8 +9,7 @@ variable {X A : Type}
 
 def Attach (B E : X → Prop) : X → Prop := fun x => B x ∧ E x
 
-def Can (B : X → Prop) (q : X → A) (a : A) :=
-  ∃ x, B x ∧ q x = a
+abbrev Can (B : X → Prop) (q : X → A) := Core.image B q
 
 def Lost (q : X → A) (B E : X → Prop) (a : A) :=
   Can B q a ∧ ¬ Can (Attach B E) q a
@@ -23,7 +22,7 @@ theorem increments (q : X → A) (B E F : X → Prop) (a : A) :
     (Lost q B (Attach E F) a ↔ Lost q B E a ∨ Lost q (Attach B E) F a) ∧
     ¬(Lost q B E a ∧ Lost q (Attach B E) F a) := by
   have nested : Can (Attach B (Attach E F)) q a ↔ Can (Attach (Attach B E) F) q a :=
-    by simp only [Can,Attach,and_assoc]
+    by simp only [Can,Core.image,Attach,and_assoc]
   refine ⟨?_,fun ⟨h,j⟩ => h.2 j.1⟩
   constructor
   · rintro ⟨h,n⟩
@@ -153,21 +152,24 @@ theorem negative_live (v : Nat) (a : Notes) :
     fun t _ => ⟨fun _ => (direct_ok False).2.2.1 t,fun _ => (direct_ok False).2.2.2 t⟩⟩,
     id⟩
 
+/-- 同一个命题的答案只有两种。阴性见证始终存在时，只需问阳性能否实现。 -/
+private theorem blood_answers (v : Nat) (a : Notes) (b : Prop) :
+    Can (Base v a) (Target v) b ↔ (b → Room v a) := by
+  rw [← positive_iff]
+  constructor
+  · rintro ⟨p,h,rfl⟩ t
+    exact ⟨p,h,t⟩
+  · intro h
+    by_cases t : b
+    · obtain ⟨p,k,q⟩ := h t
+      exact ⟨p,k,propext ⟨fun _ => t,fun _ => q⟩⟩
+    obtain ⟨p,k,q⟩ := negative_live v a
+    exact ⟨p,k,propext ⟨fun y => (q y).elim,fun y => (t y).elim⟩⟩
+
 theorem now_iff (v : Nat) (a b : Notes) :
     Free (Target v) (Base v a) (Holds v b) ↔ (Room v a → Room v (together a b)) := by
-  unfold Free
-  rw [append]
-  constructor
-  · intro h r
-    obtain ⟨p,x,d⟩ := (positive_iff _ _).mpr r
-    obtain ⟨q,y,e⟩ := h _ ⟨p,x,rfl⟩
-    exact (positive_iff _ _).mp ⟨q,y,e.symm ▸ d⟩
-  · rintro h _ ⟨p,x,rfl⟩
-    by_cases yes : Target v p
-    · obtain ⟨q,y,z⟩ := (positive_iff _ _).mpr (h ((positive_iff _ _).mp ⟨p,x,yes⟩))
-      exact ⟨q,y,propext ⟨fun _ => yes,fun _ => z⟩⟩
-    obtain ⟨q,y,z⟩ := negative_live v (together a b)
-    exact ⟨q,y,propext ⟨fun e => (z e).elim,fun e => (yes e).elim⟩⟩
+  simp only [Free,append,blood_answers]
+  exact ⟨fun h g => h True (fun _ => g) trivial,fun h _ g => h ∘ g⟩
 
 def Always (v : Nat) (a b : Notes) :=
   ∀ c, Free (Target v) (Base v (together a c)) (Holds v b)
@@ -254,17 +256,14 @@ def Candidate (v : Nat) (a : Notes) (t : Nat) := InRange v t ∧ Clears a t
 
 theorem cover_iff (v : Nat) (a b : Notes) :
     Excludes v a b ↔ ∀ t, Candidate v a t → b.noMiddle t ∨ b.noQi t := by
-  constructor
-  · intro h t i
-    apply Classical.byContradiction
-    intro n
-    obtain ⟨p,c,d⟩ := (positive_iff v (together a b)).mpr
-      ⟨t,i.1,(clears_union _ _ _).mpr ⟨i.2,fun m => n (.inl m),fun q => n (.inr q)⟩⟩
-    exact h p c d
-  · intro h p c d
-    obtain ⟨t,i,u⟩ := (positive_iff _ _).mp ⟨p,c,d⟩
-    obtain ⟨k,m,q⟩ := (clears_union _ _ _).mp u
-    exact (h t ⟨i,k⟩).elim m q
+  have excluded : Excludes v a b ↔ ¬Room v (together a b) := by
+    rw [← positive_iff]
+    simp [Excludes]
+  rw [excluded]
+  simp only [Room,Candidate,clears_union,not_exists,not_and,and_imp]
+  exact forall_congr' fun t => forall_congr' fun _ => forall_congr' fun _ => by
+    unfold Clears
+    grind
 
 /-- 任选保留的证据种类即可构造全部极小补证。 -/
 def select (v : Nat) (a : Notes) (chooseMiddle : Times) : Notes :=
@@ -332,23 +331,18 @@ theorem tongue_answers (x y : Bool) (v : Prop) :
   · rintro ⟨⟨a,b,m⟩,h,rfl,rfl,e⟩ u w
     exact e.mp (((Defence.mixed_controls a b).mpr ⟨u,w⟩).2 _ h)
   · intro k
-    let m : Defence.Query → Prop := fun z => match z with
-      | .qi => v
-      | .ying => True
-      | _ => False
-    refine ⟨⟨x,y,m⟩,⟨?_,?_⟩,rfl,rfl,Iff.rfl⟩
-    · intro q h
-      cases q with
-      | ying => trivial
-      | wei | blood => cases x <;> cases y <;> revert h <;> simp only [tongue,m,Defence.support] <;> decide
-      | qi =>
-        have g := (Defence.forced_iff {} { Defence.mixed with firstTransfer := x, mixedOnCrimson := y } rfl .qi).1.mpr h
-        have j := (Defence.mixed_controls x y).mp g
-        exact k j.1 j.2
-    · intro q n
-      cases q with
-      | blood => exact id
-      | _ => exact n.elim
+    let obs := {Defence.mixed with firstTransfer := x, mixedOnCrimson := y}
+    let e := Defence.support {} obs
+    have bound : e.positive .qi → v := fun p =>
+      let g := (Defence.mixed_controls x y).mp ((Defence.forced_iff {} obs rfl .qi).1.mpr p)
+      k g.1 g.2
+    -- 只给本次所问的一项补值，其余保留本家的肯定下界。
+    let m : Defence.Query → Prop := fun q => e.positive q ∨ (q = .qi ∧ v)
+    refine ⟨⟨x,y,m⟩,⟨fun _ => Or.inl,?_⟩,rfl,rfl,
+      ⟨fun h => h.elim bound And.right,fun h => .inr ⟨rfl,h⟩⟩⟩
+    rintro q n (p|⟨rfl,_⟩)
+    · exact (Defence.compatible {} obs).mpr rfl q n p
+    · exact n
 
 def timing (x : Check) := x.first = true
 def colour (x : Check) := x.colour = true

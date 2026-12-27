@@ -1,0 +1,26 @@
+[
+  {
+    "module": "InputVolume",
+    "chapter": "合法输入的可补范围.md",
+    "question": "哪些固定读法的可补输入范围相互包含？",
+    "status": "已证明",
+    "assumptions": ["保留有向规则、肯否与原外给域，二元互斥和析取阻挡同步开关", "各有效开关有可单独辨别的合法输入，同一有效设置在全域给出相同可补性，撤约束保留原模型"],
+    "result": "甲域包含乙域恰好要求甲开启的有效开关都在乙中。沿用七十对中可辨的四十八对，归并后的范围构成反向包含序，最长严格链有四十九类。严格包含在有限域上有正计数差。",
+    "proofs": ["range_order", "increment", "strict_gain"],
+    "local": ["SH06A.45", "SH06C.16"],
+    "sources": [],
+    "limits": ["只问输入是否有补全，不保留所有模型或所有处置结论。变更作用域或语气时需重验。"]
+  },
+  {
+    "module": "InputVolume",
+    "chapter": "合法输入的可补范围.md",
+    "question": "原表所有合法输入有多少能补全，放宽宜禁的代价怎样计量？",
+    "status": "已证明",
+    "assumptions": ["原表二万零四百五十六个有号项，按现有肯否、先后、方本和日次判合法", "每个逻辑输入计一次，固定原表共享量。八项未给只限制外给证据。"],
+    "result": "合法输入共 2^19423 × 3^235 × 570 × 525 种。原表全域可补比例在 9.25967×10⁻¹¹ 至 4.26870×10⁻⁹ 之间。固定明给受诊者时在 3.08976×10⁻¹¹ 至 1.45197×10⁻⁹ 之间。全域只撤二元、同步放宽的计数比例约为 0.02946239、0.03142403。精确分数和限八项的精确子域计数可重放。",
+    "proofs": ["projection_bounds", "selector", "contract_bit", "contract_rows"],
+    "local": ["SW74D.31", "SH06A.45", "SH06C.16"],
+    "sources": ["OpenAI, Paths, trees and grids separate Valiant’s hierarchy, 2026-11-24, Exact computations from graph decompositions, Circuits, build/coda.tex 101–126"],
+    "limits": ["已证明的是界与一般等式。原表全域精确计数未完成，实表数值由程序复查。等权逻辑输入无临床频率含义。"]
+  }
+]

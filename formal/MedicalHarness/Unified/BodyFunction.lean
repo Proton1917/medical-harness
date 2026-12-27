@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.LS04
 import MedicalHarness.Studies.LSMorePartE
 import MedicalHarness.Studies.NJ22
@@ -45,9 +46,10 @@ theorem no_count_decoder :
     ¬ ∃ f : Nat → String → Prop, ∀ l ∈ [NJ36.related, transmitting],
       ∀ z, f l.length z ↔ z ∈ l := by
   rintro ⟨f,h⟩
-  have yes := (h NJ36.related (by simp) "胆").mpr (by decide)
-  rw [different_fives.2.1] at yes
-  exact (by decide : "胆" ∉ transmitting) ((h transmitting (by simp) "胆").mp yes)
+  have same := (Core.predicate (fun l => l ∈ [NJ36.related,transmitting])
+    List.length (fun l => "胆" ∈ l)).mp ⟨fun n => f n "胆",fun l hl => h l hl "胆"⟩
+  have e := same NJ36.related transmitting (by simp) (by simp) different_fives.2.1
+  exact (by decide : "胆" ∉ transmitting) (e.mp (by decide : "胆" ∈ NJ36.related))
 
 theorem named_sites :
     ("太陽","至陰","命門","開") ∈ LS04.links ∧
@@ -99,10 +101,11 @@ theorem no_site_decoder {a b : X} (apart : a ≠ b) :
     ¬ ∃ f : (Terms → String → Prop) → X, ∀ s ∈ [a,b],
       f (fun obs q => ∃ x, located s x obs q) = s := by
   rintro ⟨f,h⟩
-  have e : (fun obs q => ∃ x, located a x obs q) =
-      (fun obs q => ∃ x, located b x obs q) :=
-    funext fun t => funext fun q => propext ((function_not_site apart).1 t q)
-  exact apart ((h a (by simp)).symm.trans ((congrArg f e).trans (h b (by simp))))
+  let visible := fun s : X => fun obs q => ∃ x, located s x obs q
+  letI : Nonempty X := ⟨a⟩
+  have same := (Core.recover_iff (fun s => s ∈ [a,b]) visible id).mp ⟨f,h⟩
+  exact apart (same a b (by simp) (by simp)
+    (funext fun t => funext fun q => propext ((function_not_site apart).1 t q)))
 
 /-! 观察条件和功能。厚、薄取原表，另四条照《本藏》同段续列。 -/
 
@@ -305,25 +308,34 @@ theorem all_three_iff (g : Gate) :
   cases g
   simp [allThree]
 
+/-- 任一组分说与转用所给出的下界本身就是最小可行答案。
+    可另行禁止肯定，用于检验经脉强同位对正配的影响。 -/
+theorem interval_exists (same : Bool) (g : Gate) (active forbid : Prop) :
+    (∃ answer, interval same g active answer ∧ ¬(forbid ∧ answer)) ↔
+      ¬(same = true ∧ g = allThree ∧ active) ∧
+      ¬(forbid ∧ g.each = true ∧ g.bridge = true ∧ active) := by
+  rw [all_three_iff]
+  unfold interval
+  constructor
+  · rintro ⟨_,⟨a,b⟩,n⟩
+    exact ⟨fun ⟨x,⟨y,u,v⟩,z⟩ => a x y (b u v z),
+      fun ⟨x,u,v,z⟩ => n ⟨x,b u v z⟩⟩
+  · rintro ⟨a,b⟩
+    exact ⟨g.each = true ∧ g.bridge = true ∧ active,
+      ⟨fun x y ⟨u,v,z⟩ => a ⟨x,⟨y,u,v⟩,z⟩, fun u v z => ⟨u,v,z⟩⟩,b⟩
+
 /-- 把答案作为变量消去。两个障碍分别存在，共用的同指前提只取一次。 -/
 theorem consistency_iff (r : Reading) (D : Terms → Prop) :
     hasModel r D ↔
     ¬ (r.same = true ∧ r.shape = allThree ∧ triggered D) ∧
     ¬ (r.same = true ∧ r.pairing = allThree) := by
-  simp only [all_three_iff]
-  constructor
-  · rintro ⟨_,m,h⟩
-    obtain ⟨⟨a,b⟩,⟨c,d⟩⟩ := restrictions h
-    exact ⟨fun ⟨x,⟨y,u,v⟩,z⟩ => a x y (b u v z), fun ⟨x,y,u,v⟩ => c x y (d u v trivial)⟩
-  · rintro ⟨a,b⟩
-    obtain ⟨X,c,e⟩ := placement r.same
-    let S := r.shape.each = true ∧ r.shape.bridge = true ∧ triggered D
-    let P := r.pairing.each = true ∧ r.pairing.bridge = true
-    have s : interval r.same r.shape (triggered D) S :=
-      ⟨fun x y ⟨u,v,z⟩ => a ⟨x,⟨y,u,v⟩,z⟩, fun u v z => ⟨u,v,z⟩⟩
-    have p : interval r.same r.pairing True P :=
-      ⟨fun x y ⟨u,v⟩ => b ⟨x,y,u,v⟩, fun u v _ => ⟨u,v⟩⟩
-    exact ⟨X,_,(realize e s p).1⟩
+  have chosen : hasModel r D ↔ ∃ S P, possible r D S P :=
+    ⟨fun ⟨X,m,h⟩ => ⟨_,_,X,m,h,Iff.rfl,Iff.rfl⟩,
+      fun ⟨_,_,X,m,h,_⟩ => ⟨X,m,h⟩⟩
+  rw [chosen]
+  have one (g : Gate) (a : Prop) := interval_exists r.same g a False
+  simp only [false_and,not_false_eq_true,and_true] at one
+  simp only [answers_exact,exists_and_left,exists_and_right,one,and_true]
 
 /-- 排除空域和未触发的假相容。保留全部六组外候时，共用同指下的强形体读法失效。
     逐撤同指、否定、分说、桥接和厚薄实例。只有最后一项更换输入域。 -/
@@ -484,61 +496,76 @@ theorem three_witnesses :
    (three_readings _ _).2.1.mpr ⟨trivial,trivial⟩,
    (three_readings _ _).2.2.mpr ⟨trivial,id⟩⟩
 
+/-- 任意读法组上的恢复问题可先消去公共读数。每种可行回答都有同一公共见证，
+    所以额外给出的资料必须独自分开目标不同的两行。反向可忽略公共读数。 -/
+private theorem public_recovery {A : Type} (rs : List Reading) (D : Terms → Prop)
+    (side : Reading → Prop → Prop → A) (goal : Prop → Prop → Prop) :
+    (∃ f : Public → A → Prop, ∀ r ∈ rs, ∀ X : Type, ∀ m : Model X,
+      Fits r D m → separated m → ¬m.qiPlain m.n →
+        (f (project m) (side r (m.form m.l) (m.paired m.l)) ↔ goal (m.form m.l) (m.paired m.l))) ↔
+    Core.Determines (fun z : Reading × Prop × Prop => z.1 ∈ rs ∧ possible z.1 D z.2.1 z.2.2)
+      (fun z => side z.1 z.2.1 z.2.2) (fun z => goal z.2.1 z.2.2) := by
+  rw [← Core.recover_iff]
+  simp only [eq_iff_iff]
+  constructor
+  · rintro ⟨f,h⟩
+    refine ⟨f (common D),?_⟩
+    rintro ⟨r,s,p⟩ ⟨mem,ok⟩
+    obtain ⟨X,m,v,sep,quiet,vis,hs,hp⟩ := (common_answers_exact r D s p).mpr ok
+    simpa only [vis,propext hs,propext hp] using h r mem X m v sep quiet
+  · rintro ⟨f,h⟩
+    exact ⟨fun _ => f,fun r e X m v _ _ =>
+      h (r,m.form m.l,m.paired m.l) ⟨e,X,m,v,Iff.rfl,Iff.rfl⟩⟩
+
 /-- 即使告知所指是否分开，合称外候和功用仍不能区分孙式与叶式的形体判断。 -/
 theorem no_shape_decoder :
     ¬ ∃ f : Public → Bool → Prop, ∀ r ∈ [sun,ye], ∀ X : Type, ∀ m : Model X,
       Fits r samples m → separated m → ¬ m.qiPlain m.n →
         (f (project m) r.same ↔ m.form m.l) := by
-  rintro ⟨f,h⟩
-  obtain ⟨X,u,hu,du,qu,eu,su,_⟩ := (common_answers_exact _ _ _ _).mpr three_witnesses.1
-  obtain ⟨Y,v,hv,dv,qv,ev,sv,_⟩ := (common_answers_exact _ _ _ _).mpr three_witnesses.2.2
-  have pos := (h ye (by simp) Y v hv dv qv).mpr (sv.mpr trivial)
-  rw [ev,← eu] at pos
-  exact su.mp ((h sun (by simp) X u hu du qu).mp pos)
+  intro h
+  have same := (public_recovery [sun,ye] samples (fun r _ _ => r.same) (fun s _ => s)).mp h
+  exact (same (ye,True,False) (sun,False,False)
+    ⟨by simp,three_witnesses.2.2⟩ ⟨by simp,three_witnesses.1⟩ rfl).mp trivial
 
 /-- 告知《本藏》所指有形，仍不足以由合称恢复正配。 -/
 theorem no_pair_decoder :
     ¬ ∃ f : Public → Prop → Prop, ∀ r ∈ [ma,ye], ∀ X : Type, ∀ m : Model X,
       Fits r samples m → separated m → ¬ m.qiPlain m.n →
         (f (project m) (m.form m.l) ↔ m.paired m.l) := by
-  rintro ⟨f,h⟩
-  obtain ⟨X,u,hu,du,qu,eu,su,pu⟩ := (common_answers_exact _ _ _ _).mpr three_witnesses.2.1
-  obtain ⟨Y,v,hv,dv,qv,ev,sv,pv⟩ := (common_answers_exact _ _ _ _).mpr three_witnesses.2.2
-  have pos := (h ma (by simp) X u hu du qu).mpr (pu.mpr trivial)
-  rw [eu,← ev,propext (su.trans sv.symm)] at pos
-  exact pv.mp ((h ye (by simp) Y v hv dv qv).mp pos)
+  intro h
+  have same := (public_recovery [ma,ye] samples (fun _ s _ => s) (fun _ p => p)).mp h
+  exact (same (ma,True,True) (ye,True,False)
+    ⟨by simp,three_witnesses.2.1⟩ ⟨by simp,three_witnesses.2.2⟩ rfl).mp trivial
 
 /-! 由同指增加的约束。与“水道出”及“主持诸气”同词的无关结论不能单独产生转用。 -/
 
-theorem water_transfer_iff {r D} (ok : hasModel r D) :
-    (∀ X : Type, ∀ m : Model X, Fits r D m → m.acts m.n "水道出") ↔ r.same = true := by
+/-- 对两处三焦的任意职能取必要条件。只保留本处的原有依据和同指后的另一处依据。
+    最小见证排除其他必然来源，任意模型仍可有额外职能。 -/
+private theorem duty_transfer {r D} (ok : hasModel r D) (atN : Bool) (q : String) :
+    (∀ X : Type, ∀ m : Model X, Fits r D m → m.acts (if atN then m.n else m.l) q) ↔
+      ((atN = true ∨ r.same = true) ∧ q ∈ nDuties) ∨
+      ((atN = false ∨ r.same = true) ∧ q ∈ swDuties "三焦") := by
   constructor
-  · rintro force
+  · intro force
     obtain ⟨X,m,h⟩ := ok
     obtain ⟨a,b⟩ := restrictions h
     have v := force X _ (realize (c := m.toPlaces) h.link a b).1
-    rcases v with ⟨_,v⟩ | ⟨e,_⟩ | ⟨e,_⟩
-    · exact False.elim ((by decide : "水道出" ∉ nDuties) v)
-    · exact h.link.mp e
-    · exact False.elim (m.nb e)
-  · intro same _ m h
-    rw [h.link.mpr same]
-    exact h.water _ (by decide)
+    cases atN <;> simpa [assemble,m.nb,m.lb,h.link,eq_comm (a := m.l) (b := m.n)] using v
+  · rintro (⟨(e|e),k⟩|⟨(e|e),k⟩) _ m h
+    · simpa [e] using h.original q k
+    · simpa [h.link.mpr e] using h.original q k
+    · simpa [e] using h.water q k
+    · simpa [h.link.mpr e] using h.water q k
+
+theorem water_transfer_iff {r D} (ok : hasModel r D) :
+    (∀ X : Type, ∀ m : Model X, Fits r D m → m.acts m.n "水道出") ↔ r.same = true := by
+  simpa [show "水道出" ∉ nDuties by decide,show "水道出" ∈ swDuties "三焦" by decide]
+    using duty_transfer ok true "水道出"
 
 theorem gas_transfer_iff {r D} (ok : hasModel r D) :
     (∀ X : Type, ∀ m : Model X, Fits r D m → m.acts m.l "主持诸气") ↔ r.same = true := by
-  constructor
-  · rintro force
-    obtain ⟨X,m,h⟩ := ok
-    obtain ⟨a,b⟩ := restrictions h
-    have v := force X _ (realize (c := m.toPlaces) h.link a b).1
-    rcases v with ⟨e,_⟩ | ⟨_,v⟩ | ⟨e,_⟩
-    · exact h.link.mp e.symm
-    · exact False.elim ((by decide : "主持诸气" ∉ swDuties "三焦") v)
-    · exact False.elim (m.lb e)
-  · intro same _ m h
-    rw [← h.link.mpr same]
-    exact h.original _ (by decide)
+  simpa [show "主持诸气" ∉ swDuties "三焦" by decide,show "主持诸气" ∈ nDuties by decide]
+    using duty_transfer ok false "主持诸气"
 
 /-! 取四种待答组合为列。判断支集相同的两种读法是否可以用一个编码。
     保留空行以识别矛盾。 -/
@@ -598,20 +625,20 @@ theorem exact_summary (code : Reading → X) :
     (∃ read : X → Bool → Bool → Prop, ∀ r s p,
       read (code r) s p ↔ possible r samples (s = true) (p = true)) ↔
     (∀ r t, code r = code t → row r = row t) := by
+  have criterion := Core.recover_iff (fun _ => True) code
+    (fun r (s p : Bool) => possible r samples (s = true) (p = true))
+  simp only [Core.Determines,true_implies,funext_iff,eq_iff_iff] at criterion
+  rw [criterion]
+  simp only [← cell_iff]
   constructor
-  · rintro ⟨read,h⟩ r t e
-    unfold row
+  · intro h r t e
     apply List.filter_congr
     rintro ⟨s,p⟩ m
-    have eq : (s,p) ∈ row r ↔ (s,p) ∈ row t := by
-      rw [cell_iff,cell_iff,← h,← h,e]
+    have eq := h r t e s p
     simp only [row,List.mem_filter,m,true_and] at eq
     exact Bool.eq_iff_iff.mpr eq
-  · intro h
-    refine ⟨fun x s p => ∃ t, code t = x ∧ (s,p) ∈ row t,?_⟩
-    intro r s p
-    rw [← cell_iff]
-    exact ⟨fun ⟨t,e,m⟩ => h t r e ▸ m, fun m => ⟨r,rfl,m⟩⟩
+  · intro h r t e s p
+    rw [h r t e]
 
 /-- 三焦读法并非群码。孙式回答与未分说、不同指的读法有交，但支集不同。 -/
 def openReading : Reading := ⟨false,collective,collective⟩

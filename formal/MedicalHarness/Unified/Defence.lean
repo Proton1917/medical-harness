@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Interpretation.Regions
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.WB01B
 import MedicalHarness.Studies.WB01E
 import MedicalHarness.Studies.WB02E
@@ -107,12 +108,8 @@ theorem compatible (r : Reading) (x : Exam) :
 theorem joint_iff {I : Type} (r : Reading) (d : I → Exam) :
     (∃ m : I → Region Query, ∀ i, (support r (d i)).Fits (m i)) ↔
     ∀ i, clash r (d i) = false := by
-  constructor
-  · rintro ⟨m,h⟩ i
-    exact (compatible _ _).mp ((evidence_possible _).mp ⟨m i,h i⟩)
-  · intro ok
-    exact ⟨fun i => (support r (d i)).positive,
-      fun i => ⟨fun _ => id,(compatible _ _).mpr (ok i)⟩⟩
+  rw [Core.fixed (fun i => (support r (d i)).Fits)]
+  exact forall_congr' fun i => (evidence_possible _).trans (compatible r (d i))
 
 /-- 不能把缺项当作否定。任一不相冲诊次，两个方向分别且恰由所列证据强制。 -/
 theorem forced_iff (r : Reading) (x : Exam) (h : clash r x = false) (q : Query) :
@@ -142,10 +139,10 @@ theorem no_position_decoder {A : Type} (encode : Bool × Bool × Bool → A) :
     ¬∃ f : A → Bool, ∀ red weak,
       f (encode (visible (samples red weak))) = onBlood (samples red weak).wu := by
   rintro ⟨f,h⟩
-  have a := h false false
-  have b := h true false
-  rw [(four_rows _ _).1,(four_rows _ _).2.1] at a b
-  exact Bool.noConfusion (a.symm.trans b)
+  have same := (Core.recover_iff (fun _ : Bool × Bool => True)
+    (fun z => encode (visible (samples z.1 z.2))) (fun z => onBlood (samples z.1 z.2).wu)).mp
+    ⟨f,fun z _ => h z.1 z.2⟩
+  exact Bool.noConfusion (same (false,false) (true,false) trivial trivial rfl)
 
 /-- 不是恢复“确无血分”。白舌条允许两种补全。 -/
 theorem white_open (weak : Bool) :

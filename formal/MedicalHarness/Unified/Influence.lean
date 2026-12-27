@@ -240,42 +240,6 @@ theorem strict_count (l : List A) (p q : A → Bool) (i : A) (hi : i ∈ l)
       · simp; omega
       · rw [d e]; simp; omega
 
-/-- 行域只需有有限覆盖，列域不限。整数分数的存在与否由四格反转完全刻画。 -/
-theorem threshold_iff_nested (l : List A) (cover : ∀ a, a ∈ l) (r : A → B → Prop) :
-    (∃ (u : A → Int) (v : B → Int), ∀ i b, r i b ↔ 0 ≤ u i + v b) ↔
-    (∀ i j, rowLe r i j ∨ rowLe r j i) := by
-  classical
-  constructor
-  · rintro ⟨u,v,h⟩ i j
-    rcases Int.le_total (u i) (u j) with a | a
-    · exact .inl fun b hb => (h j b).mpr (Int.le_trans ((h i b).mp hb) (by omega))
-    · exact .inr fun b hb => (h i b).mpr (Int.le_trans ((h j b).mp hb) (by omega))
-  · intro c
-    let lower (i k : A) := decide (rowLe r k i)
-    let absent (b : B) (k : A) := decide (¬r k b)
-    refine ⟨fun i => (l.countP (lower i) : Int),fun b => -(l.countP (absent b) : Int)-1,?_⟩
-    intro i b
-    dsimp only
-    constructor
-    · intro hit
-      have sub : ∀ k, absent b k → lower i k := by
-        intro k hk
-        apply decide_eq_true
-        rcases c k i with a | a
-        · exact a
-        · exact False.elim (of_decide_eq_true hk (a b hit))
-      have more := strict_count l (absent b) (lower i) i (cover i) sub
-        (by simp [absent,hit]) (decide_eq_true (fun _ => id))
-      omega
-    · intro high
-      apply Classical.byContradiction
-      intro miss
-      have less : l.countP (lower i) ≤ l.countP (absent b) := by
-        apply List.countP_mono_left
-        intro k _ hk
-        exact decide_eq_true fun h => miss ((of_decide_eq_true hk) b h)
-      omega
-
 theorem crossing_iff (r : A → B → Prop) :
     ¬ (∀ i j, rowLe r i j ∨ rowLe r j i) ↔
       ∃ i j a b, r i a ∧ ¬r j a ∧ r j b ∧ ¬r i b := by
@@ -348,6 +312,33 @@ theorem partial_iff_acyclic (l : List A) (cover : ∀ a, a ∈ l) (pos neg : A �
         List.countP_mono_left fun k _ h => decide_eq_true ⟨i,no,of_decide_eq_true h⟩
       omega
 
+/-- 行域只需有有限覆盖，列域不限。整数分数的存在与否由四格反转完全刻画。 -/
+theorem threshold_iff_nested (l : List A) (cover : ∀ a, a ∈ l) (r : A → B → Prop) :
+    (∃ (u : A → Int) (v : B → Int), ∀ i b, r i b ↔ 0 ≤ u i + v b) ↔
+    (∀ i j, rowLe r i j ∨ rowLe r j i) := by
+  classical
+  constructor
+  · rintro ⟨u,v,h⟩ i j
+    rcases Int.le_total (u i) (u j) with a | a
+    · exact .inl fun b hb => (h j b).mpr (Int.le_trans ((h i b).mp hb) (by omega))
+    · exact .inr fun b hb => (h i b).mpr (Int.le_trans ((h j b).mp hb) (by omega))
+  · intro c
+    let absent i b := ¬r i b
+    have step (i j : A) (e : beats r absent i j) : rowLe r j i ∧ ¬rowLe r i j := by
+      obtain ⟨b,yes,no⟩ := e
+      have strict : ¬rowLe r i j := fun sub => no (sub b yes)
+      exact ⟨(c i j).resolve_left strict,strict⟩
+    have path (i j : A) (e : descends (beats r absent) i j) : rowLe r j i ∧ ¬rowLe r i j := by
+      induction e with
+      | edge a => exact step _ _ a
+      | more a _ ih =>
+        obtain ⟨sub,ne⟩ := step _ _ a
+        exact ⟨fun b h => sub b (ih.1 b h),fun eq => ne fun b h => ih.1 b (eq b h)⟩
+    obtain ⟨u,v,h⟩ := (partial_iff_acyclic l cover r absent).mpr
+      fun i cycle => (path i i cycle).2 (fun _ h => h)
+    exact ⟨u,v,fun i b => ⟨(h i b).1,fun high => Classical.byContradiction
+      fun miss => Int.not_lt_of_ge high ((h i b).2 miss)⟩⟩
+
 /-- 三行试验揭示缺测时只查四格不够。每列只给两个不同方向的证据。 -/
 theorem sparse_cycle :
     (¬ represents (fun i b : Fin 3 => i = b) (fun i b => i = b+1)) ∧
@@ -388,21 +379,29 @@ theorem different_axes :
     (∀ q b u v, outline q b = outline u v ↔ q = u ∧ b = v) ∧
     hair "足阳明下" false true = ["肉而善瘃"] ∧ marks "足阳明下" false true = [] := by decide
 
+/-- 两个输入可先合成一对。摘要保真恰须同一摘要下的原表输出全同。 -/
+private theorem paired_iff {A B C D : Type} [Nonempty D]
+    (summary : A → B → C) (table : A → B → D) :
+    (∃ f : C → D, ∀ a b, f (summary a b) = table a b) ↔
+    ∀ a b i j, summary a b = summary i j → table a b = table i j := by
+  simpa [Core.Determines,Function.uncurry] using
+    Core.recover_iff (fun _ : A × B => True) (Function.uncurry summary) (Function.uncurry table)
+
 theorem count_loses :
     (¬ ∃ f : Int → List String, ∀ q b, f (bit q + bit b) = marks "足阳明上" q b) ∧
     (∀ q b u v, bit q + bit b = bit u + bit v → q = u → outline q b = outline u v) := by
   constructor
-  · rintro ⟨f,h⟩
-    exact (by decide : marks "足阳明上" true false ≠ marks "足阳明上" false true)
-      ((h true false).symm.trans (h false true))
+  · rw [paired_iff (fun q b => bit q + bit b) (marks "足阳明上")]
+    exact fun h => (by decide : marks "足阳明上" true false ≠ marks "足阳明上" false true)
+      (h true false false true rfl)
   · decide
 
 theorem retained_exact {Z : Type} (summary : Bool → Bool → Z)
     (read : Z → List String)
     (fit : ∀ q b, read (summary q b) = marks "足少阳下" q b)
     (q b u v : Bool) (h : summary q b = summary u v) : q = u ∧ b = v := by
-  have c := congrArg read h
-  rw [fit,fit,(inverted_axes q b).2.2,(inverted_axes u v).2.2] at c
+  have c := (paired_iff summary (marks "足少阳下")).mp ⟨read,fit⟩ q b u v h
+  rw [(inverted_axes q b).2.2,(inverted_axes u v).2.2] at c
   have r := (different_axes.2.1 b q v u).mp (List.cons.inj c).1
   exact r.symm
 
@@ -448,9 +447,8 @@ theorem organ_channel :
     annualTest 2 true ∧ annualTest 2 false ∧
     (¬ ∃ f : Site → Option Site, ∀ c o, f o = assignment c o) := by
   refine ⟨rfl,rfl,rfl,(comparison.1 _).mpr rfl,(comparison.2.1 _).mpr rfl,?_⟩
-  rintro ⟨f,h⟩
-  exact (by decide : assignment true 3 ≠ assignment false 3)
-    ((h true 3).symm.trans (h false 3))
+  rw [paired_iff (fun _ o => o) assignment]
+  exact fun h => (by decide : assignment true 3 ≠ assignment false 3) (h true 3 false 3 rfl)
 
 theorem damp_block :
     (∀ long low, WBCore.answers WBMoreNotes3.notes03G[1]

@@ -348,22 +348,15 @@ theorem mind_projections :
 theorem need_thought (ask : Site → Prop) :
     (∀ t u, (∀ i, named t i = named u i) →
       (∀ j, ask j → (reached t j ↔ reached u j)) → t = u) ↔ ask 2 ∧ ask 3 := by
-  constructor
-  · intro h
-    have force (t u : Stage) (j : Site) (a : ∀ i, named t i = named u i)
-        (diff : ∀ k, k ≠ j → (reached t k ↔ reached u k)) (ne : t ≠ u) : ask j := by
-      apply Classical.byContradiction
-      intro no
-      exact ne (h t u a (fun k hk => diff k (fun e => no (e ▸ hk))))
-    exact ⟨force 2 3 2 (by decide) (by unfold reached; decide) (by decide),
-      force 3 4 3 (by decide) (by unfold reached; decide) (by decide)⟩
-  · rintro ⟨a,b⟩ t u h k
-    have complete : ∀ t u, (∀ i, named t i = named u i) →
-        (reached t 2 ↔ reached u 2) → (reached t 3 ↔ reached u 3) → t = u := by
-      unfold reached
-      decide
-    exact complete t u h (k _ a) (k _ b)
-
+  let need := fun j : Site => j = 2 ∨ j = 3
+  have criterion := Core.least (fun _ => True) named id
+    (Y := fun _ : Site => Prop) (fun j t => reached t j) need ask
+  simp only [true_implies,true_and,funext_iff,eq_iff_iff,
+    id_eq,need,or_imp,forall_and,forall_eq] at criterion
+  apply criterion
+  · unfold reached; decide
+  · exact ⟨⟨2,3,by decide,by decide,by unfold reached; decide⟩,
+      ⟨3,4,by decide,by decide,by unfold reached; decide⟩⟩
 
 namespace Travel
 open Multiplicity.Channels (routes)
@@ -497,18 +490,9 @@ theorem circulation :
 theorem houses_iff {A : Type} (code : Site → A) :
     (∃ read : A → String, ∀ i, read (code i) = kept i) ↔
       ∀ i j, code i = code j → i = j := by
-  classical
-  constructor
-  · rintro ⟨read,ok⟩ i j e
-    have inj : ∀ i j, kept i = kept j → i = j := by decide
-    exact inj _ _ ((ok i).symm.trans ((congrArg read e).trans (ok j)))
-  · intro inj
-    refine ⟨fun x => if h : ∃ i, code i = x then kept (Classical.choose h) else "",?_⟩
-    intro i
-    dsimp
-    have h : ∃ j, code j = code i := ⟨i,rfl⟩
-    rw [dif_pos h]
-    exact congrArg kept (inj _ _ (Classical.choose_spec h))
+  have inj : ∀ i j, kept i = kept j ↔ i = j := by decide
+  simpa only [Core.Determines,true_implies,inj] using
+    Core.recover_iff (fun _ => True) code kept
 
 theorem blood_cannot_replace {A : Type} (code : String → A) (identify : code "血" = code "营") :
     ¬∃ read : A → String, ∀ i, read (code (carrier i)) = kept i := by
@@ -631,11 +615,7 @@ def occupy {I : Type} (excluded detained inside : I → Prop) :=
 
 theorem guard_scope {I : Type} (excluded detained : I → Prop) :
     (∃ inside, occupy excluded detained inside) ↔ ∀ i, detained i → ¬excluded i := by
-  constructor
-  · rintro ⟨x,a,b⟩ i hit h
-    exact a i h (b i hit)
-  · intro h
-    exact ⟨detained,fun i e d => h i d e,fun _ => id⟩
+  simpa only [occupy,and_comm,id_eq,forall_eq'] using Core.signed detained excluded id
 
 theorem sick_and_well :
     (∃ inside, occupy (fun i : Bool => i = false) (· = true) inside) ∧
@@ -653,11 +633,11 @@ def permits (required yes no seen : Signs) :=
 
 theorem compatible_iff (r y n : Signs) :
     (∃ seen, permits r y n seen) ↔ ∀ w, n w → ¬(r w ∨ y w) := by
-  constructor
-  · rintro ⟨o,a,b,c⟩ w h k
-    exact c w h (k.elim (a w) (b w))
-  · intro h
-    exact ⟨fun w => r w ∨ y w,fun _ => Or.inl,fun _ => Or.inr,h⟩
+  have same (seen : Signs) : permits r y n seen ↔ occupy n (fun w => r w ∨ y w) seen := by
+    unfold permits occupy
+    grind
+  simp only [same,guard_scope]
+  grind
 
 theorem no_denials (r y : Signs) : ∃ seen, permits r y (fun _ => False) seen :=
   (compatible_iff _ _ _).mpr (fun _ h => h.elim)
@@ -737,7 +717,8 @@ theorem hidden_loss :
     (∀ j, permits (sweat j) (· ∈ heat) (fun _ => False) (· ∈ heat)) ∧
     (∀ y n, (∃ seen, permits (sweat true) y n seen) ↔
       ∃ seen, permits (sweat false) y n seen) := by
-  simp [same_heat,permits]
+  have same : sweat true = sweat false := (same_heat true).trans (same_heat false).symm
+  exact ⟨same,by simp [same_heat,permits],(tests _ _).mpr same⟩
 
 theorem cold_contrast (d y n seen : Signs)
     (h : permits (consequences d) y n seen) (dry : n "汗大泄") : ¬d "津" :=

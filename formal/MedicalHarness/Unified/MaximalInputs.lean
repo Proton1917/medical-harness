@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Interpretation.FamilyCertificate
+import MedicalHarness.Unified.Irredundance
 
 /-! 固定解释、规则和共享量后，求允许自由给入的项目。
     面板本身可列入两种相反取值，要求补全的是每份合法记录。 -/
@@ -21,12 +22,15 @@ def Hits (C : Family) (t : Keys) :=
 
 theorem free_iff (h : Boundary legal fits C) (s : Keys) :
     Free legal fits s ↔ ¬ Covered C s := by
-  constructor
-  · rintro good ⟨e,he,sub⟩
-    have ok := h.admissible e he
-    exact (h.exactOn e ok).mp (good e ok sub) ⟨e,he,fun _ => id⟩
-  · intro clean r ok sub
-    exact (h.exactOn r ok).mpr (fun bad => clean (covered_mono sub bad))
+  have inside : ∀ e, C e → legal e ∧ ¬fits e := fun e he =>
+    ⟨h.admissible e he,fun ok => (h.exactOn e (h.admissible e he)).mp ok ⟨e,he,fun _ => id⟩⟩
+  have test := (Irredundance.Queries.positive_iff inside).mpr
+    (fun e he => Classical.byContradiction fun n => he.2 ((h.exactOn e he.1).mpr n))
+    (fun e => ¬Within e s) (fun _ _ sub n le => n fun x hx => le x (sub x hx))
+  simp only [Covered,not_exists,not_and]
+  rw [test]
+  exact ⟨fun good e he le => he.2 (good e he.1 le),
+    fun reject e ok le => Classical.byContradiction fun n => reject e ⟨ok,n⟩ le⟩
 
 /-- 固定人群前提 b，指定可选项 pool。code 可保持有号项，也可将同一原子
     已获准给入的两个方向编到同一列。哪种编码都不能扩大合法记录域。 -/
@@ -34,56 +38,46 @@ def Project (C : Family) (b pool : Keys) (code : Int → Int) : Family :=
   fun a => ∃ e, C e ∧ Within e (fun x => b x ∨ pool x) ∧
     a = fun y => ∃ x, e x ∧ ¬b x ∧ code x = y
 
+private theorem project_iff (C : Family) (b pool : Keys) (code : Int → Int) (s : Keys) :
+    Covered (Project C b pool code) s ↔
+      Covered C (fun x => b x ∨ pool x ∧ s (code x)) := by
+  constructor
+  · rintro ⟨_,⟨e,he,allowed,rfl⟩,sub⟩
+    refine ⟨e,he,?_⟩
+    intro x hx
+    by_cases hb : b x
+    · exact .inl hb
+    exact .inr ⟨(allowed x hx).resolve_left hb,sub _ ⟨x,hx,hb,rfl⟩⟩
+  · rintro ⟨e,he,sub⟩
+    refine ⟨_,⟨e,he,fun x hx => (sub x hx).imp_right And.left,rfl⟩,?_⟩
+    rintro _ ⟨x,hx,n,rfl⟩
+    exact ((sub x hx).resolve_left n).2
+
 theorem fixed_scope (h : Boundary legal fits C) (b pool : Keys) (code : Int → Int)
     (compatible : ∀ e, C e → Within e (fun x => b x ∨ pool x) →
       legal (fun x => b x ∨ e x)) (s : Keys) :
     (∀ r, legal r → Within b r → Within r (fun x => b x ∨ pool x ∧ s (code x)) → fits r) ↔
       ¬ Covered (Project C b pool code) s := by
+  rw [project_iff]
   constructor
-  · rintro all ⟨_,⟨e,he,allowed,rfl⟩,sub⟩
-    have ok := compatible e he allowed
-    apply (h.exactOn _ ok).mp (all _ ok (fun _ a => .inl a) ?_)
-    · exact ⟨e,he,fun _ a => .inr a⟩
-    rintro x (hx|hx)
-    · exact .inl hx
-    by_cases f : b x
-    · exact .inl f
-    · exact .inr ⟨(allowed _ hx).resolve_left f, sub _ ⟨x,hx,f,rfl⟩⟩
+  · rintro all ⟨e,he,sub⟩
+    have ok := compatible e he (fun x hx => (sub x hx).imp_right And.left)
+    exact (h.exactOn _ ok).mp (all _ ok (fun _ h => .inl h)
+      (fun x h => h.elim Or.inl (sub x))) ⟨e,he,fun _ a => .inr a⟩
   · intro clean r ok _ sub
-    apply (h.exactOn r ok).mpr
-    rintro ⟨e,he,into⟩
-    apply clean
-    refine ⟨_,⟨e,he,fun x hx => (sub _ (into x hx)).imp_right And.left,rfl⟩,?_⟩
-    rintro _ ⟨x,hx,n,rfl⟩
-    exact ((sub _ (into x hx)).resolve_left n).2
+    exact (h.exactOn r ok).mpr fun bad => clean (covered_mono sub bad)
 
 theorem complement_iff (C : Family) (s : Keys) :
     (¬ Covered C s) ↔ Hits C (fun x => ¬s x) := by
-  constructor
-  · intro h e he
-    apply Classical.byContradiction
-    exact fun fail => h ⟨e,he,fun x hx => Classical.byContradiction
-      (fun missing => fail ⟨x,hx,missing⟩)⟩
-  · rintro hit ⟨e,he,sub⟩
-    obtain ⟨x,hx,missing⟩ := hit _ he
-    exact missing (sub _ hx)
+  simp only [Covered,Within,Hits,not_exists,not_and,Classical.not_forall,exists_prop]
 
 /-- 某些项必须留在面板时，直接从反例中划去这些选项。
     这里只要求允许记录它们，不要求每份记录都出现这些项。 -/
 theorem protected_iff (C : Family) (fixed s : Keys) :
     Covered C (fun x => fixed x ∨ s x) ↔
       Covered (Project C fixed (fun _ => True) id) s := by
-  constructor
-  · rintro ⟨e,he,sub⟩
-    refine ⟨_,⟨e,he,fun _ _ => .inr trivial,rfl⟩,?_⟩
-    rintro _ ⟨x,hx,n,rfl⟩
-    exact (sub _ hx).resolve_left n
-  · rintro ⟨_,⟨e,he,_,rfl⟩,sub⟩
-    refine ⟨e,he,?_⟩
-    intro x hx
-    by_cases given : fixed x
-    · exact .inl given
-    · exact .inr (sub x ⟨x,hx,given,rfl⟩)
+  rw [project_iff]
+  simp
 
 def add (s : Keys) (x : Int) : Keys := fun y => s y ∨ y = x
 
@@ -95,45 +89,30 @@ def Maximal (C : Family) (pool s : Keys) :=
 theorem maximal_iff (C : Family) (pool s : Keys) :
     Maximal C pool s ↔ Within s pool ∧ ¬Covered C s ∧
       ∀ x, pool x → ¬s x → Covered C (add s x) := by
+  have criterion := Core.maximal_iff (fun t => Within t pool ∧ ¬Covered C t)
+    (fun _ _ le good => ⟨fun x hx => good.1 x (le x hx),mt (covered_mono le) good.2⟩) s
+  simp only [and_assoc, and_imp] at criterion
+  unfold Maximal
+  refine criterion.trans ?_
+  refine and_congr_right fun sub => and_congr_right fun _ => ?_
   constructor
-  · rintro ⟨sub,ok,max⟩
-    refine ⟨sub,ok,?_⟩
-    intro x hx n
-    apply Classical.byContradiction
-    intro clean
-    have a : Within (add s x) pool := by
-      rintro y (hy|rfl)
-      · exact sub _ hy
-      · exact hx
-    exact n (max _ (fun _ p => .inl p) a clean x (.inr rfl))
-  · rintro ⟨sub,ok,fail⟩
-    refine ⟨sub,ok,?_⟩
-    intro t larger valid clean x hx
-    apply Classical.byContradiction
-    intro n
-    apply clean
-    apply covered_mono _ (fail x (valid x hx) n)
-    rintro y (hy|rfl)
-    · exact larger _ hy
-    · exact hx
+  · intro fail x hx n
+    exact Classical.byContradiction fun ok => fail x n
+      ⟨fun y h => h.elim (sub y) (fun e => e.symm ▸ hx),ok⟩
+  · exact fun fail x n h => h.2 (fail x (h.1 x (.inr rfl)) n)
 
 /-- 逐项复加的失败，恰好要求有一组反例只差这一项。
     该反例的其他项须同时留在面板中。 -/
 theorem private_iff (ok : ¬Covered C s) (x : Int) :
     Covered C (add s x) ↔ ∃ e, C e ∧ e x ∧ ∀ y, e y → y ≠ x → s y := by
+  refine exists_congr fun e => and_congr_right fun he => ?_
+  refine (Irredundance.remaining_iff e s (· = x)).trans ?_
   constructor
-  · rintro ⟨e,he,sub⟩
-    have other : ∀ y, e y → y ≠ x → s y := fun y p n => (sub y p).resolve_right n
-    refine ⟨e,he,?_,other⟩
-    apply Classical.byContradiction
-    intro missing
-    exact ok ⟨e,he,fun y hy => other y hy (by rintro rfl; exact missing hy)⟩
-  · rintro ⟨e,he,_,other⟩
-    refine ⟨e,he,?_⟩
-    intro y hy
-    by_cases eq : y = x
-    · exact .inr eq
-    · exact .inl (other y hy eq)
+  · intro other
+    refine ⟨?_,fun y p n => other y ⟨p,n⟩⟩
+    exact Classical.byContradiction fun missing =>
+      ok ⟨e,he,fun y hy => other y ⟨hy,by rintro rfl; exact missing hy⟩⟩
+  · exact fun h y hy => h.2 y hy.1 hy.2
 
 /-- 共用决策图上，同时计算已命中和只差一个项目的反例。
     沿高支经过变量 k 后，后续路径不得再出现 k。 -/
@@ -326,13 +305,11 @@ theorem product_iff {I : Type} (options : I → Family) (C : Family) :
     apply Classical.byContradiction
     intro fail
     have miss : ∀ i, ∃ q, options i q ∧ ¬∃ x, e x ∧ q x := by
-      intro i
-      apply Classical.byContradiction
-      intro no
-      exact fail ⟨i,fun q hq => Classical.byContradiction fun h => no ⟨q,hq,h⟩⟩
-    let choose := fun i => Classical.choose (miss i)
-    obtain ⟨x,hx,i,hi⟩ := all choose (fun i => (Classical.choose_spec (miss i)).1) e he
-    exact (Classical.choose_spec (miss i)).2 ⟨x,hx,hi⟩
+      simpa only [not_exists,Classical.not_forall,exists_prop] using fail
+    obtain ⟨choose,missed⟩ := (Core.fixed
+      (fun i q => options i q ∧ ¬∃ x, e x ∧ q x)).mpr miss
+    obtain ⟨x,hx,i,hi⟩ := all choose (fun i => (missed i).1) e he
+    exact (missed i).2 ⟨x,hx,hi⟩
   · intro guarantee choose available e he
     obtain ⟨i,whole⟩ := guarantee e he
     obtain ⟨x,hx,inBlock⟩ := whole _ (available i)

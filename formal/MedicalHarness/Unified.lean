@@ -5,12 +5,14 @@ import MedicalHarness.Unified.CaseSeries
 import MedicalHarness.Unified.ChronologicalLink
 import MedicalHarness.Unified.Chronology
 import MedicalHarness.Unified.Classification
+import MedicalHarness.Unified.ClinicalBounds
 import MedicalHarness.Unified.ClinicalHistory
 import MedicalHarness.Unified.Coding
 import MedicalHarness.Unified.Coexistence
 import MedicalHarness.Unified.Compact
 import MedicalHarness.Unified.Constellation
 import MedicalHarness.Unified.Constitution
+import MedicalHarness.Unified.Core
 import MedicalHarness.Unified.CorpusBoundary
 import MedicalHarness.Unified.CourseMatching
 import MedicalHarness.Unified.CrossInference
@@ -20,6 +22,7 @@ import MedicalHarness.Unified.Defence
 import MedicalHarness.Unified.Elimination
 import MedicalHarness.Unified.Epidemic
 import MedicalHarness.Unified.EventClock
+import MedicalHarness.Unified.EvidenceComparison
 import MedicalHarness.Unified.Expansion
 import MedicalHarness.Unified.External
 import MedicalHarness.Unified.ExternalCases
@@ -31,13 +34,16 @@ import MedicalHarness.Unified.HerbAction
 import MedicalHarness.Unified.HistoryCertificate
 import MedicalHarness.Unified.HistoryQuery
 import MedicalHarness.Unified.Influence
+import MedicalHarness.Unified.InputVolume
 import MedicalHarness.Unified.Interface
+import MedicalHarness.Unified.InterpretationFamily
 import MedicalHarness.Unified.Irredundance
 import MedicalHarness.Unified.JointTrials
 import MedicalHarness.Unified.LabelOrder
 import MedicalHarness.Unified.LabelTensor
 import MedicalHarness.Unified.Lacuna
 import MedicalHarness.Unified.Language
+import MedicalHarness.Unified.LayerCosts
 import MedicalHarness.Unified.LocalWires
 import MedicalHarness.Unified.Marginal
 import MedicalHarness.Unified.MarginalRank
@@ -53,6 +59,7 @@ import MedicalHarness.Unified.Necessary
 import MedicalHarness.Unified.NormFree
 import MedicalHarness.Unified.Observation
 import MedicalHarness.Unified.ObservationalLanguage
+import MedicalHarness.Unified.OnlineHistory
 import MedicalHarness.Unified.OrganModel
 import MedicalHarness.Unified.OverlapTree
 import MedicalHarness.Unified.PhaseSynthesis
@@ -69,6 +76,7 @@ import MedicalHarness.Unified.Progression
 import MedicalHarness.Unified.Projection
 import MedicalHarness.Unified.Protocol
 import MedicalHarness.Unified.Pulse
+import MedicalHarness.Unified.PulseMonograph
 import MedicalHarness.Unified.PulseSynthesis
 import MedicalHarness.Unified.PulseTensor
 import MedicalHarness.Unified.PulseTradition
@@ -87,6 +95,7 @@ import MedicalHarness.Unified.SharedParameters
 import MedicalHarness.Unified.SliceBound
 import MedicalHarness.Unified.Spirit
 import MedicalHarness.Unified.Standard
+import MedicalHarness.Unified.Supplement
 import MedicalHarness.Unified.Symmetry
 import MedicalHarness.Unified.Tensor
 import MedicalHarness.Unified.TensorLower

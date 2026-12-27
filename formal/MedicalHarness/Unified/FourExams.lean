@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Interpretation.Regions
+import MedicalHarness.Unified.Core
 import MedicalHarness.Global.Books.LS.Classes
 import MedicalHarness.Studies.NJ30
 import MedicalHarness.Studies.NJ48
@@ -135,40 +136,40 @@ theorem questions_iff (e : Evidence I) (ok : Disjoint e.negative e.positive)
     (w : I → Prop) :
     Possible e.Fits ∧ Sufficient e w ↔ Mixed e ∨ ∀ i, ¬e.positive i → ¬e.negative i → w i := by
   rw [and_iff_right ((evidence_possible e).mpr ok)]
-  constructor
-  · intro h
-    by_cases m : Mixed e
-    · exact .inl m
-    right
-    intro i u v
-    apply Classical.byContradiction
-    intro miss
-    by_cases someP : ∃ j, e.positive j
-    · have noN (j) : ¬e.negative j := fun a => m ⟨someP,j,a⟩
-      have a : e.Fits (fun _ => True) := ⟨fun _ _ => trivial,fun j n => (noN j n).elim⟩
-      have b : e.Fits (fun j => j ≠ i) :=
-        ⟨fun j p eq => u (eq ▸ p),fun j n => (noN j n).elim⟩
-      have r := (h _ _ a b (fun j hj => iff_of_true trivial (fun eq => miss (eq ▸ hj))) False).mpr
-        ⟨fun all => all i rfl,fun _ => id⟩
-      exact r.1 (fun _ => trivial)
-    · have noP (j) : ¬e.positive j := fun a => someP ⟨j,a⟩
-      have a : e.Fits (fun _ => False) := ⟨fun j p => noP j p,fun _ _ => id⟩
-      have b : e.Fits (fun j => j = i) :=
-        ⟨fun j p => (noP j p).elim,fun j n eq => v (eq ▸ n)⟩
-      have r := (h _ _ a b (fun j hj => iff_of_false id (fun eq => miss (eq ▸ hj))) True).mpr
-        ⟨fun _ => trivial,fun n _ => n i rfl⟩
-      exact r.2 (fun _ => id) trivial
-  · rintro (mixed|cover) x y a b same q
-    · exact iff_of_true (undecided_forever mixed a q) (undecided_forever mixed b q)
-    · have eq : x = y := by
-        funext i
-        apply propext
-        by_cases p : e.positive i
-        · exact iff_of_true (a.1 i p) (b.1 i p)
-        by_cases n : e.negative i
-        · exact iff_of_false (a.2 i n) (b.2 i n)
-        exact same i (cover i p n)
-      rw [eq]
+  by_cases m : Mixed e
+  · exact iff_of_true (fun _ _ a b _ q =>
+      iff_of_true (undecided_forever m a q) (undecided_forever m b q)) (.inl m)
+  rw [or_iff_right m]
+  let need i := ¬e.positive i ∧ ¬e.negative i
+  suffices (∀ x y, e.Fits x → e.Fits y → () = () →
+      (∀ i, w i → x i = y i) → Ends x = Ends y) ↔ ∀ i, need i → w i by
+    simpa only [Sufficient, need, and_imp, true_implies, funext_iff, eq_iff_iff] using this
+  apply Core.least e.Fits (fun _ => ()) Ends (fun i x => x i) need w
+  · intro x y a b _ same
+    apply congrArg Ends
+    funext i
+    by_cases p : e.positive i
+    · exact propext (iff_of_true (a.1 i p) (b.1 i p))
+    by_cases n : e.negative i
+    · exact propext (iff_of_false (a.2 i n) (b.2 i n))
+    exact same i ⟨p,n⟩
+  · classical
+    rintro i ⟨u,v⟩
+    -- 有肯定时其余全补为见，否则全补为无，第二份记录只翻转第 i 项。
+    let p := ∃ j, e.positive j
+    let y := fun j => if j = i then ¬p else p
+    have a : e.Fits (fun _ => p) := ⟨fun j h => ⟨j,h⟩,fun j n s => m ⟨s,j,n⟩⟩
+    have b : e.Fits y := by
+      constructor
+      · intro j h
+        simpa only [y,if_neg (show j ≠ i from fun eq => u (eq ▸ h))] using a.1 j h
+      · intro j h
+        simpa only [y,if_neg (show j ≠ i from fun eq => v (eq ▸ h))] using a.2 j h
+    refine ⟨_,y,a,b,rfl,?_,fun j ne => by simp [y,ne]⟩
+    intro eq
+    have h : Ends (fun _ : I => p) (y i) := eq.symm ▸ ⟨fun t => t i,fun t => t i⟩
+    have no : ¬p := fun t => (show ¬p by simpa [y] using h.1 (fun _ => t)) t
+    exact h.2 (fun _ => no) (by simpa [y] using no)
 
 /-! 望闻问切按观察方法分组。来自同一发作、同次和同一病的判断才可接入。
     对应的是实际诊得的同一候，手法、部位及词义的检验由 sameSign 承担。 -/
@@ -302,23 +303,20 @@ def Represents (b : K → I → Prop → Prop) :=
 theorem minimum_groups (others : ∀ i : I, ∃ j, j ≠ i)
     (b : K → I → Prop → Prop) (h : Represents b) :
     ∃ f : I → K, Function.Injective f := by
-  classical
-  have choose (i : I) : ∃ k, ∀ j, b k j (j = i) :=
-    (h (fun j => j = i)).mp ⟨⟨i,rfl⟩,others i⟩
-  let f := fun i => Classical.choose (choose i)
-  have keep (i j : I) : b (f i) j (j = i) := Classical.choose_spec (choose i) j
-  refine ⟨f,?_⟩
-  intro i j eq
+  suffices ∃ f : I → K, Function.Injective f ∧ ∀ i j, b (f i) j (j = i) from
+    this.imp fun _ p => p.1
+  apply Core.matching (fun i k => ∀ j, b k j (j = i))
+    (fun i => (h (fun j => j = i)).mp ⟨⟨i,rfl⟩,others i⟩)
+  intro i j k a c
   by_cases same : i = j
   · exact same
   have empty : Varied (fun _ : I => False) := by
     apply (h _).mpr
-    refine ⟨f i,fun k => ?_⟩
-    by_cases e : k = i
-    · subst k
-      rw [eq]
-      simpa [same] using keep j i
-    · simpa [e] using keep i k
+    refine ⟨k,fun t => ?_⟩
+    by_cases e : t = i
+    · subst t
+      simpa [same] using c i
+    · simpa [e] using a t
   exact empty.1.choose_spec.elim
 
 def next {n : Nat} (i : Fin (n+1)) : Fin (n+1) :=

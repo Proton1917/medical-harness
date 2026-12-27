@@ -211,10 +211,20 @@ theorem sharp_span (g : Gate) (data : Panel) :
   · simpa [span,m] using p
   · simpa [span,n] using q
 
-/-! ## 允许本诊漏记。去掉一个补出的起点，净分至多升一分。 -/
+/-! ## 允许本诊漏记。上下界共用一次撤项构造。 -/
 
-theorem skip {g : Gate} {rows : List Row} {d k} (p : Path g rows true d k) :
-    ∃ x, Path g rows false x k ∧ x ≤ d + 1 := by
+/-- 已记热汗俱有后紧接只漏记热的有汗诊次。为保持上界，先保护这一串。 -/
+def keep (r : Row) (b : Bool) : Bool := b && r.2 == xp
+
+def linked : List Row → Bool → Nat
+  | [], _ => 0
+  | r :: rs, b => (if keep r b then 1 else 0) + linked rs (r.2 == pp || keep r b)
+
+def protectedCount (data : Panel) := (data.map (fun a => linked a false)).sum
+
+/-- 取消前诊的入选，沿用同一份后缀，两方向的差都不超过一分。 -/
+private theorem skip_window {g : Gate} {rows : List Row} {d k} (p : Path g rows true d k) :
+    ∃ x, Path g rows false x k ∧ x ≤ d + 1 ∧ d ≤ x + 1 := by
   cases rows with
   | nil =>
     obtain ⟨rfl,rfl⟩ := p
@@ -222,75 +232,126 @@ theorem skip {g : Gate} {rows : List Row} {d k} (p : Path g rows true d k) :
   | cons r rs =>
     obtain ⟨h,w,x,y,f,u,q,rfl,rfl⟩ := p
     refine ⟨_,⟨h,w,x,y,f,u,q,rfl,rfl⟩,?_⟩
-    cases h <;> simp only [delta,↓reduceIte, Bool.false_eq_true] <;> omega
+    cases h <;> simp [delta] <;> omega
 
-theorem reduce_path {g : Gate} {rows : List Row} {b d k}
-    (p : Path g rows b d k) (hk : 0 < k) :
-    ∃ x, Path g rows b x (k-1) ∧ x ≤ d + 1 := by
-  induction rows generalizing b d k with
+theorem skip {g : Gate} {rows : List Row} {d k} (p : Path g rows true d k) :
+    ∃ x, Path g rows false x k ∧ x ≤ d + 1 :=
+  (skip_window p).imp fun _ h => ⟨h.1,h.2.1⟩
+
+theorem skip_cost {g : Gate} {rows : List Row} {d k} (p : Path g rows true d k) :
+    ∃ x, Path g rows false x k ∧ d ≤ x + 1 :=
+  (skip_window p).imp fun _ h => ⟨h.1,h.2.2⟩
+
+/-- 撤去最早的未保护新增起点。先改汗，只有汗已明记时才改热。
+    改热只会让前一对失分。求上界时保护相连诊次，此时改热不影响前一对。 -/
+private theorem trim_path {g : Gate} {rows : List Row} {b d k} {upper mark : Bool}
+    (p : Path g rows b d k) (marked : upper → b → mark)
+    (hk : (if upper then linked rows mark else 0) < k) :
+    ∃ x, Path g rows b x (k-1) ∧ x ≤ d + 1 ∧ (upper → d ≤ x + 1) := by
+  induction rows generalizing b d k mark with
   | nil =>
     obtain ⟨rfl,rfl⟩ := p
     omega
   | cons r rs ih =>
     obtain ⟨h,w,x,y,f,u,q,rfl,rfl⟩ := p
-    by_cases t : 0 < y
-    · obtain ⟨z,l,n⟩ := ih q t
-      exact ⟨_,⟨h,w,z,y-1,f,u,l,rfl,by omega⟩,by omega⟩
-    have a : active g r rs h w = true ∧ r.2 ≠ pp := by
-      simp only [extra] at hk
-      split at hk
-      · have e := ‹(_ && _) = true›
-        rw [Bool.and_eq_true] at e
-        exact ⟨e.1,fun v => by simp [v] at e⟩
-      · omega
-    rw [a.1] at q
-    obtain ⟨z,l,n⟩ := skip q
-    obtain ⟨_,ph,pw⟩ : (g r && !rs.isEmpty) = true ∧ h = true ∧ w = true := by
-      simpa [active, and_assoc] using a.1
-    subst h w
-    have m : r.2.1 = none ∨ r.2.2 = none := by
-      rcases f with hf|hf
-      · exact .inl hf
-      rcases u with hu|hu
-      · exact .inr hu
-      exact (a.2 (Prod.ext hf hu)).elim
-    have e : extra r (active g r rs true true) = 1 := by simp [extra,a.1,a.2]
-    rcases m with h | h
-    · refine ⟨_,⟨false,true,z,y,.inl h,u,?_,rfl,?_⟩,?_⟩
+    by_cases can : active g r rs h w ∧ r.2 ≠ pp ∧ (upper → ¬keep r mark)
+    · have a := can.1
+      rw [a] at q
+      obtain ⟨z,l,lo,hi⟩ := skip_window q
+      obtain ⟨_,ph,pw⟩ : (g r && !rs.isEmpty) = true ∧ h = true ∧ w = true := by
+        simpa [active,and_assoc] using a
+      subst h w
+      have e : extra r (active g r rs true true) = 1 := by simp [extra,a,can.2.1]
+      rcases u with un | up
+      · refine ⟨_,⟨true,false,z,y,f,.inl un,?_,rfl,?_⟩,by omega,fun _ => by omega⟩
+        · simpa [active] using l
+        · rw [e]; simp [extra,active]
+      have fn := f.resolve_right (fun fp => can.2.1 (Prod.ext fp up))
+      refine ⟨_,⟨false,true,z,y,.inl fn,.inr up,?_,rfl,?_⟩,?_,?_⟩
       · simpa [active] using l
       · rw [e]; simp [extra,active]
       · cases b <;> simp [delta] <;> omega
-    · refine ⟨_,⟨true,false,z,y,f,.inl h,?_,rfl,?_⟩,by omega⟩
-      · simpa [active] using l
-      · rw [e]; simp [extra,active]
+      · intro protect
+        have nb : b = false := Bool.eq_false_iff.mpr fun hb =>
+          can.2.2 protect (by simp [keep,marked protect hb,show r.2 = xp from Prod.ext fn up])
+        simp [nb,delta]; omega
+    have locked : active g r rs h w → r.2 ≠ pp → upper ∧ keep r mark := by grind
+    have next : upper → active g r rs h w → (r.2 == pp || keep r mark) = true := by
+      intro _ a
+      by_cases n : r.2 = pp
+      · simp [n]
+      · simp [(locked a n).2]
+    have remaining : (if upper then linked rs (r.2 == pp || keep r mark) else 0) < y := by
+      rw [linked] at hk
+      by_cases added : active g r rs h w ∧ r.2 ≠ pp
+      · obtain ⟨protect,t⟩ := locked added.1 added.2
+        simp [protect,t,extra,added.1,added.2] at hk ⊢
+        omega
+      · have z : extra r (active g r rs h w) = 0 := by simp [extra]; grind
+        rw [z,Nat.zero_add] at hk
+        cases upper <;> simp only [Bool.false_eq_true,↓reduceIte] at hk ⊢ <;> omega
+    obtain ⟨z,l,lo,hi⟩ := ih q next remaining
+    exact ⟨_,⟨h,w,z,y-1,f,u,l,rfl,by omega⟩,by omega,fun e => by have := hi e; omega⟩
 
-theorem reduce_joint {g : Gate} {data : Panel} {d k}
-    (p : Joint g data d k) (hk : 0 < k) :
-    ∃ x, Joint g data x (k-1) ∧ x ≤ d + 1 := by
+theorem reduce_path {g : Gate} {rows : List Row} {b d k}
+    (p : Path g rows b d k) (hk : 0 < k) :
+    ∃ x, Path g rows b x (k-1) ∧ x ≤ d + 1 :=
+  (trim_path (upper := false) (mark := false) p (by simp) hk).imp fun _ h => ⟨h.1,h.2.1⟩
+
+theorem reduce_upper_path {g : Gate} {rows : List Row} {b d k} {mark : Bool}
+    (p : Path g rows b d k) (marked : b → mark) (hk : linked rows mark < k) :
+    ∃ x, Path g rows b x (k-1) ∧ d ≤ x + 1 :=
+  (trim_path (upper := true) (mark := mark) p (fun _ => marked) hk).imp
+    fun _ h => ⟨h.1,h.2.2 rfl⟩
+
+private theorem trim_panel {g : Gate} {data : Panel} {d k} (upper : Bool)
+    (p : Joint g data d k) (hk : (if upper then protectedCount data else 0) < k) :
+    ∃ x, Joint g data x (k-1) ∧ x ≤ d + 1 ∧ (upper → d ≤ x + 1) := by
   induction data generalizing d k with
   | nil =>
     obtain ⟨rfl,rfl⟩ := p
     omega
   | cons a rest ih =>
     obtain ⟨x,y,z,w,q,h,rfl,rfl⟩ := p
-    by_cases t : 0 < y
-    · obtain ⟨v,l,n⟩ := reduce_path q t
-      exact ⟨_,⟨v,y-1,z,w,l,h,rfl,by omega⟩,by omega⟩
-    · obtain ⟨v,l,n⟩ := ih h (by omega)
-      exact ⟨_,⟨x,y,v,w-1,q,l,rfl,by omega⟩,by omega⟩
+    have room : (if upper then linked a false else 0) +
+        (if upper then protectedCount rest else 0) < y + w := by cases upper <;> exact hk
+    by_cases t : (if upper then linked a false else 0) < y
+    · obtain ⟨v,l,lo,hi⟩ := trim_path q (fun _ => id) t
+      exact ⟨_,⟨v,y-1,z,w,l,h,rfl,by omega⟩,by omega,fun e => by have := hi e; omega⟩
+    · obtain ⟨v,l,lo,hi⟩ := ih h (by omega)
+      exact ⟨_,⟨x,y,v,w-1,q,l,rfl,by omega⟩,by omega,fun e => by have := hi e; omega⟩
 
-theorem thin {g : Gate} {data : Panel} {d k} (p : Joint g data d k)
-    (j : Nat) (hj : j ≤ k) : ∃ v, Joint g data v j ∧ v + j ≤ d + k := by
+theorem reduce_joint {g : Gate} {data : Panel} {d k}
+    (p : Joint g data d k) (hk : 0 < k) :
+    ∃ x, Joint g data x (k-1) ∧ x ≤ d + 1 :=
+  (trim_panel false p hk).imp fun _ h => ⟨h.1,h.2.1⟩
+
+theorem reduce_upper {g : Gate} {data : Panel} {d k} (p : Joint g data d k)
+    (hk : protectedCount data < k) : ∃ x, Joint g data x (k-1) ∧ d ≤ x + 1 :=
+  (trim_panel true p hk).imp fun _ h => ⟨h.1,h.2.2 rfl⟩
+
+private theorem trim_to {g : Gate} {data : Panel} {d k} (upper : Bool) (p : Joint g data d k)
+    (j : Nat) (hj : j ≤ k) (base : (if upper then protectedCount data else 0) ≤ j) :
+    ∃ v, Joint g data v j ∧ v + j ≤ d + k ∧ (upper → d + j ≤ v + k) := by
   induction k generalizing d with
   | zero =>
     obtain rfl : j = 0 := by omega
-    exact ⟨d,p,Int.le_refl _⟩
+    exact ⟨d,p,Int.le_refl _,fun _ => Int.le_refl _⟩
   | succ k ih =>
     by_cases e : j = k+1
-    · subst j; exact ⟨d,p,Int.le_refl _⟩
-    obtain ⟨x,h,a⟩ := reduce_joint p (by omega)
-    obtain ⟨v,l,n⟩ := ih h (by omega)
-    exact ⟨v,l,by omega⟩
+    · subst j; exact ⟨d,p,Int.le_refl _,fun _ => Int.le_refl _⟩
+    obtain ⟨x,h,a,b⟩ := trim_panel upper p (by omega)
+    obtain ⟨v,l,n,m⟩ := ih h (by omega)
+    exact ⟨v,l,by omega,fun u => by have := b u; have := m u; omega⟩
+
+theorem thin {g : Gate} {data : Panel} {d k} (p : Joint g data d k)
+    (j : Nat) (hj : j ≤ k) : ∃ v, Joint g data v j ∧ v + j ≤ d + k :=
+  (trim_to false p j hj (Nat.zero_le j)).imp fun _ h => ⟨h.1,h.2.1⟩
+
+theorem upper_thin {g : Gate} {data : Panel} {d k} (p : Joint g data d k)
+    (j : Nat) (hj : j ≤ k) (base : protectedCount data ≤ j) :
+    ∃ v, Joint g data v j ∧ d + j ≤ v + k :=
+  (trim_to true p j hj base).imp fun _ h => ⟨h.1,h.2.2 rfl⟩
 
 theorem missing_bound {d k} (h : Joint aligned full d k) :
     -66 ≤ d ∧ d ≤ 121 ∧ 1 ≤ d + k := by
@@ -455,114 +516,7 @@ theorem held_out :
 
 theorem held_out_bounds : span fixed ye = (0,0) ∧ span aligned ye = (-16,23) := by decide
 
-/-! ## 上端同时取等
-
-    若前诊已入选，而本诊已记有汗、热未定，撤掉本诊新增的起点将被迫改热，
-    前一对也可能失分。只要还有别处可先撤，就绕开这种相连的起点。
-    从明记热汗俱有的诊次起，连续数出此类受限位置，给出不能先撤的数量上界。 -/
-
-def keep (r : Row) (b : Bool) : Bool := b && r.2 == xp
-
-def linked : List Row → Bool → Nat
-  | [], _ => 0
-  | r :: rs, b => (if keep r b then 1 else 0) + linked rs (r.2 == pp || keep r b)
-
-def protectedCount (data : Panel) := (data.map (fun a => linked a false)).sum
-
-theorem skip_cost {g : Gate} {rows : List Row} {d k} (p : Path g rows true d k) :
-    ∃ x, Path g rows false x k ∧ d ≤ x + 1 := by
-  cases rows with
-  | nil =>
-    obtain ⟨rfl,rfl⟩ := p
-    exact ⟨0,⟨rfl,rfl⟩,by decide⟩
-  | cons r rs =>
-    obtain ⟨h,w,x,y,f,u,q,rfl,rfl⟩ := p
-    refine ⟨_,⟨h,w,x,y,f,u,q,rfl,rfl⟩,?_⟩
-    cases h <;> simp [delta] <;> omega
-
-theorem reduce_upper_path {g : Gate} {rows : List Row} {b d k} {mark : Bool}
-    (p : Path g rows b d k) (marked : b → mark) (hk : linked rows mark < k) :
-    ∃ x, Path g rows b x (k-1) ∧ d ≤ x + 1 := by
-  induction rows generalizing b d k mark with
-  | nil =>
-    obtain ⟨rfl,rfl⟩ := p
-    simp [linked] at hk
-  | cons r rs ih =>
-    obtain ⟨h,w,x,y,f,u,q,rfl,rfl⟩ := p
-    rw [linked] at hk
-    by_cases can : active g r rs h w ∧ r.2 ≠ pp ∧ ¬keep r mark
-    · have activeNow := can.1
-      rw [activeNow] at q
-      obtain ⟨z,l,n⟩ := skip_cost q
-      obtain ⟨_,ph,pw⟩ : (g r && !rs.isEmpty) = true ∧ h = true ∧ w = true := by
-        simpa [active, and_assoc] using activeNow
-      subst h w
-      have e : extra r (active g r rs true true) = 1 := by simp [extra,activeNow,can.2.1]
-      rcases u with un | up
-      · refine ⟨_,⟨true,false,z,y,f,.inl un,?_,rfl,?_⟩,by omega⟩
-        · simpa [active] using l
-        · rw [e]; simp [extra,active]
-      rcases f with fn | fp
-      · have hv : r.2 = xp := Prod.ext fn up
-        have nb : b = false := by
-          cases b
-          · rfl
-          · exact (can.2.2 (by simp [keep,hv,marked rfl])).elim
-        refine ⟨_,⟨false,true,z,y,.inl fn,.inr up,?_,rfl,?_⟩,?_⟩
-        · simpa [active] using l
-        · rw [e]; simp [extra,active]
-        · simp [nb,delta]; omega
-      · exact (can.2.1 (Prod.ext fp up)).elim
-    have nextMark : active g r rs h w → (r.2 == pp || keep r mark) = true := by
-      intro a
-      by_cases n : r.2 = pp
-      · simp [n]
-      · have y : keep r mark := by
-          cases e : keep r mark
-          · exact (can ⟨a,n,by simp [e]⟩).elim
-          · rfl
-        simp [y]
-    have le : extra r (active g r rs h w) ≤ (if keep r mark then 1 else 0) := by
-      simp only [extra]
-      split
-      · have e := ‹(_ && _) = true›
-        rw [Bool.and_eq_true] at e
-        have n : r.2 ≠ pp := fun v => by simp [v] at e
-        split
-        · exact Nat.le_refl _
-        · exact (can ⟨e.1,n,by assumption⟩).elim
-      · omega
-    obtain ⟨z,l,n⟩ := ih q nextMark (by omega)
-    exact ⟨_,⟨h,w,z,y-1,f,u,l,rfl,by omega⟩,by omega⟩
-
-theorem reduce_upper {g : Gate} {data : Panel} {d k} (p : Joint g data d k)
-    (hk : protectedCount data < k) : ∃ x, Joint g data x (k-1) ∧ d ≤ x + 1 := by
-  induction data generalizing d k with
-  | nil =>
-    obtain ⟨rfl,rfl⟩ := p
-    omega
-  | cons a rest ih =>
-    obtain ⟨x,y,z,w,q,h,rfl,rfl⟩ := p
-    change linked a false + protectedCount rest < y + w at hk
-    by_cases t : linked a false < y
-    · obtain ⟨v,l,n⟩ := reduce_upper_path q id t
-      exact ⟨_,⟨v,y-1,z,w,l,h,rfl,by omega⟩,by omega⟩
-    · obtain ⟨v,l,n⟩ := ih h (by omega)
-      exact ⟨_,⟨x,y,v,w-1,q,l,rfl,by omega⟩,by omega⟩
-
-theorem upper_thin {g : Gate} {data : Panel} {d k} (p : Joint g data d k)
-    (j : Nat) (hj : j ≤ k) (base : protectedCount data ≤ j) :
-    ∃ v, Joint g data v j ∧ d + j ≤ v + k := by
-  induction k generalizing d with
-  | zero =>
-    obtain rfl : j = 0 := by omega
-    exact ⟨d,p,Int.le_refl _⟩
-  | succ k ih =>
-    by_cases e : j = k+1
-    · subst j; exact ⟨d,p,Int.le_refl _⟩
-    obtain ⟨x,h,a⟩ := reduce_upper p (by omega)
-    obtain ⟨v,l,n⟩ := ih h (by omega)
-    exact ⟨v,l,by omega⟩
+/-! ## 上端同时取等 -/
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1500000 in

@@ -1,4 +1,6 @@
 import MedicalHarness.Global.Books.BC
+import MedicalHarness.Global.Coverage
+import MedicalHarness.Unified.Core
 
 /-! 相反与同方并列。只在同剂、同一适用域、规则皆作最终决定并且要求不相抵的
 试验中，才对材料对应给出限制。分开看药物记载、方中使用、传述和采纳。 -/
@@ -16,7 +18,7 @@ def Compatible (E : A → B → Prop) (L : A → Prop) (R : B → Prop) :=
 def Right (E : A → B → Prop) (L : A → Prop) := fun b => ∀ a, L a → ¬E a b
 def Left (E : A → B → Prop) (R : B → Prop) := fun a => ∀ b, R b → ¬E a b
 
-def Within (x y : A → Prop) := ∀ a, x a → y a
+abbrev Within (x y : A → Prop) := Joint.Within x y
 
 def Maximal (E : A → B → Prop) (L : A → Prop) (R : B → Prop) :=
   Compatible E L R ∧ ∀ L' R', Compatible E L' R' → Within L L' → Within R R' →
@@ -70,10 +72,12 @@ def Obstacle (must : I → Prop) (pair : I → A → B → Prop) :=
 
 theorem joint_iff (must : I → Prop) (pair : I → A → B → Prop) (L : A → Prop) (R : B → Prop) :
     (∃ p, Admits must pair L R p) ↔ Compatible (Obstacle must pair) L R := by
-  constructor
-  · rintro ⟨p,pos,neg⟩ a b u v ⟨i,m,t⟩
-    exact neg i a b t u v (pos i m)
-  · exact fun ok => ⟨must,fun _ => id,fun i a b t u v m => ok a b u v ⟨i,m,t⟩⟩
+  have decideAt := Core.signed must (fun i => ∃ a b, pair i a b ∧ L a ∧ R b) id
+  simp only [id_eq,forall_exists_index,and_imp] at decideAt
+  unfold Admits
+  rw [decideAt]
+  exact ⟨fun ok a b u v ⟨i,m,t⟩ => ok i i rfl m ⟨a,b,t,u,v⟩,
+    fun ok i _ eq m ⟨a,b,t,u,v⟩ => ok a b u v ⟨i,m,eq.symm ▸ t⟩⟩
 
 /-- 固定材料对应时，不预填许可。列出允许的全部共同许可集合。 -/
 theorem interval_iff (must : I → Prop) (pair : I → A → B → Prop) (L : A → Prop) (R : B → Prop)
@@ -143,12 +147,18 @@ theorem co_listed :
 def hits (term label : String) (xs : List String) :=
   if term ∈ xs then (wang.filter fun s => s ∈ xs).map (fun s => (label,s)) else []
 
+/-- 各行分属各自的原方语境。必须保留各自方文所说的许可时，逐行判断，
+    不让前一处同义词替换成为后一处的既定事实。 -/
+def contexts (k h : Bool) := [
+  hits "甘草" "炙甘草" (if k then half else half.erase "甘草"),
+  hits "甘草" "甘草" jujube,
+  hits "甘草節" "甘草節" jade,
+  hits "甘草" "甘草" firm,
+  hits "甘草" "甘草" amber,
+  if h then hits "甘草" "甘草" ("甘草" :: jujube) else []]
+
 /-- keep 为《金匮》保留甘草。adopt 为另取汪昂转引胡洽的加味说，按所列三味加一味。 -/
-def pairs (keep adopt : Bool) :=
-  hits "甘草" "炙甘草" (if keep then half else half.erase "甘草") ++
-  hits "甘草" "甘草" jujube ++ hits "甘草節" "甘草節" jade ++
-  hits "甘草" "甘草" firm ++ hits "甘草" "甘草" amber ++
-  (if adopt then hits "甘草" "甘草" ("甘草" :: jujube) else [])
+def pairs (keep adopt : Bool) := (contexts keep adopt).flatten
 
 def Edge (k h : Bool) (a b : String) := (a,b) ∈ pairs k h
 
@@ -220,29 +230,12 @@ theorem no_greatest (k h : Bool) :
   rw [greatest_iff]
   exact fun all => all "甘草" "海藻" (by unfold Edge; cases k <;> cases h <;> decide)
 
-/-- 各行分属各自的原方语境。必须保留各自方文所说的许可时，逐行判断，
-    不让前一处同义词替换成为后一处的既定事实。 -/
-def contexts (k h : Bool) := [
-  hits "甘草" "炙甘草" (if k then half else half.erase "甘草"),
-  hits "甘草" "甘草" jujube,
-  hits "甘草節" "甘草節" jade,
-  hits "甘草" "甘草" firm,
-  hits "甘草" "甘草" amber,
-  if h then hits "甘草" "甘草" ("甘草" :: jujube) else []]
-
 def HasPair (s : List (String × String)) (a b : String) := (a,b) ∈ s
 
 theorem actual_iff (k h : Bool) (L R : String → Prop) :
     (∃ p, Admits (fun i => i ∈ contexts k h) HasPair L R p) ↔ Compatible (Edge k h) L R := by
-  have eq : Obstacle (fun i => i ∈ contexts k h) HasPair = Edge k h := by
-    funext a b
-    simp only [Obstacle,contexts,HasPair,Edge,pairs,List.mem_append,List.mem_cons,
-      List.not_mem_nil,or_false]
-    apply propext
-    constructor
-    · rintro ⟨i,(rfl|rfl|rfl|rfl|rfl|rfl),hi⟩ <;> grind
-    · rintro (((((v|v)|v)|v)|v)|v) <;> exact ⟨_,by first | exact .inl rfl | grind,v⟩
-  rw [joint_iff,eq]
+  rw [joint_iff]
+  simp only [Compatible,Obstacle,HasPair,Edge,pairs,List.mem_flatten]
 
 /-- 若改试带例外的规则，数学上至少要豁免所有相碰的处方情境。
     例外有无史料支撑另查，不能倒推其真实存在。 -/
@@ -315,12 +308,18 @@ theorem tomorrow_answers (down persists little narrow post covers : Prop) :
 theorem tomorrow_domain (d p l n prior scope : Prop) :
     (∃ q, Tomorrow d p l n prior scope q) ↔
     ¬(prior ∧ scope ∧ (¬d ∨ (d ∧ p ∧ (n → l)))) := by
+  obtain ⟨yes,no⟩ := tomorrow_answers d p l n prior scope
   constructor
   · rintro ⟨q,h⟩
-    simp only [Tomorrow,X20.nextSong,X20.nextJin] at h
-    grind
+    rcases Classical.propComplete q with rfl | rfl
+    · have := yes.mp h
+      grind
+    · have := no.mp h
+      grind
   · intro ok
-    exact ⟨¬d ∨ (d ∧ p ∧ (n → l)),by unfold Tomorrow X20.nextSong X20.nextJin; grind⟩
+    by_cases e : prior ∧ scope
+    · exact ⟨False,no.mpr (by grind)⟩
+    exact ⟨True,yes.mpr e⟩
 
 /-- 同指本次“下”时所有读法都被阻断的恰是已下、量少、病仍在且禁令及于次日。
     对每一读法还可另给最强输入域。 -/
@@ -343,6 +342,6 @@ theorem prior_matters (n : Prop) :
     (¬∃ q, Tomorrow False False False n True True q) ∧
     Tomorrow True True True n True False True ∧
     Tomorrow True False False n True True False := by
-  simp [Tomorrow,X20.nextSong,X20.nextJin]
+  simp [tomorrow_domain,tomorrow_answers]
 
 end MedicalHarness.Unified.Materia

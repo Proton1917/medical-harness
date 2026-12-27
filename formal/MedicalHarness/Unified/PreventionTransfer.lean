@@ -1,4 +1,4 @@
-import MedicalHarness.Global.Semantics.Theory
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.X01
 import MedicalHarness.Studies.X02
 import MedicalHarness.Studies.X05
@@ -119,15 +119,8 @@ theorem contrast {d : Data A} (h : Coherent d) (x y : Cut A) :
     (Forced (Fits d) (fun r => r x ∧ ¬r y) ↔ lower d x ∧ ¬upper d y) := by
   obtain ⟨l,u⟩ := sharp h
   constructor
-  · constructor
-    · rintro ⟨_,k,p,n⟩
-      obtain ⟨a,b,c⟩ := (bounds _ _).mp k
-      exact ⟨c x p,fun z => n (b y z),fun e => n (a _ _ e p)⟩
-    · rintro ⟨p,n,diff⟩
-      let r : Response A := fun z => lower d z ∨ Earlier x z
-      exact ⟨r,⟨fun _ _ e q => q.imp (l.1 _ _ e) (fun b => chain b e),
-        fun z a => .inl (l.2.1 z a),fun z b q => q.elim (l.2.2 z b) (p z b)⟩,
-        .inr (same x),fun q => q.elim n diff⟩
+  · have pair := joint_answers h (fun i : Bool => if i then x else y) (· = true)
+    simpa [Reachable,Bool.forall_bool,and_comm,and_left_comm,and_assoc] using pair
   · exact ⟨fun k => ⟨(k.2 _ l).1,(k.2 _ u).2⟩,fun ⟨p,n⟩ => ⟨⟨_,l⟩,fun _ k =>
       ⟨((bounds _ _).mp k).2.1 x p,fun q => n (((bounds _ _).mp k).2.2 y q)⟩⟩⟩
 
@@ -137,19 +130,16 @@ theorem recode {B : Type} (r : Response A) (encode : A → B) :
     (∃ f : Response B, Law f ∧ ∀ u n, f ⟨encode ∘ u,n⟩ ↔ r ⟨u,n⟩) ↔
       ∀ u v n m, n ≤ m → (∀ i, i < n → encode (u i) = encode (v i)) →
         r ⟨u,n⟩ → r ⟨v,m⟩ := by
-  constructor
-  · rintro ⟨f,l,q⟩ u v n m le eq k
-    exact (q v m).mp (l _ _ ⟨le,eq⟩ ((q u n).mpr k))
-  · intro h
-    let f : Response B := fun y => ∃ x : Cut A,
-      r x ∧ Earlier ⟨encode ∘ x.plan,x.time⟩ y
-    refine ⟨f,?_,?_⟩
-    · rintro x y e ⟨z,k,b⟩
-      exact ⟨z,k,chain b e⟩
-    · intro u n
-      refine ⟨?_,fun k => ⟨⟨u,n⟩,k,same _⟩⟩
-      rintro ⟨z,k,e⟩
-      exact h _ _ _ _ e.1 e.2 k
+  -- 没有额外观测时，把所有原问题同时交给新编码上的联合判据。
+  let d : Data B := ⟨fun _ => False,fun _ => False⟩
+  let q := fun x : Cut A => (⟨encode ∘ x.plan,x.time⟩ : Cut B)
+  have h := joint_answers (d := d) (fun _ _ bad => bad.elim) q r
+  simp [Fits,d,lower,upper] at h
+  refine Iff.trans ?_ (h.trans ?_)
+  · exact ⟨fun ⟨f,l,k⟩ => ⟨f,l,fun x => k x.plan x.time⟩,
+      fun ⟨f,l,k⟩ => ⟨f,l,fun u n => k ⟨u,n⟩⟩⟩
+  · exact ⟨fun k u v n m le eq => k ⟨u,n⟩ ⟨v,m⟩ ⟨le,eq⟩,
+      fun k x y e => k x.plan y.plan x.time y.time e.1 e.2⟩
 
 namespace Liver
 open Prevention Studies.X02
@@ -217,21 +207,20 @@ theorem base {r : Response A} (i : Initial r) (u : Nat → A) :
 
 theorem exact_history :
     ExactProjection (fun r : Response A => Initial r ∧ Law r) Family project := by
-  intro r
-  constructor
-  · rintro ⟨i,l⟩
-    refine ⟨realize r,⟨base i,?_⟩,replay l⟩
-    intro u v n eq
-    change project (realize r) ⟨u,n⟩ → project (realize r) ⟨v,n⟩
-    rw [replay l]
-    exact l _ _ ⟨Nat.le_refl n,eq⟩
-  · rintro ⟨h,⟨j,z⟩,rfl⟩
+  apply Core.projection
+  · rintro h ⟨j,z⟩
     constructor
     · rintro u ⟨k,p,x⟩
       exact (j u).1.1.2 _ rfl k p x
     · intro x y e k
       obtain ⟨n,le,p⟩ := z x.plan y.plan x.time e.2 k
       exact ⟨n,Nat.le_trans le (Nat.succ_le_succ e.1),p⟩
+  · rintro r ⟨i,l⟩
+    refine ⟨realize r,⟨base i,?_⟩,replay l⟩
+    intro u v n eq
+    change project (realize r) ⟨u,n⟩ → project (realize r) ⟨v,n⟩
+    rw [replay l]
+    exact l _ _ ⟨Nat.le_refl n,eq⟩
 
 theorem pending_iff (h : (Nat → A) → History Bool) (u : Nat → A) (n : Nat) :
     Pending (h u) (n+1) (.incoming true .spleen) ↔ ¬project h ⟨u,n⟩ :=
@@ -271,13 +260,8 @@ theorem exact_advice (a : A) (j : JinAdvice) (c s : Prop) :
     ExactProjection (fun r : Response A => Advice j c s ∧ Initial r ∧ Law r)
       (FamilyAt j c s) project := by
   intro r
-  constructor
-  · rintro ⟨adv,y⟩
-    obtain ⟨h,k,z⟩ := (exact_history r).mp y
-    exact ⟨h,(separate_advice a _ _ _ _).mpr ⟨k,adv⟩,z⟩
-  · rintro ⟨h,y,rfl⟩
-    obtain ⟨k,b⟩ := (separate_advice a _ _ _ _).mp y
-    exact ⟨b,(exact_history _).mpr ⟨h,k,rfl⟩⟩
+  simpa only [separate_advice a, and_comm] using
+    (Core.restrict exact_history (fun _ => Advice j c s) r)
 
 /-- 至少有一项可用行动时，同时保留两项转用与脾旺例外会排空整个机制类。
     任意附加结局假设都不能修复这一冲突。 -/
@@ -380,18 +364,8 @@ def Family (exception : Prop) (c s : Series A) (h : (Nat → A) → SW03.Course)
     升回仅是见证，绝非从病温普遍倒推温病。 -/
 theorem exact (e : Prop) (c s : Series A) :
     ExactProjection (Spec e c s) (Family e c s) project := by
-  intro y
-  constructor
-  · rintro ⟨p,h⟩
-    let run := fun u : Nat → A => fun t : Nat =>
-      match t with
-      | 0 => False
-      | w+1 => y u w
-    let model := fun u => (⟨c u,s u,run u,run u⟩ : SW03.Course)
-    refine ⟨model,⟨p,p,fun u => ⟨rfl,rfl,fun _ => id,?_,?_⟩⟩,rfl⟩
-    · exact fun _ => ⟨fun w a b => (h u w).1 a (fun _ => b),fun w => (h u w).2⟩
-    · exact fun n => ⟨fun w a => (h u w).1 a (fun e => (n e).elim),fun w => (h u w).2⟩
-  · rintro ⟨h,⟨p,_,r⟩,rfl⟩
+  apply Core.projection
+  · rintro h ⟨p,_,r⟩
     refine ⟨p,?_⟩
     intro u w
     obtain ⟨a,b,link,x,z⟩ := r u
@@ -401,6 +375,15 @@ theorem exact (e : Prop) (c s : Series A) :
       exact ⟨fun r k => t.1 r (k ex),t.2⟩
     · have t := X05.transfer (z ex) link w
       exact ⟨fun r _ => t.1 r,t.2⟩
+  · rintro y ⟨p,h⟩
+    let run := fun u : Nat → A => fun t : Nat =>
+      match t with
+      | 0 => False
+      | w+1 => y u w
+    let model := fun u => (⟨c u,s u,run u,run u⟩ : SW03.Course)
+    refine ⟨model,⟨p,p,fun u => ⟨rfl,rfl,fun _ => id,?_,?_⟩⟩,rfl⟩
+    · exact fun _ => ⟨fun w a b => (h u w).1 a (fun _ => b),fun w => (h u w).2⟩
+    · exact fun n => ⟨fun w a => (h u w).1 a (fun e => (n e).elim),fun w => (h u w).2⟩
 
 /-- 同一使用域可以含任意计划。原读不得在任何一条路径上同冬兼有两前件。
     采用例外时不需要预先删去这一类路径。 -/
@@ -479,9 +462,17 @@ def Accumulated (e : Prop) (c s : Series A) (r : Response A) :=
 theorem cumulative_exact (e : Prop) (c s : Series A) (ps : Past s)
     (valid : ∀ u w, c u w → s u w → e) :
     ExactProjection (Accumulated e c s) (Family e c s) (fun h => ever (project h)) := by
-  intro r
-  constructor
-  · rintro ⟨init,l,cold,stored⟩
+  -- 先恢复逐春记录，再由逐春记录恢复累计答案。两种结果的对齐只证一次。
+  refine Core.compose (Core.projection (Accumulated e c s) (Spec e c s) ever ?_ ?_)
+    (exact e c s)
+  · rintro series ⟨p,y⟩
+    obtain ⟨z,l⟩ := ever_law p
+    refine ⟨z,l,fun u w a h => ⟨w,Nat.lt_succ_self _,(y u w).1 a h⟩,?_⟩
+    rintro u w a ⟨i,le,b⟩
+    change i < w+1 at le
+    have ne : i ≠ w := by rintro rfl; exact (y u i).2 a b
+    exact ⟨i,by change i < w; omega,b⟩
+  · rintro r ⟨init,l,cold,stored⟩
     let y : Series A := fun u w => r ⟨u,w+1⟩ ∧ ¬s u w
     have g : Spec e c s y := by
       constructor
@@ -490,10 +481,7 @@ theorem cumulative_exact (e : Prop) (c s : Series A) (ps : Past s)
           fun a => q (ps v u w (fun i k => (eq i k).symm) a)⟩
       · exact fun u w => ⟨fun p ex => ⟨cold u w p ex,fun a => ex (valid u w p a) a⟩,
           fun a q => q.2 a⟩
-    obtain ⟨h,k,eq⟩ := (exact e c s y).mp g
-    refine ⟨h,k,?_⟩
-    change ever (project h) = r
-    rw [eq]
+    refine ⟨y,g,?_⟩
     funext x
     rcases x with ⟨u,n⟩
     apply propext
@@ -508,14 +496,6 @@ theorem cumulative_exact (e : Prop) (c s : Series A) (ps : Past s)
         · obtain ⟨w,p,b⟩ := ih (stored _ _ store a)
           exact ⟨w,Nat.lt_succ_of_lt p,b⟩
         · exact ⟨n,Nat.lt_succ_self n,a,store⟩
-  · rintro ⟨h,k,rfl⟩
-    obtain ⟨p,y⟩ := (exact e c s _).mpr ⟨h,k,rfl⟩
-    obtain ⟨z,l⟩ := ever_law p
-    refine ⟨z,l,fun u w a h => ⟨w,Nat.lt_succ_self _,(y u w).1 a h⟩,?_⟩
-    rintro u w a ⟨i,le,b⟩
-    change i < w+1 at le
-    have ne : i ≠ w := by rintro rfl; exact (y u i).2 a b
-    exact ⟨i,by change i < w; omega,b⟩
 
 theorem earlier_year :
     let y : Series Unit := fun _ w => w = 0

@@ -1,4 +1,5 @@
-import Std
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Irredundance
 
 /-! 只恢复给定口径下已记载的联合取值，不把缺记解释为否定。
 方法取自共享指标的分拆问题；关系运算使用存在和合取。 -/
@@ -8,10 +9,10 @@ section Windows
 variable {X I V : Type}
 
 def Same (view : I → X → V) (r t : X → Prop) :=
-  ∀ i v, (∃ x, r x ∧ view i x = v) ↔ ∃ x, t x ∧ view i x = v
+  ∀ i v, Core.image r (view i) v ↔ Core.image t (view i) v
 
 def Join (view : I → X → V) (r : X → Prop) (y : X) :=
-  ∀ i, ∃ x, r x ∧ view i x = view i y
+  ∀ i, Core.image r (view i) (view i y)
 
 /-- 连接不多造一行且每行至少有一个独占读数，方能从投影本身唯一恢复原关系。 -/
 theorem unique_iff (view : I → X → V) (r : X → Prop) :
@@ -94,30 +95,25 @@ theorem lower_bound (rows : List Row) (cuts : List Nat) (k : Nat) (test : List R
     (inside : ∀ r ∈ test, r ∈ rows) (apart : test.Pairwise (Separate rows cuts))
     (h : Factors rows cuts k) : test.length ≤ k := by
   obtain ⟨cells,small,closed,agree⟩ := h
-  have covered : ∀ r ∈ test, ∃ p ∈ cells, p r := fun r hr => (agree r).mp (inside r hr)
-  have valid : ∀ p ∈ cells, (Closed cuts p ∧ ∀ r, p r → r ∈ rows) :=
-    fun p hp => ⟨closed p hp,fun r v => (agree r).mpr ⟨p,hp,v⟩⟩
-  apply Nat.le_trans _ small
-  clear inside small closed agree
-  induction test generalizing cells with
-  | nil => simp
-  | cons a tail ih =>
-    obtain ⟨p,hp,v⟩ := covered a (by simp)
-    obtain ⟨l,s,rfl⟩ := List.append_of_mem hp
-    obtain ⟨cp,ok⟩ := valid p hp
-    obtain ⟨diff,rest⟩ := List.pairwise_cons.mp apart
-    have keep : ∀ q ∈ l ++ s, q ∈ l ++ p :: s := by simp; grind
-    have sub : ∀ r ∈ tail, ∃ q ∈ l ++ s, q r := by
-      intro r hr
-      obtain ⟨q,hq,w⟩ := covered r (by simp [hr])
-      have ne : q ≠ p := by
-        rintro rfl
-        obtain ⟨i,hi,bad⟩ := diff _ hr
-        exact bad.elim (fun f => f (ok _ (cp i hi _ _ v w))) (fun f => f (ok _ (cp i hi _ _ w v)))
-      exact ⟨q,by simp at hq ⊢; grind,w⟩
-    have b := ih rest (l ++ s) sub (fun q hq => valid q (keep q hq))
-    simp only [List.length_cons,List.length_append] at b ⊢
-    omega
+  -- 对见证的位置计数。共用标记就会把一次禁用的交换带回原表。
+  have split {x y : Row} {p : Row → Prop} (hp : p ∈ cells)
+      (bad : Separate rows cuts x y) (a : p x) (b : p y) : False := by
+    obtain ⟨i,hi,out⟩ := bad
+    have mixOK u v hu hv := (agree (mix i u v)).mpr ⟨p,hp,closed p hp i hi u v hu hv⟩
+    exact out.elim (fun f => f (mixOK x y a b)) (fun f => f (mixOK y x b a))
+  refine Nat.le_trans ?_ small
+  rw [← List.length_range (n := test.length)]
+  apply Irredundance.count List.nodup_range
+    (fun i p => p ∈ cells ∧ ∃ hi : i < test.length, p test[i])
+  · intro i hi
+    have h := List.mem_range.mp hi
+    obtain ⟨p,hp,a⟩ := (agree test[i]).mp (inside _ (List.getElem_mem h))
+    exact ⟨p,hp,hp,h,a⟩
+  · rintro i _ j _ p ⟨hp,hi,a⟩ ⟨_,hj,b⟩
+    rcases Nat.lt_trichotomy i j with lt|eq|gt
+    · exact (split hp (List.pairwise_iff_getElem.mp apart i j hi hj lt) a b).elim
+    · exact eq
+    · exact (split hp (List.pairwise_iff_getElem.mp apart j i hj hi gt) b a).elim
 
 /-- 单次切分可直接用被分离坐标的取值作标记。 -/
 theorem split_upper (rows : List Row) (i k : Nat) (ok : ∀ r ∈ rows, coord i r < k) :

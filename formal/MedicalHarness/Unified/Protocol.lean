@@ -54,24 +54,31 @@ theorem linked_iff (x k d : Nat) :
     unfold u
     omega
 
+/-- 在可行的基线范围内，提高 x 只会放宽分歧下界。
+    所以消去 x 时，只需额外资料许可的最大值，许可集本身不必是区间。 -/
+private theorem project_baseline {P : Nat → Prop} {u : Nat}
+    (ok : P u) (hi : u ≤ 629) (top : ∀ x, P x → x ≤ 629 → x ≤ u) (k d : Nat) :
+    (∃ x, P x ∧ linked x k d) ↔ linked u k d := by
+  refine ⟨?_,fun h => ⟨u,ok,h⟩⟩
+  rintro ⟨x,h,e⟩
+  rw [linked_iff] at e ⊢
+  have := top x h e.2.1
+  omega
+
 theorem overlap_range (k d : Nat) :
     (∃ x, linked x k d) ↔ 367 ≤ k ∧ k ≤ 403 ∧ k ≤ d+363 ∧ d ≤ 250 := by
-  simp only [linked_iff]
-  constructor
-  · rintro ⟨x,h⟩
-    omega
-  · intro h
-    exact ⟨629,by omega⟩
+  have a := project_baseline (P := fun _ => True) trivial (Nat.le_refl 629) (fun _ _ h => h) k d
+  simp only [true_and] at a
+  rw [a, linked_iff]
+  omega
 
 theorem extra_baseline (k d : Nat) :
     (∃ x, 607 ≤ x ∧ x ≤ 611 ∧ linked x k d) ↔
       367 ≤ k ∧ k ≤ 403 ∧ 22 ≤ d ∧ k ≤ d+363 ∧ d ≤ 250 := by
-  simp only [linked_iff]
-  constructor
-  · rintro ⟨x,h⟩
-    omega
-  · intro h
-    exact ⟨611,by omega⟩
+  simp only [← and_assoc]
+  rw [project_baseline (P := fun x => 607 ≤ x ∧ x ≤ 611) (u := 611)
+    (by decide) (by decide) (fun _ h _ => h.2), linked_iff]
+  omega
 
 /-- 跨规程配对尚未公开。即使在全部可行配对中选择，保留首评仍要支付额外宽度。 -/
 theorem linked_width {X A : Type} [DecidableEq A] (r : Validation.Rule X A)
@@ -382,10 +389,10 @@ theorem minimax_iff (n x y B E : Nat) (hx : x ≤ n) (hy : y ≤ n) :
   simp only [endpoints n x y B E hx hy]
   constructor
   · rintro ⟨a,b,h⟩
-    have f : broadest n x B ≤ n := by unfold broadest; (repeat' split) <;> omega
-    have g : x ≤ B → x ≤ broadest n x B := by unfold broadest; (repeat' split) <;> omega
-    have k : n-x ≤ B → n-x ≤ broadest n x B := by unfold broadest; (repeat' split) <;> omega
-    have l : n ≤ B → broadest n x B = n := by intro w; simp [broadest,w]
+    have bounds : broadest n x B ≤ n ∧ (x ≤ B → x ≤ broadest n x B) ∧
+        (n-x ≤ B → n-x ≤ broadest n x B) ∧ (n ≤ B → broadest n x B = n) := by
+      unfold broadest
+      (repeat' split) <;> omega
     unfold minimax
     cases a <;> cases b <;> simp only [policy,budget,errors,extra,lost,size] at h <;> omega
   · intro h
@@ -466,7 +473,7 @@ theorem forward_laws (f : Channel) (a b : Rat) :
     det (forward f a b) = slope f * a*b := by
   unfold forward binary
   rw [factor]
-  unfold y left right slope det
+  unfold y right left slope det
   grind
 
 def calibration (p : Pair) : Channel := ⟨p.a/(p.a+p.b), p.c/(p.c+p.d)⟩
@@ -488,7 +495,7 @@ theorem calibrated (p : Pair) (u : p.a+p.b ≠ 0) (v : p.c+p.d ≠ 0) (f : Chann
     have := Rat.div_mul_cancel (a := p.a) u
     have := Rat.div_mul_cancel (a := p.c) v
     cases p
-    unfold forward binary calibration left right
+    unfold forward binary calibration right left
     grind
 
 /-- 目标组规定首评两行人数且条件律不变时，只有这一张目标分布。

@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Interpretation.LabelClosure
+import MedicalHarness.Unified.Irredundance
 
 /-! 分书数按一份输入上真正需要合用的规则计。一个原式可有几处独立来源，
     也可要求一组引文齐备。这里只规定来源开关，原式和有号观察沿用原表。 -/
@@ -63,12 +64,10 @@ theorem detection_iff {domain full cores : Part A → Prop}
     (complete : ∀ x, domain x → full x → Covered cores x)
     (grow : ∀ s x y, Within x y → fail s x → fail s y) (tests : Part I → Prop) :
     Detects domain full fail tests ↔ ∀ c, cores c → ∃ s, tests s ∧ fail s c := by
-  constructor
-  · exact fun h c hc => h c (inside c hc).1 (inside c hc).2
-  · intro h x ok bad
-    obtain ⟨c,hc,sub⟩ := complete x ok bad
-    obtain ⟨s,t,k⟩ := h c hc
-    exact ⟨s,t,grow s c x sub k⟩
+  have covered := (Irredundance.Queries.positive_iff inside).mpr
+    (fun x h => complete x h.1 h.2) (fun x => ∃ s, tests s ∧ fail s x)
+    (fun x y le ⟨s,t,k⟩ => ⟨s,t,grow s x y le k⟩)
+  simpa only [Detects,and_imp] using covered.symm
 
 /-- 一份资料有多条证明时，只须计划中的一个书组包含其中一条所需的全部出处。
     若只保留档案选中的一条，会把可替代来源误算为必需。 -/
@@ -82,13 +81,8 @@ theorem schedule_iff {domain full cores : Part A → Prop}
     Detects domain full fail tests ↔
       ∀ c, cores c → ∃ s, tests s ∧ ∃ t, routes c t ∧ Within t s := by
   rw [detection_iff inside complete grow]
-  constructor
-  · intro h c hc
-    obtain ⟨s,hs,k⟩ := h c hc
-    exact ⟨s,hs,(family c hc s).mp k⟩
-  · intro h c hc
-    obtain ⟨s,hs,k⟩ := h c hc
-    exact ⟨s,hs,(family c hc s).mpr k⟩
+  exact forall_congr' fun c => forall_congr' fun hc =>
+    exists_congr fun s => and_congr_right fun _ => family c hc s
 
 /-- 上界靠逐行覆盖，下界只需一行能避开所有更小的书组。 -/
 theorem sharp_width {domain full cores : Part A → Prop}
@@ -216,17 +210,14 @@ theorem replacement_iff {rules : Law A → Prop} {key : A} {out x : Part A}
   · rintro ⟨c,hc,sub⟩
     by_cases on : Derived rules x key
     · obtain ⟨t,ht,kt⟩ := start.mp on
-      refine .inr ⟨_,⟨t,c,ht,hc,rfl⟩,?_⟩
-      rintro a (h|⟨h,n⟩)
-      · exact kt a h
-      · exact (sub a h).elim id (fun z => (n z.2).elim)
+      have rest := (Irredundance.remaining_iff c x out).mp
+        (fun i hi => (sub i hi).imp_right And.right)
+      exact .inr ⟨_,⟨t,c,ht,hc,rfl⟩,fun i h => h.elim (kt i) (rest i)⟩
     · exact .inl ⟨c,hc,fun a h => (sub a h).elim id (fun z => (on z.1).elim)⟩
   · rintro (⟨c,hc,sub⟩|⟨_,⟨t,c,ht,hc,rfl⟩,sub⟩)
     · exact ⟨c,hc,fun a h => .inl (sub a h)⟩
-    · refine ⟨c,hc,?_⟩
-      intro a h
-      by_cases y : out a
-      · exact .inr ⟨start.mpr ⟨t,ht,fun i hi => sub i (.inl hi)⟩,y⟩
-      · exact .inl (sub a (.inr ⟨h,y⟩))
+    · have on := start.mpr ⟨t,ht,fun i hi => sub i (.inl hi)⟩
+      have full := (Irredundance.remaining_iff c x out).mpr (fun i hi => sub i (.inr hi))
+      exact ⟨c,hc,fun i hi => (full i hi).imp_right fun h => ⟨on,h⟩⟩
 
 end MedicalHarness.Unified.Constellation

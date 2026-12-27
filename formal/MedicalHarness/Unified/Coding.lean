@@ -1,4 +1,5 @@
 import MedicalHarness.Unified.Observation
+import MedicalHarness.Unified.Core
 
 /-! WHO 2022 年中医药学国际标准术语。比较两条描述的指定部分和《伤寒论》
 两条命名的前件。编号只定位文本，不用作临床诊断或观察输入。 -/
@@ -110,51 +111,29 @@ theorem exact_image (r : Reading) (a e p d h : Bool) :
           simp_all [Allowed,pattern,exampleRow,adverse]
       · cases h <;> cases d <;> simp_all [Allowed,sign,exampleRow]
 
-/-- 仅凭两边各自的整组判断，任何读法都不能双向换算。 -/
-theorem no_translation (r : Reading) :
-    (¬∃ f : Bool × Bool → Bool × Bool, ∀ x, f (old x) = modern r x) ∧
-    (¬∃ g : Bool × Bool → Bool × Bool, ∀ x, g (modern r x) = old x) := by
-  obtain ⟨x,ox,mx,_⟩ := (exact_image r false false false false false).mpr (by simp [Allowed])
-  obtain ⟨y,oy,my,_⟩ := (exact_image r false false false true false).mpr (by simp [Allowed])
-  obtain ⟨z,oz,mz,_⟩ := (exact_image r false true false false false).mpr (by simp [Allowed])
-  constructor
-  · rintro ⟨f,h⟩
-    have k := (h x).symm.trans ((congrArg f (ox.trans oy.symm)).trans (h y))
-    simp [mx,my] at k
-  · rintro ⟨g,h⟩
-    have k := (h x).symm.trans ((congrArg g (mx.trans mz.symm)).trans (h z))
-    simp [ox,oz] at k
-
 /-- 两个方向的全称包含各自需要哪些对应。两个充要条件不可能同时成立。 -/
 theorem directions (r : Reading) :
     ((∀ x, (old x).1 → pattern r x) ↔
       r.supplied ∧ r.linked ∧ r.both = false) ∧
     ((∀ x, pattern r x → (old x).1) ↔ r.linked ∧ r.both) := by
-  have visible (x : Row) : Allowed r (old x).1 (pattern r x) (sign x) (x hemi) :=
-    (exact_image r _ (old x).2 _ _ _).mp ⟨x,rfl,rfl,rfl⟩
-  constructor
-  · constructor
-    · intro f
-      by_cases e : r.supplied ∧ r.linked ∧ r.both = false
-      · exact e
-      have ok : Allowed r true false false false :=
-        ⟨id,fun _ _ _ => rfl,fun l u b _ => (e ⟨u,l,b⟩).elim⟩
-      obtain ⟨x,h,m,_⟩ := (exact_image r _ false _ _ _).mpr ok
-      have a := f x (congrArg Prod.fst h)
-      exact Bool.noConfusion (a.symm.trans (congrArg Prod.fst m))
-    · rintro ⟨u,l,b⟩ x
-      exact (visible x).2.2 l u b
-  · constructor
-    · intro f
-      by_cases e : r.linked ∧ r.both
-      · exact e
-      have ok : Allowed r false true false false :=
-        ⟨id,fun l b _ => (e ⟨l,b⟩).elim,fun _ _ _ _ => rfl⟩
-      obtain ⟨x,h,m,_⟩ := (exact_image r _ false _ _ _).mpr ok
-      have a := f x (congrArg Prod.fst m)
-      exact Bool.noConfusion (a.symm.trans (congrArg Prod.fst h))
-    · rintro ⟨l,b⟩ x
-      exact (visible x).2.1 l b
+  -- 两个包含问题只看第 2 条和 1399。其余三位都取假即可同时扩充。
+  let pair (x : Row) := ((old x).1,pattern r x)
+  let ok (v : Bool × Bool) := Allowed r v.1 v.2 false false
+  have image : Global.ExactProjection ok (fun _ => True) pair := by
+    apply Core.projection
+    · intro x _
+      have h := (exact_image r (old x).1 (old x).2 (pattern r x) (sign x) (x hemi)).mp
+        ⟨x,rfl,rfl,rfl⟩
+      exact ⟨id,h.2⟩
+    · rintro ⟨a,p⟩ h
+      obtain ⟨x,l,k,_⟩ := (exact_image r a false p false false).mpr h
+      simp only [modern,Prod.mk.injEq] at k
+      exact ⟨x,trivial,by simp [pair,l,k.1]⟩
+  have forward := Core.forall_iff image (fun v => v.1 → v.2)
+  have backward := Core.forall_iff image (fun v => v.2 → v.1)
+  simp only [pair,true_implies] at forward backward
+  rw [← forward,← backward]
+  rcases r with ⟨(_|_),(_|_),(_|_)⟩ <;> simp [ok,Allowed,Prod.forall,Bool.forall_bool]
 
 /-- 不把“中风病”描述反推为必有半身不遂。另两种表现均可单独满足该首句。 -/
 theorem symptom_direction (r : Reading) :
@@ -255,23 +234,21 @@ theorem least {A B : Type} (f : Row → A) (g : Row → B) (base : Field → Row
     (ok : ∀ x, read (f x) (masked need x) = g x)
     (pairs : ∀ i, need i → necessaryPair f g base i) (keep : Field → Prop) :
     (query f g).Sufficient keep ↔ ∀ i, need i → keep i := by
-  constructor
-  · intro s i hi
-    obtain ⟨a,b⟩ := pairs i hi
-    obtain ⟨j,hj,ne⟩ := ((query f g).hits_iff keep).mp s _ _ a b
-    by_cases e : j = i
-    · exact e ▸ hj
-    exact (ne (by simp [query,change,e])).elim
-  · rintro enough x y ⟨a,b⟩
+  have test := Core.least (Y := fun _ => Bool) (fun _ => True) f g
+    (fun i x => x i) (fun i => need i) keep
+  simp only [true_implies,true_and] at test
+  simp only [Trial.Sufficient,Trial.Same,query,id_eq,and_imp]
+  apply test
+  · intro x y a b
     have m : masked need x = masked need y := by
       funext i
       cases he : need i
       · simp [masked,he]
-      · have k : x i = y i := b i (enough i he)
-        simp [masked,he,k]
-    change f x = f y at a
-    change g x = g y
+      · simp [masked,he,b i he]
     rw [← ok x, ← ok y, a, m]
+  · intro i hi
+    obtain ⟨a,b⟩ := pairs i hi
+    exact ⟨_,_,a,b,fun j ne => by simp [change,ne]⟩
 
 theorem forward_minimum (r : Reading) (keep : Field → Prop) :
     (query old (modern r)).Sufficient keep ↔ ∀ i, toModern r i → keep i :=
@@ -282,6 +259,18 @@ theorem backward_minimum (r : Reading) (keep : Field → Prop) :
     (query (modern r) old).Sufficient keep ↔ ∀ i, toOld r i → keep i :=
   least (modern r) old (testBackward r) (toOld r) (backwardRead r)
     (backward_ok r) (backward_pairs r) keep
+
+/-- 不补问即取空清单。任一读法下，正向至少缺昏厥，反向至少缺能食。 -/
+theorem no_translation (r : Reading) :
+    (¬∃ f : Bool × Bool → Bool × Bool, ∀ x, f (old x) = modern r x) ∧
+    (¬∃ g : Bool × Bool → Bool × Bool, ∀ x, g (modern r x) = old x) := by
+  have empty (p q : Row → Bool × Bool) (h : ∃ f : Bool × Bool → Bool × Bool, ∀ x, f (p x) = q x) :
+      (query p q).Sufficient (fun _ => False) := by
+    obtain ⟨f,ok⟩ := h
+    have det := (Core.recover_iff (fun _ => True) p q).mp ⟨f,fun x _ => ok x⟩
+    exact fun x y same => det x y trivial trivial same.1
+  exact ⟨fun h => (forward_minimum r _).mp (empty _ _ h) faint rfl,
+    fun h => (backward_minimum r _).mp (empty _ _ h) eat rfl⟩
 
 /-! 只保留“中风”时，同一行可能有太阳、阳明两项依据。此处比较存档所需
     的附加符号，和上文限定为逐栏观察的补证问题分开。 -/
@@ -357,32 +346,28 @@ def strokeField (j : Field) : Bool :=
 /-- 任意长度、任意挑选的时点集合。已知全部命名条件和证描述，仍须逐诊保留三项。 -/
 theorem episode_minimum (r : Reading) (w : T × Field → Prop) :
     (episode r).Sufficient w ↔ ∀ t j, strokeField j → w (t,j) := by
-  constructor
-  · intro enough t j hj
-    classical
-    let x : T → Row := fun _ _ => false
-    let y : T → Row := fun u i => decide ((u,i) = (t,j))
-    have same : (episode r).code x = (episode r).code y := by
-      funext i
-      cases j <;> simp_all [strokeField,episode,old,pattern,x,y]
-    have diff : (episode r).answer x ≠ (episode r).answer y := by
-      intro eq
-      have a : (episode r).answer y := by
-        refine ⟨t,?_⟩
-        cases j <;> simp_all [strokeField,sign,y]
-      have b : (episode r).answer x := eq.symm ▸ a
-      obtain ⟨u,ok⟩ := b
-      simp [x,sign] at ok
-    obtain ⟨⟨v,k⟩,wk,ne⟩ := ((episode r).hits_iff w).mp enough x y same diff
-    by_cases e : (v,k) = (t,j)
-    · exact e ▸ wk
-    exact (ne (show false = decide ((v,k) = (t,j)) from (decide_eq_false e).symm)).elim
-  · rintro need x y ⟨_,a⟩
+  let q := episode (T := T) r
+  have test := Core.least (Y := fun _ => Bool) (fun _ => True) q.code q.answer
+    (fun i x => q.read x i) (fun i => strokeField i.2) w
+  simp only [true_implies,true_and,Prod.forall] at test
+  simp only [Trial.Sufficient,Trial.Same,and_imp,Prod.forall]
+  apply test
+  · intro x y _ a
     change (∃ t, sign (x t)) = (∃ t, sign (y t))
     apply congrArg Exists
     funext t
-    have e (j : Field) (p : strokeField j) : x t j = y t j := a (t,j) (need t j p)
+    have e (j : Field) (p : strokeField j) : x t j = y t j := a t j p
     simp only [sign,e faint rfl,e hemi rfl,e deviation rfl]
+  · classical
+    intro t j hi
+    let y : T → Row := fun u l => decide ((u,l) = (t,j))
+    refine ⟨fun _ _ => false,y,?_,?_,fun _ _ ne => (decide_eq_false ne).symm⟩
+    · funext u
+      cases j <;> simp_all [strokeField,q,episode,old,pattern,y]
+    · have hit : q.answer y := by
+        refine ⟨t,?_⟩
+        cases j <;> simp_all [strokeField,sign,y]
+      exact fun eq => (show ¬q.answer (fun _ _ => false) by simp [q,episode,sign]) (eq.symm ▸ hit)
 
 /-- 同一病程总位即使为真，也不能倒填每个诊次。 -/
 theorem episode_not_visit (r : Reading) :

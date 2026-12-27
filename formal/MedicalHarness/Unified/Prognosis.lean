@@ -1,4 +1,4 @@
-import Std
+import MedicalHarness.Unified.NormFree
 
 /-!
 预后只在同一对象、病程、截止时点上核对。输入可以是已满足其余条件的
@@ -46,8 +46,9 @@ theorem bounds (d : X → K → Nat → Prop) :
     · rintro x k t ⟨c, hc, h, le⟩
       exact mono x k _ t le (yes x k c hc h)
     · intro x k t h
-      exact ⟨Nat.lt_of_not_ge fun le => obs x k (mono x k _ _ le h),
-        fun c hc s => Nat.lt_of_not_ge fun le => no x k c hc s (mono x k _ _ le h)⟩
+      have before (v) (alive : ¬d x k v) : v < t :=
+        (NormFree.outcome_windows t v).mp ⟨d x k,mono x k,h,alive⟩
+      exact ⟨before _ (obs x k),fun c hc s => before _ (no x k c hc s)⟩
   · rintro ⟨mono, lo, hi⟩
     exact ⟨mono, fun x k h => Nat.lt_irrefl _ (hi x k _ h).1,
       fun x k c hc h => lo x k _ ⟨c,hc,h,Nat.le_refl _⟩,
@@ -179,24 +180,6 @@ theorem lower {delay : C → Nat} (h : Accept s delay) {b n} (p : Need s b n) :
     have := h.2 a b u v edge
     omega
 
-private theorem last_number (P : Nat → Prop) (bound : Nat)
-    (h : ∃ n, n ≤ bound ∧ P n) :
-    ∃ m, P m ∧ ∀ i, i ≤ bound → P i → i ≤ m := by
-  induction bound with
-  | zero =>
-    obtain ⟨n,_,sn⟩ := h
-    exact ⟨n,sn,by intros; omega⟩
-  | succ k ih =>
-    by_cases yes : P (k + 1)
-    · exact ⟨k+1,yes,fun _ le _ => le⟩
-    obtain ⟨n,hn,sn⟩ := h
-    have ne : n ≠ k + 1 := fun eq => yes (eq ▸ sn)
-    obtain ⟨m,hm,g⟩ := ih ⟨n,by omega,sn⟩
-    refine ⟨m,hm,?_⟩
-    intro i le si
-    have ni : i ≠ k+1 := fun eq => yes (eq ▸ si)
-    exact g i (by omega) si
-
 /-- 任意行集、任意多例的最小公共等待时间。没有整体上界时，逐行有界即够。 -/
 theorem earliest_iff :
     (∃ delay, Accept s delay ∧ ∀ other, Accept s other → ∀ c, delay c ≤ other c) ↔
@@ -206,13 +189,17 @@ theorem earliest_iff :
     exact ⟨d c,fun _ p => lower s ok p⟩
   · intro h
     have largest (c : C) : ∃ m, Need s c m ∧ ∀ i, Need s c i → i ≤ m := by
+      classical
       obtain ⟨bound,le⟩ := h c
-      obtain ⟨m,hm,g⟩ := last_number (Need s c) bound
-        ⟨s.floor c,le _ (.start c),.start c⟩
-      exact ⟨m,hm,fun i p => g i (le i p) p⟩
-    let d := fun c => Classical.choose (largest c)
-    have spec (c : C) : Need s c (d c) ∧ ∀ i, Need s c i → i ≤ d c :=
-      Classical.choose_spec (largest c)
+      let levels := (List.range (bound+1)).filter (fun n => decide (Need s c n))
+      have mem (n) : n ∈ levels ↔ Need s c n := by
+        simp only [levels,List.mem_filter,List.mem_range,decide_eq_true_eq,Nat.lt_succ_iff]
+        exact ⟨And.right,fun p => ⟨le n p,p⟩⟩
+      have live := List.ne_nil_of_mem ((mem _).mpr (.start c))
+      exact ⟨levels.max live,(mem _).mp (List.max_mem live),
+        fun i p => List.le_max_of_mem ((mem i).mpr p)⟩
+    obtain ⟨d,spec⟩ := (Core.fixed
+      (fun c m => Need s c m ∧ ∀ i, Need s c i → i ≤ m)).mpr largest
     refine ⟨d, ⟨fun c => (spec c).2 _ (.start c),?_⟩,
       fun other ok c => lower s ok (spec c).1⟩
     intro a b u v edge
@@ -223,9 +210,7 @@ theorem earliest_iff :
     合用至少三格。 -/
 theorem three_slots (a b c : C) (ab : s.step a b 0 0) (bc : s.step b c 0 0)
     (initial : 0 < s.floor a) (d : C → Nat) (ok : Accept s d) : 3 ≤ d c := by
-  have x := ok.1 a
-  have y := ok.2 a b 0 0 ab
-  have z := ok.2 b c 0 0 bc
+  have witness := lower s ok (.next (.next (.start a) ab) bc)
   omega
 
 end Delay
@@ -287,11 +272,10 @@ end Link
 section Coding
 variable {A : Type} (bad : (A → Prop) → Prop) (a : A)
 
-def drop (s : A → Prop) (x : A) : A → Prop := fun y => s y ∧ y ≠ x
+abbrev drop (s : A → Prop) (x : A) : A → Prop := Irredundance.erase s x
 
 /-- 单调障碍中逐撤每项都可解即为包含极小。 -/
-def Critical (s : A → Prop) :=
-  bad s ∧ ∀ x, s x → ¬bad (drop s x)
+abbrev Critical (s : A → Prop) := Global.Joint.MinimalBad bad s
 
 /-- 一项观察可直给，也可由同诊的语境和另一种写法合给。两项原来都在输入表，
     此处仅抽掉对其余冲突没有独立作用的两个坐标。 -/
@@ -312,15 +296,15 @@ theorem replacement_iff (s : A → Prop) (c b : Prop) :
       (c ∧ b ∧ ¬s a ∧ Critical bad (fun x => s x ∨ x = a)) := by
   unfold CriticalPair readAs
   by_cases hc : c <;> by_cases hb : b
-  · simp only [Critical, hc, hb, and_true, true_and, and_false, false_and, or_false,
+  · simp only [Critical,Global.Joint.MinimalBad,hc,hb, and_true, true_and, and_false, false_and, or_false,
       false_or, not_true_eq_false, true_implies]
-    have remove (hs : ¬s a) : drop (fun x => s x ∨ x = a) a = s := by
+    have remove (hs : ¬s a) : (fun y => (s y ∨ y = a) ∧ y ≠ a) = s := by
       funext x
-      by_cases h : x = a <;> simp [drop,h,hs]
+      by_cases h : x = a <;> simp [h,hs]
     have commute (x : A) (ne : x ≠ a) :
-        (fun y => drop s x y ∨ y = a) = drop (fun y => s y ∨ y = a) x := by
+        (fun y => drop s x y ∨ y = a) = (fun y => (s y ∨ y = a) ∧ y ≠ x) := by
       funext y
-      by_cases h : y = a <;> simp [drop,h,Ne.symm ne]
+      by_cases h : y = a <;> simp [drop,Irredundance.erase,h,Ne.symm ne]
     constructor
     · rintro ⟨k,h,safe,_⟩
       have hs : ¬s a := by
@@ -348,7 +332,7 @@ theorem replacement_iff (s : A → Prop) (c b : Prop) :
     exact fun h _ => h
   · simp [hc,hb]
     exact fun h _ => h
-  · simp [Critical,hc,hb]
+  · simp [Critical,Global.Joint.MinimalBad,drop,Irredundance.erase,hc,hb]
 
 end Coding
 end MedicalHarness.Unified.Prognosis

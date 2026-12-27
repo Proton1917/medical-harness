@@ -4,6 +4,7 @@ import MedicalHarness.Studies.SH08E
 import MedicalHarness.Studies.WB01E
 import MedicalHarness.Studies.WB02E
 import MedicalHarness.Studies.WB02K
+import MedicalHarness.Unified.Core
 
 /-! 同人、同病程、同次发作由同一键给出。归属、兼见和条文用的原称分别提问。 -/
 namespace MedicalHarness.Unified.Coexistence
@@ -190,13 +191,17 @@ theorem realize (v : View) (ok : legal v = true) : profile (representative v) = 
   cases v
   exact h _ _ _ _ _ ok
 
-theorem exact_image (v : View) : (∃ h, profile h = v) ↔ legal v = true :=
-  ⟨fun ⟨h,e⟩ => e ▸ sound h,fun h => ⟨_,realize v h⟩⟩
+private theorem profile_projection :
+    Global.ExactProjection (fun w => legal w = true) (fun _ => True) profile :=
+  Core.projection _ _ _ (fun h _ => sound h) (fun w hw => ⟨_,trivial,realize w hw⟩)
+
+theorem exact_image (v : View) : (∃ h, profile h = v) ↔ legal v = true := by
+  simpa only [true_and] using (profile_projection v).symm
 
 /-- 对一切只依赖这五问的性质，给出原病程到代表元的投影及反向扩充。 -/
 theorem reduce_all (P : View → Prop) :
     (∀ h, P (profile h)) ↔ ∀ v, legal v = true → P v := by
-  exact ⟨fun p v h => realize v h ▸ p (representative v),fun p h => p _ (sound h)⟩
+  simpa only [true_implies] using (Core.forall_iff profile_projection P).symm
 
 theorem single_switch (h : Course) :
     (¬ ∃ t, oldAt h t ∧ newAt h t) ↔ (profile h).overlap = false := by
@@ -232,12 +237,10 @@ theorem no_common_name {A : Type} (f g j : Bool → A)
       f (profile h).together = g (profile h).equalEnd ∧
       f (profile h).together = j (profile h).balanced) (a b c : Bool) :
     f a = f false ∧ g b = f false ∧ j c = f false := by
-  obtain ⟨h,p⟩ := all_three a b c
-  obtain ⟨k,q⟩ := all_three false b c
-  have u := agree h (by rw [p])
-  have w := agree k (by rw [q])
-  rw [p] at u
-  rw [q] at w
+  have read := (reduce_all fun v => v.current = true →
+    f v.together = g v.equalEnd ∧ f v.together = j v.balanced).mp agree
+  have u := read ⟨a,true,true,b,c⟩ (by simp [legal]) rfl
+  have w := read ⟨false,true,true,b,c⟩ (by simp [legal]) rfl
   exact ⟨u.1.trans w.1.symm,w.1.symm,w.2.symm⟩
 
 def choices := [false,true]
@@ -270,9 +273,9 @@ theorem minimum (m : View) : Enough m ↔ m = ⟨true,true,true,true,true⟩ := 
   · intro p
     have separate (x y : View) (hx : legal x = true) (hy : legal y = true) (ne : x ≠ y) :
         visible m x ≠ visible m y := by
-      have h := p (representative x) (representative y)
-      rw [realize _ hx,realize _ hy] at h
-      exact mt h ne
+      obtain ⟨h,rfl⟩ := (exact_image x).mpr hx
+      obtain ⟨g,rfl⟩ := (exact_image y).mpr hy
+      exact mt (p h g) ne
     have a := separate ⟨false,true,false,false,false⟩ ⟨true,true,false,false,false⟩
       rfl rfl (by decide)
     have b := separate ⟨false,false,false,false,false⟩ ⟨false,true,false,false,false⟩
@@ -371,11 +374,9 @@ theorem realize_routes (v : Routes) (ok : allowed v = true) :
     simp [Aligned,history,SH08A.exampleCourse,triggered,SH08A.routes] <;> grind
 
 theorem exact_routes (v : Routes) :
-    (∃ x, Aligned x ∧ triggered x = v) ↔ allowed v = true := by
-  constructor
-  · rintro ⟨x,h,rfl⟩
-    exact route_constraints x h
-  · exact fun h => ⟨_,realize_routes v h⟩
+    (∃ x, Aligned x ∧ triggered x = v) ↔ allowed v = true :=
+  (Core.projection (fun u => allowed u = true) Aligned triggered route_constraints
+    (fun u h => ⟨_,realize_routes u h⟩) v).symm
 
 def routeRows := (choices.flatMap fun a => choices.flatMap fun b => choices.flatMap fun c =>
   choices.flatMap fun d => choices.flatMap fun e => choices.flatMap fun f => choices.map fun g =>
@@ -411,10 +412,9 @@ theorem no_pair_filter (ab ac bc : Bool → Bool → Prop)
     ab true true ∧ ac true false ∧ bc true false ∧
     ¬∃ x, Aligned x ∧ (triggered x).incomplete = true ∧ (triggered x).fromPurge = true ∧
       (triggered x).fromSweat = false := by
-  have takeOne (v : Routes) (ok : allowed v = true) :
-      ab v.incomplete v.fromPurge ∧ ac v.incomplete v.fromSweat ∧ bc v.fromPurge v.fromSweat := by
-    obtain ⟨x,hx,rfl⟩ := (exact_routes v).mpr ok
-    exact keep x hx
+  have takeOne := (Core.forall_iff (p := triggered) (U := Aligned) (T := fun v => allowed v = true)
+    (fun v => (exact_routes v).symm) (fun v => ab v.incomplete v.fromPurge ∧
+      ac v.incomplete v.fromSweat ∧ bc v.fromPurge v.fromSweat)).mpr keep
   refine ⟨(takeOne ⟨false,true,true,false,true,false,false⟩ rfl).1,
     (takeOne ⟨false,false,false,false,true,false,false⟩ rfl).2.1,
     (takeOne ⟨false,false,true,false,false,false,false⟩ rfl).2.2,?_⟩
@@ -460,23 +460,43 @@ def Tied (priorOverlap : Bool) (x : History) (h : Course) :=
   Aligned x ∧ x.taiyang = true ∧ x.first = h.first ∧ x.later = h.entry ∧
   (priorOverlap = true → x.two = true → (profile h).overlap = true)
 
+/-- 两种第181条读法共用病历与区间的拼法。附加读法须限制可见七路，
+    且由七路构造的病历本身要满足该读法。两端时点仍须在同一次发作上对齐。 -/
+private theorem joint_projection (p : Bool) (extra : History → Prop) (limit : Routes → Prop)
+    (forward : ∀ x h, Tied p x h → extra x → limit (triggered x))
+    (back : ∀ v, allowed v = true → limit v → extra (history v)) :
+    Global.ExactProjection (fun z : Routes × View =>
+      allowed z.1 = true ∧ legal z.2 = true ∧ z.2.together = false ∧
+      (p = true → z.1.underBoth = true → z.2.overlap = true) ∧ limit z.1)
+      (fun y : History × Course => Tied p y.1 y.2 ∧ extra y.1)
+      (fun y => (triggered y.1,profile y.2)) := by
+  apply Core.projection
+  · rintro ⟨x,h⟩ ⟨tie,more⟩
+    change Tied p x h at tie
+    have restriction := forward x h tie more
+    obtain ⟨hx,_,a,b,o⟩ := tie
+    have t := hx.1
+    refine ⟨route_constraints x hx,sound h,?_,fun y z => o y (Bool.and_eq_true_iff.mp z).1,
+      restriction⟩
+    simp [profile]
+    omega
+  · rintro ⟨v,w⟩ ⟨a,b,c,d,e⟩
+    change w.together = false at c
+    obtain ⟨hx,hv⟩ := realize_routes v a
+    have hw := realize w b
+    refine ⟨(history v,representative w),⟨⟨hx,rfl,?_,rfl,?_⟩,back v a e⟩,Prod.ext hv hw⟩
+    · simp [history,representative,c]
+    · change p = true → v.underBoth = true → (profile (representative w)).overlap = true
+      rw [hw]
+      exact d
+
 theorem joint_image (priorOverlap : Bool) (v : Routes) (w : View) :
     (∃ x h, Tied priorOverlap x h ∧ triggered x = v ∧ profile h = w) ↔
     allowed v = true ∧ legal w = true ∧ w.together = false ∧
       (priorOverlap = true → v.underBoth = true → w.overlap = true) := by
-  constructor
-  · rintro ⟨x,h,⟨hx,_,a,b,p⟩,rfl,rfl⟩
-    have t := hx.1
-    refine ⟨route_constraints x hx,sound h,?_,fun y z => p y (Bool.and_eq_true_iff.mp z).1⟩
-    simp [profile]
-    omega
-  · rintro ⟨a,b,c,d⟩
-    obtain ⟨hx,hv⟩ := realize_routes v a
-    have hw := realize w b
-    refine ⟨history v,representative w,⟨hx,rfl,?_,rfl,?_⟩,hv,hw⟩
-    · simp [history,representative,c]
-    · rw [hw]
-      exact d
+  simpa only [Prod.exists,Prod.mk.injEq,and_true] using
+    (joint_projection priorOverlap (fun _ => True) (fun _ => True)
+      (fun _ _ _ _ => trivial) (fun _ _ _ => trivial) (v,w)).symm
 
 theorem margins :
     (profiles.filter fun v => !v.together).length = 7 ∧
@@ -509,8 +529,8 @@ theorem impossible_switch (x : History) (h : Course)
     (q : Tied true x h) (a : (triggered x).underBoth = true) :
     ∃ t, oldAt h t ∧ newAt h t := by
   have p := q.2.2.2.2 rfl (Bool.and_eq_true_iff.mp a).1
-  have c : h.entry ≤ h.oldEnd := of_decide_eq_true p
-  exact ⟨h.entry,⟨h.ordered,c⟩,Nat.le_refl _,Nat.le_trans h.entered h.ongoing⟩
+  exact Classical.byContradiction fun no =>
+    Bool.false_ne_true (((single_switch h).mp no).symm.trans p)
 
 /-! 伏暑与兼夹。只使用已有的伏暑命名、中焦三焦均受、滞下的完整局部表。 -/
 theorem summer_and_mixed :
@@ -555,12 +575,12 @@ theorem single_prognosis (year : K → Nat) (date : L → Nat) (fresh latent : K
     (∃ easy : K → Prop, ∀ k u, (New year date fresh k u → easy k) ∧
       (Old year date latent k u → ¬easy k)) ↔
     ¬∃ k u v, New year date fresh k u ∧ Old year date latent k v := by
-  constructor
-  · rintro ⟨_,h⟩ ⟨k,u,v,a,b⟩
-    exact (h k v).2 b ((h k u).1 a)
-  · intro n
-    exact ⟨fun k => ∃ u, New year date fresh k u,
-      fun k u => ⟨fun a => ⟨u,a⟩,fun b ⟨v,a⟩ => n ⟨k,v,u,a,b⟩⟩⟩
+  have test := Core.signed (fun z : K × L => New year date fresh z.1 z.2)
+    (fun z => Old year date latent z.1 z.2) Prod.fst
+  simp only [Prod.forall,forall_and] at test ⊢
+  rw [test]
+  exact ⟨fun d ⟨k,u,v,n,o⟩ => d k u k v rfl n o,
+    fun d k u _ v e n o => d ⟨k,u,v,n,e.symm ▸ o⟩⟩
 
 theorem joint_encounters :
     let year := fun _ : Unit => 2
@@ -574,8 +594,8 @@ theorem joint_encounters :
       (Old year date latent k u → ¬easy k)) := by
   refine ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,⟨fun _ u => u = true,?_⟩,?_⟩
   · exact fun _ _ => ⟨And.left,fun h p => Bool.false_ne_true (h.1.symm.trans p)⟩
-  · rintro ⟨_,h⟩
-    exact (h () false).2 ⟨rfl,rfl⟩ ((h () true).1 ⟨rfl,rfl⟩)
+  · rw [single_prognosis]
+    exact fun no => no ⟨(),true,false,⟨rfl,rfl⟩,⟨rfl,rfl⟩⟩
 
 /-- 若同次受邪、同一潜伏时点只许一处，两个采用的不同定位不能同立。
 两个位置及受邪键由调用方给出，不按原词假定同异。 -/
@@ -606,25 +626,17 @@ theorem full_routes (p : Bool) (v : Routes) (w : View) :
     allowed v = true ∧ legal w = true ∧ w.together = false ∧
       (p = true → v.underBoth = true → w.overlap = true) ∧
       (v.incomplete = true → v.fromSweat = true) := by
-  constructor
-  · rintro ⟨x,h,hx,f,rfl,rfl⟩
-    have s := (joint_image p _ _).mp ⟨x,h,hx,rfl,rfl⟩
-    refine ⟨s.1,s.2.1,s.2.2.1,s.2.2.2,?_⟩
-    intro t
-    have y := hx.2.1
-    simp [triggered] at t
-    have z := t.1.2
-    have e := f y (by simp [z])
-    simp [triggered,y,z,e]
-  · rintro ⟨a,b,c,d,e⟩
-    obtain ⟨hx,hv⟩ := realize_routes v a
-    have hw := realize w b
-    refine ⟨history v,representative w,⟨hx,rfl,?_,rfl,?_⟩,?_,hv,hw⟩
-    · simp [history,representative,c]
-    · rw [hw]
-      exact d
-    · simp [Full181,history]
-      grind
+  suffices forward : ∀ x h, Tied p x h → Full181 x →
+      (triggered x).incomplete = true → (triggered x).fromSweat = true by
+    simpa only [Prod.exists,Prod.mk.injEq,and_assoc] using
+      (joint_projection p Full181 (fun u => u.incomplete = true → u.fromSweat = true)
+        forward (by intro u _ e; simp [Full181,history]; grind) (v,w)).symm
+  intro x h hx f t
+  have y := hx.2.1
+  simp [triggered] at t
+  have z := t.1.2
+  have e := f y (by simp [z])
+  simp [triggered,y,z,e]
 
 theorem full_count :
     let rows := routeRows.filter fun v => !v.incomplete || v.fromSweat

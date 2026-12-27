@@ -120,7 +120,7 @@ def incidence(research):
 
 def source_index():
     """保留定理原声明中的隐显变量、类型、量词和方向，不从中文问题猜测。"""
-    paths = [p for p in sorted(PKG.rglob("*.lean")) if ".lake" not in p.parts]
+    paths = [p for p in sorted(PKG.rglob("*.lean")) if ".lake" not in p.relative_to(PKG).parts]
     names = public_names(paths)
     text = {}
     result = {}

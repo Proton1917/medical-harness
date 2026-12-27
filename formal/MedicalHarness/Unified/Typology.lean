@@ -1,4 +1,6 @@
 import MedicalHarness.Unified.Constitution
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Validation
 import MedicalHarness.Unified.Population
 import MedicalHarness.Unified.External
 import MedicalHarness.Unified.Mechanism
@@ -87,6 +89,14 @@ private theorem positive (xs : List Group) (i : Item) (j : Cell)
 /-- 去掉特禀项医师判入的两格，剩下两格至少留有 1026 人。 -/
 def rare (x : Group) := x.pair 8 == 0 || x.pair 8 == 2
 
+private theorem rare_sum (f : Group → Nat) (xs : List Group) :
+    amount f (xs.filter rare) = amount f (part 8 0 xs) + amount f (part 8 2 xs) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    have all : ∀ j : Cell, j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by decide
+    rcases all (x.pair 8) with e|e|e|e <;> simp [amount,rare,part,e] at ih ⊢ <;> omega
+
 private theorem tiny (xs : List Group) (ok : Fits xs) :
     mass (xs.filter rare) ≤ 58 ∧ 2 ≤ (xs.filter rare).length := by
   have a : 15 ≤ cell 8 0 xs := ok.2 8 0
@@ -96,20 +106,10 @@ private theorem tiny (xs : List Group) (ok : Fits xs) :
   have h₀ := positive xs 8 0 (by omega)
   have h₂ := positive xs 8 2 (by omega)
   have sizes : mass (xs.filter rare) = cell 8 0 xs + cell 8 2 xs := by
-    clear a b c d h₀ h₂ ok
-    induction xs with
-    | nil => rfl
-    | cons x xs ih =>
-      have all : ∀ j : Cell, j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by decide
-      rcases all (x.pair 8) with e|e|e|e <;>
-        simp [mass,amount,cell,rare,mark,e] at ih ⊢ <;> omega
-  have lens : (xs.filter rare).length = (part 8 0 xs).length + (part 8 2 xs).length := by
-    clear a b c d h₀ h₂ ok sizes
-    induction xs with
-    | nil => rfl
-    | cons x xs ih =>
-      have all : ∀ j : Cell, j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by decide
-      rcases all (x.pair 8) with e|e|e|e <;> simp [rare,part,e] at ih ⊢ <;> omega
+    rw [cell_eq,cell_eq]
+    exact rare_sum Group.size xs
+  have lens := rare_sum (fun _ => 1) xs
+  simp only [units] at lens
   have := cells xs 8
   have := ok.1
   omega
@@ -253,10 +253,8 @@ theorem same_number :
     compatible 34 170 28 813 105 99 99 ∧
     ¬compatible 34 170 28 813 106 99 99 ∧
     (∀ k u v, compatible 34 170 28 813 k u v → 198 ≤ u+v) := by
-  simp only [simultaneous,floorHits]
-  refine ⟨by decide,by decide,?_⟩
-  intro k u v h
-  omega
+  refine ⟨?_,?_,fun k u v h => (free_size 34 170 28 813 u v).mp ⟨k,h⟩⟩
+  all_goals rw [simultaneous]; decide
 
 theorem matches_external :
     (External.hongKong.map (fun r => [r.yes,r.no])).flatten =
@@ -599,27 +597,20 @@ theorem identifies_iff (z : Prop) (p h : Panel) :
       (z ∨ splits p 0 1 ∨ splits h 0 1) ∧ (splits p 2 3 ∨ splits h 2 3) := by
   have pairs : ∀ i j : Site, balance i = balance j → i = j ∨
       (i=0 ∧ j=1) ∨ (i=1 ∧ j=0) ∨ (i=2 ∧ j=3) ∨ (i=3 ∧ j=2) := by decide
-  have rev (u : Panel) (i j : Site) (e : overlap u i j) : overlap u j i := by
-    obtain ⟨x,y,l,r,g⟩ := e
-    exact ⟨y,x,r,l,fun k a => (g k a).symm⟩
+  have rev (u : Panel) (i j : Site) : splits u j i ↔ splits u i j := by
+    unfold splits
+    grind
+  simp only [identifies,overlap_iff]
   constructor
   · intro a
-    constructor
-    · apply Classical.byContradiction
-      intro n
-      exact (by decide : (0 : Site) ≠ 1) (a 0 1 rfl (fun q => (n (.inl q)).elim)
-        ((overlap_iff _ _ _).mpr (fun q => n (.inr (.inl q))))
-        ((overlap_iff _ _ _).mpr (fun q => n (.inr (.inr q)))))
-    · apply Classical.byContradiction
-      intro n
-      exact (by decide : (2 : Site) ≠ 3) (a 2 3 rfl (fun _ => rfl)
-        ((overlap_iff _ _ _).mpr (fun q => n (.inl q)))
-        ((overlap_iff _ _ _).mpr (fun q => n (.inr q))))
+    have yin := a 0 1 rfl
+    have yang := a 2 3 rfl (fun _ => rfl)
+    have : (0 : Site) ≠ 1 := by decide
+    have : (2 : Site) ≠ 3 := by decide
+    grind
   · rintro ⟨a,b⟩ i j eq zero px hx
-    have left := (overlap_iff p i j).mp px
-    have right := (overlap_iff h i j).mp hx
-    have left' := (overlap_iff p j i).mp (rev _ _ _ px)
-    have right' := (overlap_iff h j i).mp (rev _ _ _ hx)
+    have left := mt (rev p i j).mp px
+    have right := mt (rev h i j).mp hx
     have no : zeroYang 0 ≠ zeroYang 1 := by decide
     rcases pairs i j eq with e|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> grind
 
@@ -646,8 +637,10 @@ theorem calendar :
 theorem age_changes {A : Type} (person : A) :
     ¬ ∃ f : A → Prop, ∀ year : Nat, year = 60 ∨ year = 61 →
         (f person ↔ year ∈ LSMore.ages) := by
-  rintro ⟨f,h⟩
-  exact (by decide : 60 ∉ LSMore.ages) ((h 60 (.inl rfl)).mp ((h 61 (.inr rfl)).mpr (by decide)))
+  intro h
+  have invariant := (Core.predicate (fun y : Nat => y = 60 ∨ y = 61)
+    (fun _ => person) (· ∈ LSMore.ages)).mp h
+  exact (by decide : 60 ∉ LSMore.ages) ((invariant 60 61 (.inl rfl) (.inr rfl) rfl).mpr (by decide))
 
 theorem distinct_ages :
     (Population.schedule 7).2.1 ∈ LSMore.ages ∧
@@ -747,20 +740,26 @@ theorem forced (e : Input) (ok : consistent e) (wanted : Form) (allWanted : Axis
   · rintro ⟨f,k⟩ s g l w b ⟨d,_,z,_⟩
     exact ⟨fun i a p => d i a (f i a p),fun a p => z a (fun i => d i a (k a p i))⟩
 
+/-- 同一次观察的输入固定后，《五变》的任一解释都可配上《本藏》的最小形态和“皆”判断。 -/
+private theorem toTendency (e : Input) (ok : consistent e) :
+    Global.ExactProjection
+      (fun (l,w,b) => Constitution.Valid e.loose e.coarse e.thin e.weak l w b)
+      (fun (s,g,l,w,b) => Fits e s g l w b)
+      (fun t => t.2.2) :=
+  Core.projection _ _ _ (fun _ h => h.2.2.2)
+    (fun u v => ⟨(seed e,allFive (seed e),u),⟨fun _ _ => id,ok,fun _ => id,v⟩,rfl⟩)
+
 theorem five_large_and_both (e : Input) (ok : consistent e) :
     (∀ s g l w b, Fits e s g l w b → g 1 ∧ w ∧ b) ↔
     e.weak ∧ e.coarse ∧ (e.loose ∨ e.thin) ∧
       ∀ i, e.direct i 1 ∨ e.useCoarse i := by
-  constructor
-  · intro h
-    obtain ⟨g,⟨m,l⟩,c,_⟩ := h _ _ _ _ _ (least e ok)
-    refine ⟨m,c,l.imp id And.right,fun i => ?_⟩
-    have p := g i
-    simp [seed,c] at p
-    exact p
-  · rintro ⟨m,c,h,d⟩ s g l w b ⟨base,_,gen,v⟩
-    refine ⟨gen 1 (fun i => base i 1 ?_), (Constitution.forcedPair _ _ _ _).mpr ⟨m,c,h⟩ l w b v⟩
-    exact (d i).imp id (fun p => .inr ⟨rfl,c,p⟩)
+  have organs := forced e ok (fun _ _ => False) (· = 1)
+  have pair := Core.forall_iff (toTendency e ok) (fun u => u.2.1 ∧ u.2.2)
+  simp [allFive,seed] at organs
+  simp only [Prod.forall,Constitution.forcedPair] at pair
+  simp only [forall_and] at pair ⊢
+  rw [organs,← pair]
+  grind
 
 /-- 固定一个色位时，其余四脏必须逐一补证。该位也可由独立资料得到。 -/
 theorem five_small (e : Input) :
@@ -833,8 +832,7 @@ def hi (r : Row) := a r
 def eligible (r : Row) := a r < b r ∧ b r < n r ∧ n r < a r+b r ∧ lo r+1 < hi r
 
 /-- x 为兼夹又另有倾向人数。另三格依次为仅兼夹、仅倾向、两项均无。 -/
-def cells (r : Row) (x : Nat) :=
-  ∃ u v w : Nat, x+u = a r ∧ x+v = b r ∧ x+u+v+w = n r
+def cells (r : Row) (x : Nat) := Validation.joint (n r) (a r) (b r) x
 
 def support (r : Row) (x : Nat) :=
   (if 0 < x then 1 else 0) + (if x < a r then 1 else 0) +
@@ -844,12 +842,9 @@ def interior (r : Row) (x : Nat) := if lo r < x ∧ x < hi r then 1 else 0
 
 theorem range (r : Row) (h : eligible r) (x : Nat) :
     cells r x ↔ lo r ≤ x ∧ x ≤ hi r := by
+  rw [cells,Validation.joint_iff]
   unfold eligible lo hi at *
-  constructor
-  · rintro ⟨u,v,w,z⟩
-    omega
-  · intro k
-    exact ⟨a r-x,b r-x,n r+x-(a r+b r),by omega⟩
+  omega
 
 theorem three_or_four (r : Row) (h : eligible r) (x : Nat) (p : cells r x) :
     support r x = 3 + interior r x := by

@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Coverage
 import MedicalHarness.Global.Interpretation.Classification
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.JG10
 import MedicalHarness.Studies.JG13
 import MedicalHarness.Studies.JG16
@@ -32,11 +33,7 @@ def Same (w : I → Prop) (x y : X) :=
 
 theorem key_eq (w : I → Prop) (x y : X) :
     t.key w x = t.key w y ↔ t.Same w x y := by
-  constructor
-  · intro h
-    exact ⟨congrArg Prod.fst h, fun i hi => congrFun (congrArg Prod.snd h) ⟨i,hi⟩⟩
-  · rintro ⟨a,b⟩
-    exact Prod.ext a (funext fun i => b _ i.property)
+  simp [key,Same,funext_iff,Subtype.forall]
 
 def Answers (w : I → Prop) (k : C × ((i : Subtype w) → Y i.val)) (a : A) :=
   ∃ x, t.key w x = k ∧ t.answer x = a
@@ -48,35 +45,24 @@ def Sufficient (w : I → Prop) :=
 theorem decoder_iff (w : I → Prop) :
     t.Sufficient w ↔ ∃ f : {k // ∃ x, t.key w x = k} → A,
       ∀ x, f ⟨t.key w x, x, rfl⟩ = t.answer x := by
-  constructor
-  · intro ok
-    refine ⟨fun k => t.answer (Classical.choose k.property), fun x => ?_⟩
-    exact ok _ x ((t.key_eq w _ x).mp (Classical.choose_spec (show ∃ y, t.key w y = t.key w x from ⟨x,rfl⟩)))
-  · rintro ⟨f,h⟩ x y same
-    rw [←h x, ←h y]
-    exact congrArg f (Subtype.ext ((t.key_eq w x y).mpr same))
+  -- 合法性已包含在整行的类型 X 中，不能逐项另挑代表。
+  refine Iff.trans ?_ ((Core.on_image (fun _ => True) (t.key w) t.answer).symm.trans ?_)
+  · simp only [Core.Determines, true_implies, key_eq, Sufficient]
+  · exact ⟨fun ⟨f,h⟩ => ⟨fun k => f ⟨k.val,k.2.imp fun _ e => ⟨trivial,e⟩⟩,fun x => h x trivial⟩,
+      fun ⟨f,h⟩ => ⟨fun k => f ⟨k.val,k.2.imp fun _ e => e.2⟩,fun x _ => h x⟩⟩
 
 theorem unique_iff (w : I → Prop) :
     t.Sufficient w ↔ ∀ k a b, t.Answers w k a → t.Answers w k b → a = b := by
-  constructor
-  · rintro h k _ _ ⟨x,hx,rfl⟩ ⟨y,hy,rfl⟩
-    exact h x y ((t.key_eq w x y).mp (hx.trans hy.symm))
-  · intro h x y same
-    exact h _ _ _ ⟨x,rfl,rfl⟩ ⟨y,((t.key_eq w x y).mpr same).symm,rfl⟩
+  simpa only [Core.Determines, Core.answers, true_implies, true_and, key_eq, Answers, Sufficient]
+    using Core.unique_iff (fun _ => True) (t.key w) t.answer
 
 /-- 不同答案的每一对完整记录都须击中。即便两记录来自不同解释也一样。 -/
 theorem hits_iff (w : I → Prop) :
     t.Sufficient w ↔ ∀ x y, t.code x = t.code y → t.answer x ≠ t.answer y →
       ∃ i, w i ∧ t.read x i ≠ t.read y i := by
-  constructor
-  · intro h x y c d
-    exact Classical.byContradiction fun n => d (h x y ⟨c,fun i hi =>
-      Classical.byContradiction fun ne => n ⟨i,hi,ne⟩⟩)
-  · intro h x y same
-    apply Classical.byContradiction
-    intro ne
-    obtain ⟨i,hi,d⟩ := h x y same.1 ne
-    exact d (same.2 i hi)
+  have h := Core.separates (Y := Y) (fun _ => True) t.code t.answer (fun i x => t.read x i) w
+  change Core.Determines _ (t.key w) t.answer ↔ _ at h
+  simpa only [Core.Determines, true_implies, key_eq, Sufficient] using h
 
 theorem upward (v w : I → Prop) (sub : Within v w) (h : t.Sufficient v) :
     t.Sufficient w :=
@@ -91,18 +77,12 @@ theorem private_pair_iff (w : I → Prop) :
   constructor
   · rintro ⟨h,m⟩
     refine ⟨h, fun i hi => ?_⟩
-    apply Classical.byContradiction
-    intro n
-    apply m i hi
-    intro x y e
-    apply Classical.byContradiction
-    intro d
-    apply n
-    refine ⟨x,y,e,fun eq => d (h x y ⟨e.1,?_⟩),d⟩
-    intro j hj
-    by_cases same : j = i
-    · exact same ▸ eq
-    exact e.2 j ⟨hj,same⟩
+    have miss := m i hi
+    simp [Sufficient] at miss
+    obtain ⟨x,y,e,d⟩ := miss
+    obtain ⟨j,hj,ne⟩ := (t.hits_iff w).mp h x y e.1 d
+    have eq : j = i := Classical.byContradiction fun n => ne (e.2 j ⟨hj,n⟩)
+    exact ⟨x,y,e,eq ▸ ne,d⟩
   · rintro ⟨h,p⟩
     refine ⟨h, fun i hi ok => ?_⟩
     obtain ⟨x,y,same,_,d⟩ := p i hi
@@ -153,10 +133,13 @@ theorem shared_record_iff {M : Type} {S : M → Type}
     ∀ m n s u, c m s = c n u →
       (∃ r r', permit m s r ∧ permit n u r' ∧ ∀ i, w i → r i = r' i) →
       q m s = q n u := by
+  rw [Trial.unique_iff]
   constructor
   · rintro h m n s u e ⟨r,r',a,b,same⟩
-    exact h ⟨m,s,r,a⟩ ⟨n,u,r',b⟩ ⟨e,same⟩
-  · rintro h ⟨m,s,r,a⟩ ⟨n,u,r',b⟩ ⟨e,same⟩
+    have eq := ((observe permit c q).key_eq w ⟨m,s,r,a⟩ ⟨n,u,r',b⟩).mpr ⟨e,same⟩
+    exact h _ _ _ ⟨_,eq,rfl⟩ ⟨_,rfl,rfl⟩
+  · rintro h _ _ _ ⟨⟨m,s,r,a⟩,i,rfl⟩ ⟨⟨n,u,r',b⟩,j,rfl⟩
+    obtain ⟨e,same⟩ := ((observe permit c q).key_eq w _ _).mp (i.trans j.symm)
     exact h m n s u e ⟨r,r',a,b,same⟩
 
 /-- 若所有状态都可能一次全漏，任何选项都补不出原资料尚不能决定的答案。 -/
@@ -180,28 +163,19 @@ theorem paired_exact (b : Bool) (w : Bool → Prop) :
     (paired b).Sufficient w ↔ w false ∧ w true := by
   constructor
   · intro ok
+    have distinguish := ((paired b).hits_iff w).mp ok (false,false)
     constructor
-    · apply Classical.byContradiction
-      intro n
-      have bad := ok (false,false) (true,true) ⟨rfl,by
-        intro i hi
-        cases i
-        · exact (n hi).elim
-        · rfl⟩
-      contradiction
-    · apply Classical.byContradiction
-      intro n
-      have bad := ok (false,false) (true,false) ⟨rfl,by
-        intro i hi
-        cases i
-        · rfl
-        · exact (n hi).elim⟩
-      contradiction
-  · rintro ⟨l,r⟩ ⟨x,e⟩ ⟨y,f⟩ ⟨_,same⟩
-    have a : e = f := same false l
-    have d : (x ^^ e ^^ b) = (y ^^ f ^^ b) := same true r
-    subst f
-    cases x <;> cases y <;> cases e <;> cases b <;> first | rfl | contradiction
+    · obtain ⟨i,hi,d⟩ := distinguish (true,true) rfl (by simp [paired])
+      cases i <;> first | exact hi | exact (d rfl).elim
+    · obtain ⟨i,hi,d⟩ := distinguish (true,false) rfl (by simp [paired])
+      cases i <;> first | exact hi | exact (d rfl).elim
+  · rintro ⟨l,r⟩
+    apply ((paired b).decoder_iff w).mpr
+    refine ⟨fun k => k.val.2 ⟨true,r⟩ ^^ b ^^ k.val.2 ⟨false,l⟩, ?_⟩
+    rintro ⟨x,e⟩
+    change (x ^^ e ^^ b ^^ b ^^ e) = x
+    rw [Bool.xor_assoc (x ^^ e) b b, Bool.xor_self, Bool.xor_false,
+      Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
 
 theorem unknown_calibration :
     ∃ x y, (paired false).read x = (paired true).read y ∧
@@ -218,22 +192,11 @@ def windows : Trial (Option Nat) Unit Bool (fun _ : Nat => Bool) where
 
 theorem windows_iff (w : Nat → Prop) :
     windows.Sufficient w ↔ ∀ n, ∃ i, w i ∧ n ≤ i := by
+  rw [Trial.hits_iff]
   constructor
-  · intro h n
-    obtain ⟨i,hi,d⟩ := (windows.hits_iff w).mp h (some n) none rfl (by simp [windows])
-    exact ⟨i,hi,by simpa [windows] using d⟩
-  · intro h x y e
-    cases x <;> cases y
-    · rfl
-    · rename_i n
-      obtain ⟨i,hi,a⟩ := h n
-      have d := e.2 i hi
-      simp [windows,a] at d
-    · rename_i n
-      obtain ⟨i,hi,a⟩ := h n
-      have d := e.2 i hi
-      simp [windows,a] at d
-    · rfl
+  · exact fun h n => by simpa [windows] using h (some n) none rfl (by simp [windows])
+  · intro h x y _ ne
+    cases x <;> cases y <;> simp [windows] at ne ⊢ <;> exact h _
 
 theorem no_minimal_windows :
     windows.Sufficient (fun _ => True) ∧ ∀ w, ¬windows.Minimal w := by
@@ -441,7 +404,7 @@ theorem projection (k : Context) (u : Prop) (s d : Key) (x : Row) :
 
 /-- 固定按诊结果，求两支的全部可能联合取值。 -/
 def imageAt (k : Context) (u : Prop) (s d : Key) (p : Bool) (a : Bool × Bool) :=
-  ∃ x, Joint k u s d x ∧ x.pain = p ∧ chart.answer x = a
+  Core.answers (Joint k u s d) Row.pain chart.answer p a
 
 theorem exact_answers (k : Context) (u : Prop) (s d : Key) (p : Bool) (a : Bool × Bool) :
     imageAt k u s d p a ↔ a = branches true p ∨

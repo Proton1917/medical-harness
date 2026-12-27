@@ -1,0 +1,12 @@
+{
+  "sources": {
+    "history":{"from":"formal/application/history_input.json","answers":"formal/application/history_reference.json","terms":"facts","members":"members","alternate":"comparable"},
+    "textbook":{"from":"formal/application/modern_textbook.json","rows":"rows","terms":"signs","members":"members"}
+  },
+  "default":["history","textbook"],
+  "precision":1000000,
+  "power":2,
+  "must_use":"至少保留一个有方向依据的位",
+  "hypothesis":"同证重合给出药名方向，原列长度分摊各位权重。以本诊要求和整方限制筛选所有组合。按同一药名判断是否在列，不推定原量、同制或作用相加。",
+  "detail":"角度比较用药名出现次数，合成时按不重复的名称取位。"
+}

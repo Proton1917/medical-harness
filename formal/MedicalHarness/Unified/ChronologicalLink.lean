@@ -1,4 +1,6 @@
 import MedicalHarness.Global.Semantics.Scope
+import MedicalHarness.Global.Coverage
+import MedicalHarness.Unified.Core
 
 /-! 时间窗、观察所指、病史接续。日序和诊次是两个量。
     只在有独立依据的连续段内传递所见，不给将然到实见的通则。 -/
@@ -102,19 +104,7 @@ theorem bound_iff (a : Anchored r x) (ok : Clear r x) (y : X) (k : Int) :
 theorem reversibility (a : Anchored r x) (ok : Clear r x) (y : X) :
     (∃ t, Schedule r t ∧ t y < t x) ↔ ¬∃ j, Chain r x y j ∧ 0 ≤ j := by
   rw [← bound_iff a ok]
-  constructor
-  · rintro ⟨t,h,lt⟩ f
-    have := f t h
-    omega
-  · intro h
-    obtain ⟨t,ht,hx,c,_⟩ := earliest a ok
-    refine ⟨t,ht,?_⟩
-    apply Int.lt_of_not_ge
-    intro e
-    apply h
-    intro s hs
-    have := follows hs (c y)
-    omega
+  simp
 
 end Timing
 
@@ -165,15 +155,13 @@ theorem gain_iff (s r : Nat)
   have weak : ∃ v, Fits start next denied v := by
     obtain ⟨w,u,a,b⟩ := ok
     exact ⟨w,fun t e => u t (.inl e),a,b⟩
-  rw [forced_iff ok]
-  constructor
-  · rintro ⟨⟨x,h,p,q⟩,_,f,n⟩
-    have no : ¬ Reaches start next r := fun e => n (lower f e)
-    rcases h with a | rfl
-    · exact False.elim (no ⟨_,a,p,q⟩)
-    · exact ⟨p,q,no⟩
-  · rintro ⟨p,q,n⟩
-    exact ⟨⟨s,.inr rfl,p,q⟩,_,least (consistent_iff.mp weak),n⟩
+  -- 新旧两侧都用同一最小模型判据，另验来源能否沿每一格接到目标。
+  have counter : (∃ v, Fits start next denied v ∧ ¬v r) ↔ ¬Reaches start next r := by
+    rw [← forced_iff weak]
+    simp
+  rw [forced_iff ok,counter]
+  simp only [Reaches,or_and_right,exists_or,exists_eq_left]
+  grind
 
 /-- 第三日与六七日以后。即使首尾和每条其他边都给足，缺一格仍不能保证连续。 -/
 theorem one_gap (r hole : Nat) (left : 3 ≤ hole) (right : hole < r) :
@@ -226,26 +214,22 @@ theorem scan_exact (w : List (Step E)) (seen : E → Prop) (y : E) :
   induction w generalizing seen with
   | nil => simp [scan,Connect]
   | cons r rs ih =>
+    -- 投影遗忘前一事件时，仍须能用同一后继事件接完余段。
+    have step := Core.projection (fun z => ∃ x, seen x ∧ r x z)
+      (fun e : E × E => seen e.1 ∧ r e.1 e.2) Prod.snd
+      (fun e h => ⟨e.1,h⟩) (fun z ⟨x,h⟩ => ⟨(x,z),h,rfl⟩)
     rw [scan,ih]
-    constructor
-    · rintro ⟨z,⟨x,h,u⟩,v⟩
-      exact ⟨x,h,z,u,v⟩
-    · rintro ⟨x,h,z,u,v⟩
-      exact ⟨z,⟨x,h,u⟩,v⟩
+    refine (projection_reachable step (fun z => Connect rs z y)).trans ?_
+    simp [Reachable,Connect,Prod.exists,and_assoc]
 
 /-- 再长的记录亦可分段。分界上的事件本身要相同，不能只保留两段各可行。 -/
 theorem split (p q : List (Step E)) (x y : E) :
     Connect (p++q) x y ↔ ∃ z, Connect p x z ∧ Connect q z y := by
-  induction p generalizing x with
-  | nil => simp [Connect]
-  | cons r rs ih =>
-    simp only [List.cons_append,Connect]
-    constructor
-    · rintro ⟨a,u,v⟩
-      obtain ⟨z,b,c⟩ := (ih a).mp v
-      exact ⟨z,⟨a,u,b⟩,c⟩
-    · rintro ⟨z,⟨a,u,b⟩,c⟩
-      exact ⟨a,u,(ih a).mpr ⟨z,b,c⟩⟩
+  suffices h : ∀ seen, scan (p++q) seen y ↔ scan q (scan p seen) y by
+    simpa only [scan_exact,exists_eq_left] using h (· = x)
+  induction p with
+  | nil => intro; rfl
+  | cons _ _ ih => intro; exact ih _
 
 /-- 同方两服标识不同，左段只到第一服而右段只从第二服开始。 -/
 theorem dose_mismatch (a x y b : E) (h : x ≠ y) :
@@ -328,7 +312,7 @@ abbrev Cases (X : Type) := (X → Prop) → Prop
 
 variable {X : Type}
 
-def Part (a b : X → Prop) := ∀ x, a x → b x
+abbrev Part (a b : X → Prop) := Joint.Within a b
 
 def Minimal (bad : Cases X) (s : X → Prop) :=
   bad s ∧ ∀ t, Part t s → bad t → Part s t

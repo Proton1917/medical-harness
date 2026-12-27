@@ -1,0 +1,299 @@
+[
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "处置来源怎样投到同一服、同一次复察而仍能还原各自判断？",
+    "status": "已证明",
+    "assumptions": [
+      "各列满足原背景，按完整前件读来源。独立确定施用、复察和动作同指及转用范围。"
+    ],
+    "result": "共同的肯否解释存在恰须保留原律并且同址没有同时生效的相反要求。各址的肯定并集给出一个见证。",
+    "proofs": [
+      "table_projection"
+    ],
+    "local": [
+      "SH05B.4",
+      "JG17B.17",
+      "WB01A.16"
+    ],
+    "limits": [
+      "这里只对肯否约束作扩充，单一数值还须联立计量。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "有据联合的制本律只检查结论会多读哪些来源？",
+    "status": "已证明",
+    "assumptions": [
+      "沿用规定列，再给方文中各生效律完整前件。每次只复核本律所需的有向前件。"
+    ],
+    "result": "在该有限表，34,021 个结论与律的配对会误读 1,567 个。74 项必查，其余 22 个互不相交的二选一组各选一个，最少 96 项。",
+    "proofs": [
+      "recheck_iff",
+      "reduced_iff",
+      "one_per_block"
+    ],
+    "local": [
+      "SH06C.33",
+      "SH05B.47",
+      "SH22.25"
+    ],
+    "limits": [
+      "数字由脚本回代，适用于此组列。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "允许任意新列时，96 项还能保全全部制本律来源吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "每列至多一个制本，所问结论有某条生效律的完整前件支持。"
+    ],
+    "result": "比较 10,255 条制本律和所有同结论来路，唯一最小复核集有 102 项。159 个全表输入给出逐撤见证。",
+    "proofs": [
+      "grounded_minimum"
+    ],
+    "local": [
+      "SH05B.47",
+      "SH22.25",
+      "SH06C.33"
+    ],
+    "limits": [
+      "无依据直接填入结论或一列同时选两个制本均不在此域。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "连回单独记作处理的药位后，药列总数相同能否保证归并对象相同？",
+    "status": "已反驳",
+    "assumptions": [
+      "以制本、药名、同一原文区间和处理肯否对接，保留原量及处理记录。"
+    ],
+    "result": "新增 99 处对接后，515 种具名药列总数未变，猪肤汤分开，黄土汤合列。黄土汤的用水等量和取液等量仍相斥。",
+    "proofs": [
+      "additional_wordings",
+      "yellow_earth"
+    ],
+    "local": [
+      "SH11B.27",
+      "WB03C.30",
+      "JG16.27",
+      "JG16.28",
+      "WB03F.23",
+      "WB03F.24",
+      "WB03F.34",
+      "JG10.43",
+      "WB03E.30"
+    ],
+    "limits": [
+      "限已有方表及另列的处理项。缺记不作未处理。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "仅凭十枣汤的本草成分、主治和功效能否判定本次已下？",
+    "status": "前提不足",
+    "assumptions": [
+      "保留本草主表、原药名、部位、处理和方后记录。试取初量与增量同值，病未除。"
+    ],
+    "result": "已下与未下分别有兼容解释。主药毒性不自动把本次复方归入序录规则。",
+    "proofs": [
+      "materia_origin",
+      "response_open"
+    ],
+    "local": [
+      "BC241.35",
+      "BC261.4",
+      "BC261.18",
+      "SH07B.5",
+      "SH07B.6",
+      "JG12B.4",
+      "JG12B.5"
+    ],
+    "limits": [
+      "未建立单味功效到实际反应的因果关系。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "三书两两相容能否推出同一次日数量相容？",
+    "status": "已反驳",
+    "assumptions": [
+      "十枣汤两书按正向及下后读。病未除，下否未知。序录倍之若适用，三处对齐到同一增量、同一标量。"
+    ],
+    "result": "各删一书都有模型。三书同时要求同一次日剂量，当且仅当初量等于增量。换到另一施用和复察可以分开。",
+    "proofs": [
+      "triple_iff",
+      "pairwise_failure",
+      "aligned_iff",
+      "two_reviews"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5",
+      "BC000.12"
+    ],
+    "limits": [
+      "序录适用、剂量口径、观察窗口和单一要求均为试设。钱匕与钱无给定换算。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "把停服和剂量加入以后，十枣汤再服的可行域是什么？",
+    "status": "已证明",
+    "assumptions": [
+      "同一患者、同一服及时间窗。保留下少蕴含已下，序录适用与两项逆向分别开关。"
+    ],
+    "result": "若序录适用，加量要求等价于病未除且初量等于增量。部分记录按同一补全投影。864 种记录和开关均已对照。",
+    "proofs": [
+      "double_iff",
+      "amount_fibre",
+      "partial_iff",
+      "governed_domain"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5",
+      "BC000.12"
+    ],
+    "limits": [
+      "不含序录第二次不去及后续病程。"
+    ],
+    "sources": [
+      "《註解傷寒論》太阳篇第152条对读“若下少病不除者”，康平与玉函异文见 formal/tools/global_books/sh_causes.py 第238至240行。"
+    ]
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "两例能各选一种十枣汤释读，是否必有共同释读？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "两例均已下未除且非下少，序录适用，并加伤寒分支必要条件。一例初量等于增量，另一例不等。"
+    ],
+    "result": "前例只容下后，后例只容下少。任意一批此类输入共读恰须量是否相等的真值一致。",
+    "proofs": [
+      "reading_forced",
+      "no_casewise",
+      "common_reading"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5",
+      "BC000.12"
+    ],
+    "limits": [
+      "未证明伤寒分支是必要条件，也未判强人量与半钱实物关系。"
+    ],
+    "sources": [
+      "《註解傷寒論》太阳篇第152条对读“若下少病不除者”，康平与玉函异文见 formal/tools/global_books/sh_causes.py 第238至240行。"
+    ]
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "吴氏桂枝汤的服法回指可否无条件包括不汗更服？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同次初服后明记不汗、恶寒已解、止余温病。以桂枝再服为辛温且禁令及于同一决定。"
+    ],
+    "result": "煎服比例与两书初服停止条件可保留。加入无例外的不汗续服则矛盾。缩小回指、改换决定或汗未记时有相容见证。",
+    "proofs": [
+      "cinnamon_sources",
+      "sweat_identity",
+      "cinnamon_iff",
+      "cinnamon_domain",
+      "warm_release"
+    ],
+    "local": [
+      "SH05B.4",
+      "JG17B.17",
+      "WB01A.13",
+      "WB01A.16",
+      "WB01B.1",
+      "WB01B.2"
+    ],
+    "limits": [
+      "按语与正文分列。未判断实际发生率或古人是否主张续服无例外。"
+    ],
+    "sources": []
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "保留右四味时，禁配对应怎样限制甘遂半夏汤和蜜的异读？",
+    "status": "已证明",
+    "assumptions": [
+      "本方按最终许可，甘草的炙品和甘遂是否承接相反禁令各自指定。试比较调和汁用蜜与炼蜜的计数。"
+    ],
+    "result": "只计主列必保留甘草，相反两端同时转用则冲突。放开主列而以蜜补位并同计吴氏蜜，只余第十坐标 1。再同计乌梅丸蜜则无解。",
+    "proofs": [
+      "pairAt_iff",
+      "permit_iff",
+      "counted_iff",
+      "binding_iff",
+      "counting_contrast"
+    ],
+    "local": [
+      "JG12A.25",
+      "JG12A.26",
+      "BC000.8",
+      "WB01I.27",
+      "WB01I.29",
+      "WB01I.30",
+      "SH12A.17",
+      "JG19.22"
+    ],
+    "limits": [
+      "以蜜补位仅为反事实。未改底本及已采纳四味读法。"
+    ],
+    "sources": [
+      "梁陶弘景《本草经集注》序录下甘草、海藻条，中医笈成电子本。 https://jicheng.tw/tcm/book/本草經集註/index.html"
+    ]
+  },
+  {
+    "module": "PrescriptionSynthesis",
+    "chapter": "同一制本到同次处置.md",
+    "question": "同时对读两方，保留甘遂同指必须连带转用哪几条限制？",
+    "status": "已证明",
+    "assumptions": [
+      "共同材料指向固定，序录倍之和相反禁配的转用独立给定。两方各自保留证候和剂次。"
+    ],
+    "result": "十枣汤约束初量与增量，甘遂半夏汤约束主列与禁配。两种合并条件的精确交集不要求把两种转用同开同关。",
+    "proofs": [
+      "two_formulas",
+      "two_obstacles"
+    ],
+    "local": [
+      "SH07B.6",
+      "JG12B.5",
+      "BC000.12",
+      "JG12A.25",
+      "JG12A.26",
+      "BC000.8",
+      "WB01I.27",
+      "WB01I.29",
+      "WB01I.30",
+      "SH12A.17",
+      "JG19.22"
+    ],
+    "limits": [
+      "两种转用都需另有根据。未由药名同指推临床适用。"
+    ],
+    "sources": [
+      "梁陶弘景《本草经集注》序录下甘草、海藻条，中医笈成电子本。 https://jicheng.tw/tcm/book/本草經集註/index.html"
+    ]
+  }
+]

@@ -107,6 +107,13 @@ def same_line(p,cases,fs,detail):
     return direct+related
 
 def lookup(doc,args):
+    if getattr(args,"id",None) and args.id.startswith("新题/"):
+        from unified_registry import Registry, display
+        reg=Registry(doc)
+        if args.id not in reg.data:
+            return 0
+        display(reg,args.id,args.detail)
+        return 1
     if (getattr(args,"global_overview",False) or getattr(args,"binding",None)
         or getattr(args,"law",None) is not None or getattr(args,"core",None) is not None
         or getattr(args,"global_case",None) or any(getattr(args,n,None) is not None
@@ -203,7 +210,7 @@ def lookup(doc,args):
         for pair in research["contrasts"]["pairs"]:
             print(pair["negative"],pair["other"],"限定字面相容" if pair["joint_literals"] else "显式条件相斥")
         return len(research["contrasts"]["pairs"])
-    if args.proof and "global" in doc and (args.proof.startswith("MedicalHarness.Global.") or
+    if args.proof and "global" in doc and (args.proof.startswith(("MedicalHarness.Global.","MedicalHarness.Unified.")) or
             args.proof.startswith("MedicalHarness.SemanticAudit.") or args.detail):
         sig=doc["global"]["signatures"].get(args.proof)
         if sig:

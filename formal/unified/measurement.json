@@ -544,5 +544,64 @@
     "limits": [
       "尾数分配无唯一文献依据。"
     ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "厥阴血气的原文与异读.md",
+    "question": "表里经同取或互换，能解释厥阴两说及同表的少阴、太阴吗？",
+    "status": "已证明",
+    "assumptions": [
+      "《太素》两卷多血气依本段杨注作血气俱多。",
+      "比较表里原样传递与血气两项互换，取法每段固定。"
+    ],
+    "result": "《太素》卷十唯一同取，卷十九唯一互换。项目本《五音五味》用少阴定取法即错判厥阴。换胡氏元刻仍有太阴反例，两篇杨注均论手足。",
+    "proofs": [
+      "Channels.original",
+      "Channels.distinguish",
+      "Channels.paired",
+      "Channels.held_out",
+      "Channels.site_fails"
+    ],
+    "local": [
+      "SW21.51",
+      "LS64.23",
+      "LS78.8"
+    ],
+    "sources": [
+      "《太素》卷十《任脉》及卷十九《知形志所宜》杨注 https://jicheng.tw/tcm/book/黃帝內經太素/index.html",
+      "元刻胡氏古林书堂本卷十 https://commons.wikimedia.org/w/index.php?curid=124513143&page=98",
+      "同本卷十二 https://commons.wikimedia.org/w/index.php?curid=124513143&page=118"
+    ],
+    "limits": [
+      "只排除这些释法，未定原作先后。"
+    ]
+  },
+  {
+    "module": "Measurement",
+    "chapter": "厥阴血气的原文与异读.md",
+    "question": "加入平行文后，文段用途和原三篇的最细共同问题还能保留吗？",
+    "status": "已证明",
+    "assumptions": [
+      "按同段有无逐经刺约取二值。",
+      "共同问题只看血气两项，不再读经名、篇名。"
+    ],
+    "result": "文段用途在指定对读中能恢复厥阴，换 CM042 失败。另纳《太素》太阴与《素问》太阴的同答要求，三个已见水平上的共同问题只能取常量。",
+    "proofs": [
+      "Channels.context_iff",
+      "Channels.joint_readout"
+    ],
+    "local": [
+      "SW21.51",
+      "LS64.23",
+      "LS78.8"
+    ],
+    "sources": [
+      "《太素》卷十《任脉》及卷十九《知形志所宜》杨注 https://jicheng.tw/tcm/book/黃帝內經太素/index.html",
+      "文渊阁本《针灸甲乙经》卷一第十六 https://jicheng.tw/tcm/book/針灸甲乙經/index.html",
+      "CM042《针灸甲乙经》同篇 https://jicheng.tw/tcm/book/針灸甲乙經_1/index.html"
+    ],
+    "limits": [
+      "常量结论不限制能看经名的问题。"
+    ]
   }
 ]

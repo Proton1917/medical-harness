@@ -12,7 +12,7 @@ from global_conflicts import legal
 from global_ledger import require
 from global_math import CONFIGS
 from global_solver_trials import _audit
-from unified_case import Corpus, Diagnosis, InputError, SUPPLEMENT, parse, shrink, unique
+from unified_case import CANDIDATES, Corpus, Diagnosis, InputError, SUPPLEMENT, parse, profile, shrink, unique
 from unified_classification import EXTRA, J, LATER_LOW, LATER_MID, MID, mapping
 from unified_clinical_history import ANCHOR, CODES, NEVER, SINGLE, clauses
 from unified_event_clock import CUTOFF, NOW, ONSET, constraints, inventory, span, verify_clock
@@ -65,7 +65,7 @@ def request(data, atoms):
     events, visits = data["events"], {}
     if type(events) is not dict:
         raise InputError("events 须为以事件标识为键的对象")
-    readings = parse({"readings": data.get("readings", ["joint"])}, atoms)["readings"]
+    readings = parse({"readings": data.get("readings", ["joint"])}, atoms, candidate=True)["readings"]
     for v, e in events.items():
         fields(e, {*KEYS, *DATA, "time", "kind"}, [*KEYS, "time"])
         if not all(name(k) for k in (v, *scope(e), e.get("kind", "visit"))):
@@ -306,13 +306,13 @@ def calendar(events, facts, anchors, parts, negative):
 class Solver(Diagnosis):
     def __init__(self, corpus, cfg, reading):
         super().__init__(corpus, cfg, reading)
-        # 与 Classification.extended 的试验位置一致。未引入三条附加规则。
+        # 两个跨诊专用位置接在本读法的词表之后。下焦仅由独立指明的跨诊对应传入。
         self.low = len(self.atoms) + 1
         self.atoms = self.atoms + list(EXTRA)
         n = CONFIGS.index(cfg)
         with redirect_stdout(StringIO()):
-            _, _, indexed = inventory(corpus.g, n, None)
-        self.parts, ordinal = constraints(corpus.g, n, indexed)
+            _, _, indexed = inventory(self.table, n, None)
+        self.parts, ordinal = constraints(self.table, n, indexed)
         self.negative = set()
         for x, (lt, bounds, equal) in self.parts.items():
             if x in ordinal and not lt and len(bounds) == 2 and not equal:
@@ -514,10 +514,18 @@ class Histories:
         self.solvers = {}
 
     def run(self, data):
-        visits, links, readings = request(data, self.corpus.p["atoms"])
+        visits, links, readings = request(data, self.corpus.input_atoms(data))
+        used = {abs(x) for case in visits.values() for key in DATA for x in case[key]}
+        # lower 是各读法各自分配的内部标识，不能把别的词表中的同号整数当作下焦。
+        for row in (data.get("ask", []), *data.get("together", [])):
+            used.update(abs(x) for _, x in row if type(x) is int)
         results = {}
         for r in readings:
-            cfg = "joint" if r == "indication" else r
+            error = self.corpus.key_error(r, used)
+            if error:
+                results[r] = error
+                continue
+            cfg = profile(r)
             meta = self.corpus.g["joint_witness"]["profiles"][cfg]
             if meta["overall"] != "model":
                 results[r] = dict(status="no_common_model", blocked_by=meta["blocked_by"])
@@ -537,6 +545,9 @@ def brief(data):
             core = out["core"]
             data["results"][r] = dict(status="incompatible", reason=out["base"]["reason"],
                 givens=core["full"]["givens"], groups=core["grouped"]["groups"])
+            if r in CANDIDATES:
+                data["results"][r]["trials"] = {key: ref for key, ref in core["grouped"]["origins"].items()
+                                                if ref.get("kind") == "trial"}
     data["format"] = "unified_history/brief"
     return data
 
@@ -576,7 +587,7 @@ def controls(engine):
     for changed in [*(dict(patient["b"], **{k: "另"}) for k in KEYS),
                     visit(1), visit(0), visit(2, kind="sweat")]:
         try:
-            run(dict(patient, b=changed), pulse)
+            engine.run(dict(events=dict(patient, b=changed), links=pulse, readings=["joint", *CANDIDATES]))
         except InputError as e:
             require(e.status == "not_applicable", "错位未判不适用")
         else:
@@ -586,10 +597,11 @@ def controls(engine):
 
     conflict = dict(patient, b=visit(2, 33721, 35943, 3289))
     comparison = engine.run(dict(events=conflict, links=pulse, ask=[["b", 33957]],
-                                 readings=["original", "adopted", "joint", "strict", "indication"]))["results"]
+                                 readings=["original", "adopted", "joint", "strict", "indication", "candidate"]))["results"]
     require(all(comparison[r]["status"] == "incompatible" for r in CONFIGS[:3])
             and comparison["strict"]["status"] == "no_common_model"
-            and comparison["indication"]["feasible"] == ["+"], "读法按诊次漂移")
+            and comparison["indication"]["feasible"] == comparison["candidate"]["feasible"] == ["+"],
+            "读法按诊次漂移")
     core = comparison["joint"]["core"]
     require(len(core["full"]["drops"]) == 5
             and {j for js in core["grouped"]["groups"].values() for j in js} == {25159, 25168, 53688},
@@ -604,6 +616,45 @@ def controls(engine):
     warm = dict(a=visit(0, 52418, 3759), b=visit(1, 50185, 3759), c=visit(2))
     require(run(warm, [["middle", "a", "b"], ["lower", "b", "c"]],
                 [("b", MID), ("c", "lower")])["feasible"] == ["++"], "上中下传变错位")
+    def candidate(events, links=(), ask=(), together=()):
+        return engine.run(dict(events=events, links=list(links), ask=list(ask),
+                               together=list(together), readings=["candidate"]))["results"]["candidate"]
+    rerun = candidate(warm, [["middle", "a", "b"], ["lower", "b", "c"]], [["b", MID], ["c", "lower"]])
+    require(rerun["feasible"] == ["++"] and rerun["lower"] != first["lower"] and
+            (rerun["time_atoms"], rerun["history_atoms"], rerun["negative_time_atoms"]) ==
+            (first["time_atoms"], first["history_atoms"], first["negative_time_atoms"]),
+            "候选新号遮住下焦或改变时间、病史约束")
+    # 阳明温病仅能推出同诊温病和中焦。后诊溢饮不能借用前诊诊断。
+    apart = dict(a=visit(0, 53140), b=visit(1, 3191))
+    later = candidate(apart, ask=[["a", MID], ["b", MID]], together=[[["b", 53140]]])
+    clash = later["together"][0]["result"]
+    require(later["feasible"] == ["++", "+-", "+0"] and clash["status"] == "incompatible"
+            and clash["core"]["full"]["givens"] == [("b", 3191)] and
+            any(row.get("kind") == "trial" for row in clash["core"]["grouped"]["origins"].values()),
+            "异诊诊断串用或同诊试设失去来源")
+    c = engine.corpus.candidate
+    for patient_key in KEYS:
+        separated = dict(conflict, b=dict(conflict["b"], **{patient_key: "另"}))
+        require(candidate(separated, ask=[["b", 35942]])["feasible"] == ["+", "-", "0"],
+                ("异人、异病程或另次发作借得下前脉史", patient_key))
+    gait, flow = (c["slots"][30960, label] for label in ("病人行走", "疟中气行"))
+    test = engine.run(dict(events=dict(a=visit(0, gait), b=visit(1, flow)),
+                           readings=["joint", "candidate"], ask=[["a", 34193], ["b", 34193]]))["results"]
+    require(test["joint"].get("candidate_only") == sorted([gait, flow]) and
+            test["candidate"]["feasible"] == ["++", "+-", "+0"] and
+            candidate(apart, together=[[["b", -30960]]]).get("retired") == [30960],
+            "候选受事与原词未隔离")
+    # 吴鞠通梁案初四明确温热，初六只给该诊温病，不把上次诊断作为本诊观察。
+    from unified_reading_cases import EPIDEMIC
+    require("溫熱自汗，脈浮" in EPIDEMIC[129] and "溫病脈浮自汗" in EPIDEMIC[131],
+            "温疫门梁案所据两诊有变")
+    liang = dict(L129=visit(4, 49219, 3289, 35505), L131=visit(6, 48727, 3289, 35505))
+    bans = engine.run(dict(events=liang, readings=list(CANDIDATES),
+                           ask=[["L129", 33957], ["L131", 33957]],
+                           together=[[["L129", 721], ["L131", 721]]]))["results"]
+    require(bans["candidate"]["feasible"] == ["++"] and bans["scoped"]["feasible"] == ["++", "+-", "+0"]
+            and all(x["together"][0]["result"]["status"] == "model" for x in bans.values()),
+            "梁案两诊误用同一病名或将自汗当主动发汗")
     days = dict(a=visit(10, 5548, 5549), b=visit(11, 5548, 5553), c=visit(12, 5548, 5561))
     require(run(days, ask=[("a", 5547), ("b", 5552), ("c", 5560)])["feasible"] == ["+++"],
             "素问三日没有同解")
@@ -645,13 +696,17 @@ def controls(engine):
                 fixed=len(first["fixed"]), time_atoms=first["time_atoms"], history_atoms=first["history_atoms"],
                 negative_time_atoms=first["negative_time_atoms"], open_pair=expected, aligned=first["feasible"],
                 misaligned=6, conflict_drops=len(core["full"]["drops"]),
-                group_drops=len(core["grouped"]["drop_group"]))
+                group_drops=len(core["grouped"]["drop_group"]),
+                candidate=dict(active_laws=rerun["active_laws"], required_columns=rerun["required_columns"],
+                               aligned=comparison["candidate"]["feasible"], separate_sites=later["feasible"]),
+                scoped=dict(required_columns=bans["scoped"]["required_columns"],
+                            liang_bans=bans["scoped"]["feasible"]))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmd = parser.add_mutually_exclusive_group(required=True)
-    cmd.add_argument("--history", metavar="JSON", help="多诊对象。用 - 从标准输入读取")
+    cmd.add_argument("--history", metavar="JSON", help="多诊对象。readings 默认 joint，可加 candidate、scoped。用 - 从标准输入读取")
     cmd.add_argument("--replay", action="store_true", help="从标准输入读完整结果并逐字段重算")
     cmd.add_argument("--check", action="store_true", help="重放原句、整组答案、时轴、撤项和错位反例")
     parser.add_argument("--brief", action="store_true", help="仅列联合答案或核心障碍，省略证书")

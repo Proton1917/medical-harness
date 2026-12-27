@@ -246,10 +246,8 @@ theorem minimum {d : Data A} (ok : Coherent d) (z : A) (p : I → List A) (h k :
     profile z p d h = profile z p d k ↔ answers z p d h = answers z p d k := by
   constructor
   · intro e
-    have e₁ := congrArg Prod.fst e
-    have e₂ := congrArg (fun t => t.2.1) e
-    have e₃ := congrArg (fun t => t.2.2) e
-    dsimp only [profile] at e₁ e₂ e₃
+    simp only [profile,Prod.mk.injEq] at e
+    obtain ⟨e₁,e₂,e₃⟩ := e
     funext t
     apply propext
     rw [joint ok,joint ok,e₁,e₂,e₃]
@@ -262,15 +260,9 @@ theorem minimum {d : Data A} (ok : Coherent d) (z : A) (p : I → List A) (h k :
 theorem advance (z : A) (p : I → List A) (d : Data A) {h k : List A}
     (e : profile z p d h = profile z p d k) (u : List A) :
     profile z p d (h ++ u) = profile z p d (k ++ u) := by
-  have a := congrArg Prod.fst e
-  have b := congrArg (fun t => t.2.1) e
-  have c := congrArg (fun t => t.2.2) e
-  refine Prod.ext (funext fun i => ?_) (Prod.ext (funext fun v => ?_) (funext fun v => ?_))
-  · change due (p i) (h ++ u) = due (p i) (k ++ u)
-    rw [append,append]
-    exact congrArg (fun j => due j u) (congrFun a i)
-  · simpa only [profile,extend,List.append_assoc] using congrFun b (u ++ v)
-  · simpa only [profile,extend,List.append_assoc] using congrFun c (u ++ v)
+  simp only [profile,Prod.mk.injEq,debt_iff] at e ⊢
+  simp only [hits,extend,funext_iff,List.append_assoc] at e ⊢
+  exact ⟨fun i v => e.1 i (u ++ v),fun v => e.2.1 (u ++ v),fun v => e.2.2 (u ++ v)⟩
 
 open ActionSequence.FirstAct
 
@@ -310,14 +302,12 @@ private theorem state_iff (z : A) (p : I → List A) (d : Data A) (read : A → 
   constructor
   · intro e u
     have same := update _ _ _ _ e u
-    have a := (debt_iff p (h ++ u) (k ++ u)).mp (congrArg (fun s => s.2.1) same)
-    have b := congrArg (fun s => s.2.2.1 []) same
-    have c := congrArg (fun s => s.2.2.2 []) same
-    have f := congrArg Prod.fst same
+    simp only [state,profile,Prod.mk.injEq,debt_iff] at same
+    obtain ⟨f,a,b,c⟩ := same
     refine Prod.ext f (Prod.ext (funext fun i => ?_) (Prod.ext ?_ ?_))
     · simpa only [hits,List.append_nil] using congrFun (congrFun a i) []
-    · simpa only [state,profile,extend,List.append_nil] using b
-    · simpa only [state,profile,extend,List.append_nil] using c
+    · simpa only [extend,List.append_nil] using congrFun b []
+    · simpa only [extend,List.append_nil] using congrFun c []
   · intro e
     refine Prod.ext ?_ (Prod.ext ((debt_iff _ _ _).mpr ?_)
       (Prod.ext (funext fun u => ?_) (funext fun u => ?_)))
@@ -331,33 +321,28 @@ theorem branch_exact (z : A) (p : I → List A) (d : Data A) (read : A → Optio
     (h k : List A) :
     state z p d read h = state z p d read k ↔ (branching (machine z p d read)).r h k := by
   let M := machine z p d read
+  have atEndOf (x u : List A) (v) : endpoint M x u v ↔ view M (x ++ u) = v := by
+    induction u generalizing x with
+    | nil => rw [endpoint_nil,List.append_nil]
+    | cons a u ih =>
+      rw [endpoint_cons]
+      change (∃ y, y = x ++ [a] ∧ endpoint M y u v) ↔ _
+      rw [exists_eq_left,ih,List.append_assoc,List.singleton_append]
+  rw [state_iff]
   constructor
   · intro e
-    refine code_criterion M (state z p d read) ?_ _ _ e
-    constructor
-    · intro x y eq
-      have now := (state_iff _ _ _ _ _ _).mp eq []
-      simp only [List.append_nil] at now
-      refine Prod.ext now (Prod.ext rfl ?_)
-      funext a
-      apply propext
-      exact ⟨fun _ => ⟨_,rfl⟩,fun _ => ⟨_,rfl⟩⟩
-    · rintro x y eq a _ rfl
-      exact ⟨_,rfl,update _ _ _ _ eq [a]⟩
-    · rintro y x eq a _ rfl
-      exact ⟨_,rfl,update _ _ _ _ eq [a]⟩
-  · intro b
-    apply (state_iff _ _ _ _ _ _).mpr
-    intro u
-    induction u generalizing h k with
-    | nil =>
-      simp only [List.append_nil]
-      exact congrArg Prod.fst ((greatest M).same b)
-    | cons a u ih =>
-      obtain ⟨_,step,after⟩ := (greatest M).forth b (a := a) (x' := h ++ [a]) rfl
-      change _ = k ++ [a] at step
-      rw [step] at after
-      simpa only [List.append_assoc,List.singleton_append] using ih _ _ after
+    refine code_criterion M (endpoint M) (deterministic M
+      (by rintro _ _ _ _ rfl rfl; rfl)) h k ?_
+    funext u v
+    have same : view M (h ++ u) = view M (k ++ u) :=
+      Prod.ext (e u) (Prod.ext rfl (funext fun _ =>
+        propext ⟨fun _ => ⟨_,rfl⟩,fun _ => ⟨_,rfl⟩⟩))
+    rw [propext (atEndOf h u v),propext (atEndOf k u v),same]
+  · intro b u
+    have e := end_of_linear ((greatest M).trace b)
+    have hit := (atEndOf k u _).mpr rfl
+    rw [← e] at hit
+    exact congrArg Prod.fst ((atEndOf h u _).mp hit)
 
 theorem branch_answers {d : Data A} (ok : Coherent d) (z : A) (p : I → List A)
     (read : A → Option Bool) (h k : List A) :
@@ -580,24 +565,15 @@ def accepts (r : Moves A) (x : Mark A) (l : List (Card A)) :=
 theorem simulation {p : A} {keep : A → Prop} {x y : Mark A} {l : List (Card A)}
     (e : earlier x y) (a : accepts (step p keep) y l) : accepts (quick p keep) x l := by
   obtain ⟨z,t⟩ := a
-  induction l generalizing x y with
-  | nil => exact ⟨x,rfl⟩
-  | cons v l ih =>
-    obtain ⟨u,s,w⟩ := t
-    obtain ⟨k,h,b⟩ := follow e s
-    obtain ⟨r,hr⟩ := ih b w
-    exact ⟨r,k,h,hr⟩
+  exact (lift_walk (R := fun y x => earlier x y) (s := quick p keep)
+    (fun _ _ h _ _ => follow h) e t).imp fun _ k => k.1
 
 theorem compress (p : A) (keep : A → Prop) (x : Mark A) (l : List (Card A)) :
     accepts (step p keep) x l ↔ accepts (quick p keep) x l := by
   refine ⟨simulation ⟨Nat.le_refl _,Nat.le_refl _,fun _ => id⟩,?_⟩
   rintro ⟨y,h⟩
-  refine ⟨y,?_⟩
-  induction l generalizing x with
-  | nil => exact h
-  | cons v l ih =>
-    obtain ⟨u,s,t⟩ := h
-    exact ⟨u,sound s,ih _ t⟩
+  exact (lift_walk (R := Eq) (s := step p keep)
+    (by rintro _ _ rfl _ _ t; exact ⟨_,sound t,rfl⟩) rfl h).imp fun _ k => k.1
 
 theorem trim (p : A) (keep : A → Prop) (S F : Mark A → Prop)
     (inside : ∀ x, F x → S x)
@@ -719,13 +695,11 @@ theorem minimal (move : S → B → Option S) (code : S → C)
       | some u =>
         simp [other] at eq
         exact ⟨u,other,ih _ _ eq k⟩
-  constructor
-  · exact fun h l => ⟨keep _ _ h l,keep _ _ h.symm l⟩
-  · intro same
-    apply Classical.byContradiction
-    intro ne
-    obtain ⟨l,k⟩ := distinguish s t ne
-    exact k (same l)
+  have read := Core.separates (fun _ => True) (fun _ => ()) code
+    (fun l x => run move x l) (fun _ => True)
+  simp only [Core.Determines,true_implies,Prod.mk.injEq,eq_self,true_and,
+    funext_iff,Subtype.forall,ne_eq,eq_iff_iff] at read
+  exact ⟨fun h l => ⟨keep _ _ h l,keep _ _ h.symm l⟩,read.mpr distinguish s t⟩
 
 end Machine
 

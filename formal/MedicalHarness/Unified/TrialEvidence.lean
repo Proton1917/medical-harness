@@ -216,16 +216,22 @@ theorem cell_attains :
 
 /-! ## 同一证层内没有比较过的活性方 -/
 
+abbrev SplitColumn (a b z : Int) :=
+  ∃ i j : Int, 0 ≤ i ∧ i ≤ a ∧ 0 ≤ j ∧ j ≤ b ∧ i+j = z
+
 /-- 未试用某个固定方的两个层。每层人数非负，整数结局总数可任意拆回。
     不同方的反事实结果暂不附加相互约束。 -/
 theorem split_column {a b z : Int} (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    (∃ i j : Int, 0 ≤ i ∧ i ≤ a ∧ 0 ≤ j ∧ j ≤ b ∧ i+j = z) ↔
-    0 ≤ z ∧ z ≤ a+b := by
+    SplitColumn a b z ↔ 0 ≤ z ∧ z ≤ a+b := by
+  -- 从第二层全失败起算，增加第一层失败数，扣除第二层未失败数。
+  have net := Validation.correction b a.toNat b.toNat (a+b).toNat z
+  simp only [Prod.exists] at net
   constructor
   · rintro ⟨i,j,h⟩
     omega
   · intro h
-    exact ⟨min a z, z - min a z, by omega⟩
+    obtain ⟨i,j,g⟩ := net.mp (by omega)
+    exact ⟨i,b-j,by omega⟩
 
 /-- 三层人数 n₁、n₂、n₃。按证使用各方的总失败数为 r。
     固定方在本层分别沿用 a、b、c，其余两层合计各有 x、y、z 次失败。
@@ -233,7 +239,7 @@ theorem split_column {a b z : Int} (ha : 0 ≤ a) (hb : 0 ≤ b) :
 def Gain (n₁ n₂ n₃ r g : Int) (w : Bool) :=
   ∃ a b c x y z : Int,
     a+b+c = r ∧ 0 ≤ a ∧ a ≤ n₁ ∧ 0 ≤ b ∧ b ≤ n₂ ∧ 0 ≤ c ∧ c ≤ n₃ ∧
-    0 ≤ x ∧ x ≤ n₂+n₃ ∧ 0 ≤ y ∧ y ≤ n₁+n₃ ∧ 0 ≤ z ∧ z ≤ n₁+n₂ ∧
+    SplitColumn n₂ n₃ x ∧ SplitColumn n₁ n₃ y ∧ SplitColumn n₁ n₂ z ∧
     (w = true → r ≤ a+x ∧ r ≤ b+y ∧ r ≤ c+z) ∧
     min (a+x) (min (b+y) (c+z)) - r = g
 
@@ -241,6 +247,10 @@ theorem gain_iff (n₁ n₂ n₃ r g : Int) (w : Bool)
     (hr : 0 ≤ r) (ha : r ≤ n₁) (hc : r ≤ n₃)
     (hab : r+n₁ ≤ n₂) (hcb : r+n₃ ≤ n₂) :
     Gain n₁ n₂ n₃ r g w ↔ (if w then 0 else -r) ≤ g ∧ g ≤ n₁+n₃ := by
+  have h₁ : 0 ≤ n₁ := by omega
+  have h₂ : 0 ≤ n₂ := by omega
+  have h₃ : 0 ≤ n₃ := by omega
+  simp only [Gain, split_column h₂ h₃, split_column h₁ h₃, split_column h₁ h₂]
   constructor
   · rintro ⟨a,b,c,x,y,z,h⟩
     cases w <;> simp at h ⊢ <;> omega
@@ -262,11 +272,9 @@ def Complete (a b ma mb d : Int) :=
 
 theorem complete_iff {a b ma mb d : Int} (ha : 0 ≤ ma) (hb : 0 ≤ mb) :
     Complete a b ma mb d ↔ a-b-mb ≤ d ∧ d ≤ a-b+ma := by
-  constructor
-  · rintro ⟨x,y,h⟩
-    omega
-  · intro h
-    exact ⟨max 0 (d-a+b), max 0 (a-b-d), by omega⟩
+  rw [show (a-b-mb ≤ d ∧ d ≤ a-b+ma) ↔
+    (0 ≤ d-a+b+mb ∧ d-a+b+mb ≤ ma+mb) by omega, ← split_column ha hb]
+  constructor <;> rintro ⟨x,y,h⟩ <;> exact ⟨x,mb-y,by omega⟩
 
 theorem pilot (d : Int) : Complete 13 10 2 1 d ↔ 2 ≤ d ∧ d ≤ 5 :=
   complete_iff (by decide) (by decide)
@@ -304,11 +312,15 @@ theorem residual_range {x y z u : Int} :
 
 theorem sign_switch {x y z u : Int} (h : Shared x y z u) :
     (0 < interaction x y z u ↔ 45 ≤ y) ∧ (interaction x y z u < 0 ↔ y ≤ 44) := by
+  obtain ⟨k,_,_,rfl,rfl,rfl,rfl⟩ := residual_range.mp h
   unfold interaction
   omega
 
 theorem opposing_tables :
     Shared 65 44 79 56 ∧ Shared 64 45 80 55 ∧
-    interaction 65 44 79 56 < 0 ∧ 0 < interaction 64 45 80 55 := by decide
+    interaction 65 44 79 56 < 0 ∧ 0 < interaction 64 45 80 55 := by
+  have l : Shared 65 44 79 56 := residual_range.mpr ⟨13, by decide⟩
+  have r : Shared 64 45 80 55 := residual_range.mpr ⟨14, by decide⟩
+  exact ⟨l,r,(sign_switch l).2.mpr (by decide),(sign_switch r).1.mpr (by decide)⟩
 
 end MedicalHarness.Unified.TrialEvidence

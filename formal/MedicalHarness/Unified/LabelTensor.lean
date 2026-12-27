@@ -1,4 +1,5 @@
-import Std
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Irredundance
 
 /-! 医学输入与支持的对应由 unified_labels.py 复算。这里证明可能答案的
     联合表示、各家共同可读的量及所需的同步规模。 -/
@@ -47,19 +48,26 @@ theorem all_digits (a d z : Bool) :
 /-- 日期记录即使完全相同，J 仍有两个自由坐标。 -/
 theorem observations_short (d : Bool) (a z x y : Bool) :
     decode a d z = decode x d y ↔ a = x ∧ z = y := by
-  cases d <;> simp [decode]
+  refine ⟨fun e => ?_,by rintro ⟨rfl,rfl⟩; rfl⟩
+  have back := (all_digits a d z).2
+  rw [e] at back
+  have eq := Prod.mk.inj (back.symm.trans (all_digits x d y).2)
+  exact ⟨eq.1,(Prod.mk.inj eq.2).2⟩
 
 /-- 第二诊尝试用一个布尔值概括整诊，允许任意函数。其余诊次即使完整保留也会碰撞。 -/
 theorem one_bit_short (code : Bool → Bool → Bool) :
     ∃ b d u v, path false b true d ∧ path false u true v ∧
       (b,d) ≠ (u,v) ∧ code b d = code u v := by
-  by_cases p : code true false = code true true
-  · exact ⟨true,false,true,true,rfl,rfl,by decide,p⟩
-  by_cases q : code false true = code true false
-  · exact ⟨false,true,true,false,rfl,rfl,by decide,q⟩
-  refine ⟨false,true,true,true,rfl,rfl,by decide,?_⟩
-  cases e : code true false <;> cases f : code true true <;>
-    cases g : code false true <;> simp_all
+  let rows := [(true,false),(true,true),(false,true)]
+  have legal : ∀ r ∈ rows, path false r.1 true r.2 := by simp [rows,path]
+  apply Classical.byContradiction
+  intro no
+  have bound := Irredundance.count (xs := rows) (ys := [true,false]) (by unfold rows; decide)
+    (fun r b => code r.1 r.2 = b)
+    (fun r _ => ⟨code r.1 r.2,by cases code r.1 r.2 <;> simp,rfl⟩)
+    (fun r hr s hs _ e d => Classical.byContradiction fun ne =>
+      no ⟨_,_,_,_,legal r hr,legal s hs,ne,e.trans d.symm⟩)
+  exact (by decide : ¬3 ≤ 2) bound
 
 /-- 三值足够保留第二诊。-/
 def second (b d : Bool) : Fin 3 := if d then (if b then 2 else 1) else 0
@@ -100,22 +108,18 @@ theorem minimum_shared (group : R → G) (used : ∀ g, ∃ r, group r = g)
   let one (f : G → I) (i : I) (r : R) := f (group r) = i
   have existsBox (f : G → I) : ∃ k, ∀ i, box k i (one f i) :=
     (exactBox _).mp ⟨f,fun _ => rfl⟩
-  let save := fun f => Classical.choose (existsBox f)
-  have keep (f : G → I) := Classical.choose_spec (existsBox f)
-  refine ⟨save,?_⟩
-  intro f g same
+  suffices apart : ∀ f g k, (∀ i, box k i (one f i)) → (∀ i, box k i (one g i)) → f = g by
+    obtain ⟨save,inj,_⟩ := Core.matching (fun f k => ∀ i, box k i (one f i)) existsBox apart
+    exact ⟨save,fun _ _ e => inj e⟩
+  intro f g k hf hg
   funext v
   obtain ⟨r,rfl⟩ := used v
   let z := fun i => if f (group r) = i then one g i else one f i
-  have valid : linked group z := by
-    apply (exactBox _).mpr
-    refine ⟨save f,fun i => ?_⟩
+  obtain ⟨day,hit⟩ := (exactBox z).mpr ⟨k,fun i => by
     unfold z
     split
-    · rw [same]
-      exact keep g i
-    · exact keep f i
-  obtain ⟨day,hit⟩ := valid
+    · exact hg i
+    · exact hf i⟩
   have atR := hit r
   unfold z at atR
   split at atR

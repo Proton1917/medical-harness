@@ -1,4 +1,5 @@
 import MedicalHarness.Global.PulseRegions
+import MedicalHarness.Unified.Core
 
 /-! 固定同一取脉点与本次处置。开放论域的每一点投到原有十一项的真假型。
     只压缩按型提问的部分，不对人数、时序或诊位作商。 -/
@@ -149,32 +150,50 @@ theorem exact_support : Fits k s m ↔ feasible k s (support m) := by
     obtain ⟨x,hx⟩ := witness _ (.inr (.inr ⟨j,v,h,n,rfl⟩))
     exact hx (all x)
 
+/- 同一投影同时传递可能与必然。观察域随模型变动，未固定为有限域。 -/
+private theorem support_projection (k : Context) (s : Signs) :
+    ExactProjection (feasible k s) (fun m : Σ X : Type, Reading X => Fits k s m.2)
+      (fun m => support m.2) :=
+  Core.projection _ _ _ (fun _ h => exact_support.mp h) fun t h =>
+    ⟨⟨_,realize t⟩,exact_support.mpr (by rwa [support_realize]),support_realize t⟩
+
 /-- 对整组答案量化。Q 可以检查多个见证间任意的真假依赖，但只能读出已实现的型。 -/
 theorem joint_answers (k : Context) (s : Signs) (Q : Zone → Prop) :
     (∃ (X : Type) (r : Reading X), Fits k s r ∧ Q (support r)) ↔
     ∃ t, feasible k s t ∧ Q t := by
-  constructor
-  · exact fun ⟨_,_,h,q⟩ => ⟨_,exact_support.mp h,q⟩
-  · rintro ⟨t,h,q⟩
-    exact ⟨_,realize t,exact_support.mpr (by rwa [support_realize]),by rwa [support_realize]⟩
+  have move := projection_reachable (support_projection k s) Q
+  refine ⟨fun ⟨X,r,h,q⟩ => move.mpr ⟨⟨X,r⟩,h,q⟩,fun ok => ?_⟩
+  obtain ⟨⟨X,r⟩,h,q⟩ := move.mp ok
+  exact ⟨X,r,h,q⟩
 
 def Live (k : Context) (s : Signs) := ∃ (X : Type) (r : Reading X), Fits k s r
 
 theorem live_iff : Live k s ↔ ∀ w, needs k s w → Overlap (allowed k s) w := by
+  have possible := joint_answers k s (fun _ => True)
+  simp only [and_true] at possible
+  unfold Live
+  rw [possible]
   constructor
-  · rintro ⟨_,_,fit⟩ w hw
-    obtain ⟨sub,req⟩ := exact_support.mp fit
+  · rintro ⟨_,sub,req⟩ w hw
     obtain ⟨z,h,p⟩ := req w hw
     exact ⟨z,sub z h,p⟩
-  · intro req
-    refine ⟨_,realize (allowed k s),exact_support.mpr ?_⟩
-    rw [support_realize]
-    exact ⟨fun _ => id, req⟩
+  · exact fun req => ⟨_,fun _ => id,req⟩
+
+private theorem all_supports (k : Context) (s : Signs) (Q : Zone → Prop) :
+    (∀ (X : Type) (r : Reading X), Fits k s r → Q (support r)) ↔
+      ∀ t, feasible k s t → Q t := by
+  have move := Core.forall_iff (support_projection k s) Q
+  exact ⟨fun h => move.mpr (fun m => h m.1 m.2),fun h X r => move.mp h ⟨X,r⟩⟩
 
 /-- 必然有例当且仅当至少一项非空要求的所有可用见证都落在查询区内。 -/
 theorem forced_example (live : Live k s) (q : Zone) :
     (∀ (X : Type) (r : Reading X), Fits k s r → ∃ x, q (point r x)) ↔
     ∃ w, needs k s w ∧ Overlap (allowed k s) w ∧ Included (Intersect (allowed k s) w) q := by
+  have move := all_supports k s (fun t => Overlap t q)
+  have hits (X : Type) (r : Reading X) : Overlap (support r) q ↔ ∃ x, q (point r x) :=
+    ⟨fun ⟨_,⟨x,rfl⟩,h⟩ => ⟨x,h⟩,fun ⟨x,h⟩ => ⟨_,⟨x,rfl⟩,h⟩⟩
+  simp only [hits] at move
+  rw [move]
   constructor
   · intro force
     let t := fun z => allowed k s z ∧ ¬q z
@@ -186,23 +205,22 @@ theorem forced_example (live : Live k s) (q : Zone) :
       intro missing
       exact n ⟨w,hw,live_iff.mp live w hw,fun z h => Classical.byContradiction fun no =>
         missing ⟨z,⟨h.1,no⟩,h.2⟩⟩
-    obtain ⟨x,hx⟩ := force _ (realize t) (exact_support.mpr (by rwa [support_realize]))
-    rw [realize, point_restore] at hx
-    exact x.property.2 hx
-  · rintro ⟨w,hw,_,sub⟩ _ _ fit
-    obtain ⟨a,r⟩ := exact_support.mp fit
-    obtain ⟨_,⟨x,rfl⟩,p⟩ := r w hw
-    exact ⟨x,sub _ ⟨a _ ⟨x,rfl⟩,p⟩⟩
+    obtain ⟨_,hx,p⟩ := force t ok
+    exact hx.2 p
+  · rintro ⟨w,hw,_,sub⟩ _ ⟨a,r⟩
+    obtain ⟨z,hz,p⟩ := r w hw
+    exact ⟨z,hz,sub _ ⟨a _ hz,p⟩⟩
 
 theorem forced_every (live : Live k s) (q : Zone) :
     (∀ (X : Type) (r : Reading X), Fits k s r → ∀ x, q (point r x)) ↔
     Included (allowed k s) q := by
-  constructor
-  · intro force z hz
-    have ok : feasible k s (allowed k s) := ⟨fun _ => id,live_iff.mp live⟩
-    have h := force _ (realize _) (exact_support.mpr (by rwa [support_realize])) ⟨z,hz⟩
-    rwa [realize, point_restore] at h
-  · exact fun sub _ _ fit x => sub _ ((exact_support.mp fit).1 _ ⟨x,rfl⟩)
+  have move := all_supports k s (fun t => Included t q)
+  have all (X : Type) (r : Reading X) : Included (support r) q ↔ ∀ x, q (point r x) :=
+    ⟨fun h x => h _ ⟨x,rfl⟩,fun h _ ⟨x,e⟩ => e ▸ h x⟩
+  simp only [all] at move
+  rw [move]
+  exact ⟨fun force => force _ ⟨fun _ => id,live_iff.mp live⟩,
+    fun h _ ok => included_trans ok.1 h⟩
 
 
 /-- 只给正向分解时，两个脉名兼见强制三特征兼见。逆推只需要在三者同见处补足。 -/
@@ -253,12 +271,8 @@ theorem bridge_iff (m : Reading Ω) :
 theorem extension_iff (m : Reading Ω) :
     (∃ u : Region Ω, Rules {m with indication := u, permission := u}) ↔
     Disjoint m.d m.ban ∧ Disjoint m.e m.ban := by
-  constructor
-  · rintro ⟨u,h⟩
-    exact ⟨fun x d n => h.2.2 x n (h.1 x d),fun x e n => h.2.2 x n (h.2.1 x e)⟩
-  · rintro ⟨d,e⟩
-    exact ⟨fun x => m.d x ∨ m.e x,fun _ => Or.inl,fun _ => Or.inr,
-      fun x n r => r.elim (fun a => d x a n) (fun a => e x a n)⟩
+  simpa [Rules,Included,Disjoint,or_imp,forall_and,and_assoc] using
+    Core.signed (fun x => m.d x ∨ m.e x) m.ban id
 
 
 /-- 第49条的复诊例须有本病程较早的浮数以及中间的下法，禁令只落在复诊。
@@ -288,14 +302,8 @@ theorem five_clauses (m : Reading Event) (scope chi dry : Region Event)
     ¬∃ x, scope x ∧ (m.a x ∨ (m.floating x ∧ m.rapid x)) ∧
       (Post time initial purge heavy palpitation x ∨ (m.c x ∧ chi x) ∨ dry x) := by
   rw [bridge_iff,extension_iff]
-  unfold Disjoint
-  constructor
-  · rintro ⟨u,v⟩ ⟨x,k,(a|fn),b⟩
-    · exact u x ((d x).mpr ⟨k,a⟩) ((ban x).mpr b)
-    · exact v x ((e x).mpr ⟨k,fn⟩) ((ban x).mpr b)
-  · intro no
-    exact ⟨fun x a b => no ⟨x,((d x).mp a).1,.inl ((d x).mp a).2,(ban x).mp b⟩,
-      fun x fn b => no ⟨x,((e x).mp fn).1,.inr ((e x).mp fn).2,(ban x).mp b⟩⟩
+  simp only [Disjoint,d,e,ban,not_exists,not_and]
+  grind
 
 /-- 一次复诊中按两维特征解第52条，按原称解第51条。
     已知禁令和范围，新增证据中恰有 A、F与N 两种极小充分集。
@@ -319,22 +327,10 @@ def impose (s : Signs) (j : Fin 8) (v : Bool) : Signs :=
 theorem forced_law (k : Context) (s : Signs) (j : Fin 8) (v : Bool) :
     (Live k s ∧ ∀ (X : Type) (r : Reading X), Fits k s r → (law r j ↔ v = true)) ↔
     (Live k s ∧ ¬ Live k (impose s j (!v))) := by
-  apply and_congr_right
-  intro _
-  constructor
-  · rintro force ⟨X,r,h⟩
-    obtain ⟨a,b,c,d,e,w⟩ := h
-    have pos := force X r ⟨a,b,c,d,e,fun _ _ hh => w _ _ (.inl hh)⟩
-    have neg := w j (!v) (.inr ⟨rfl,rfl⟩)
-    cases v <;> simp at pos neg <;> contradiction
-  · rintro no X r ⟨a,b,c,d,e,w⟩
-    apply Classical.byContradiction
-    intro n
-    apply no
-    refine ⟨X,r,a,b,c,d,e,?_⟩
-    rintro x y (h | ⟨rfl,rfl⟩)
-    · exact w x y h
-    · cases v <;> simpa using n
+  have opposite {X : Type} (r : Reading X) :
+      Fits k (impose s j (!v)) r ↔ Fits k s r ∧ ¬(law r j ↔ v = true) := by
+    cases v <;> simp [Fits,impose,or_imp,forall_and,and_assoc]
+  simp [Live,opposite]
 
 /-- 固定阳明、H3、H4 及浮紧的正向分解。只补给三项特征中的肯定观察。
     三项全有恰是强制触发“排浮紧”而不能触发“排紧”的最小条件。 -/
@@ -351,11 +347,6 @@ theorem least_contrast (givenF givenN givenT : Prop) :
   · rintro ⟨a,d,e⟩ _ _ _ _ _ f n t apart split _
     exact ⟨⟨f a,apart (split.mpr ⟨f a,n d⟩)⟩,fun k => k.2 (t e)⟩
 
-end MedicalHarness.Unified.Pulse
-
-namespace MedicalHarness.Unified.Pulse
-open Global Global.PulseRegions Global.Interpretation.Regions
-
 /-- W 是同一公共参数下允许的全表局部赋值类型。每一项非空要求还可指定
     该列的其它实参。允许复制列，不在这里引入跨列计数或互斥。 -/
 def project {W J : Type} (k : Context) (read : W → Cell) (cases : J → W → Prop) :
@@ -365,21 +356,22 @@ def project {W J : Type} (k : Context) (read : W → Cell) (cases : J → W → 
 
 /-- 全表赋值可投影到同一组十一列答案。反向取所有落在选定型集的全表赋值，
     因而各项指定病例能有自己的见证，无须误认相同型必为同一个人。 -/
-theorem joint_lift {W J : Type} (k : Context) (s : Signs) (read : W → Cell)
-    (cases : J → W → Prop) (Q : Zone → Prop) :
-    (∃ (X : Type) (f : X → W), Fits k s (restore (read ∘ f)) ∧
-      (∀ j, ∃ x, cases j (f x)) ∧ Q (support (restore (read ∘ f)))) ↔
-    ∃ t, feasible (project k read cases) s t ∧ Q t := by
-  constructor
-  · rintro ⟨X,f,fit,rows,ans⟩
+theorem table_projection {W J : Type} (k : Context) (s : Signs) (read : W → Cell)
+    (cases : J → W → Prop) :
+    ExactProjection (feasible (project k read cases) s)
+      (fun a : Σ X : Type, X → W => Fits k s (restore (read ∘ a.2)) ∧
+        ∀ j, ∃ x, cases j (a.2 x))
+      (fun a => support (restore (read ∘ a.2))) := by
+  apply Core.projection
+  · rintro ⟨X,f⟩ ⟨fit,rows⟩
     obtain ⟨a,b,c,d,e,h⟩ := fit
-    refine ⟨_,exact_support.mp ⟨a,b,c,?_,?_,h⟩,ans⟩
+    refine exact_support.mp ⟨a,b,c,?_,?_,h⟩
     · exact fun x => ⟨d x, f x, (point_restore (read ∘ f) x).symm⟩
     · rintro q (hq|⟨j,rfl⟩)
       · exact e q hq
       · obtain ⟨x,hx⟩ := rows j
         exact ⟨x,f x,hx,(point_restore (read ∘ f) x).symm⟩
-  · rintro ⟨t,⟨sub,req⟩,ans⟩
+  · rintro t ⟨sub,req⟩
     let X := {w : W // t (read w)}
     let f : X → W := Subtype.val
     have image : support (restore (read ∘ f)) = t := by
@@ -391,7 +383,7 @@ theorem joint_lift {W J : Type} (k : Context) (s : Signs) (read : W → Cell)
       · intro hz
         obtain ⟨w,rfl⟩ := (sub z hz).2.2.2.2.1.2
         exact ⟨⟨w,hz⟩,rfl⟩
-    refine ⟨X,f,exact_support.mpr ?_,?_,by rwa [image]⟩
+    refine ⟨⟨X,f⟩,⟨exact_support.mpr ?_,?_⟩,image⟩
     · rw [image]
       constructor
       · intro z hz
@@ -404,6 +396,16 @@ theorem joint_lift {W J : Type} (k : Context) (s : Signs) (read : W → Cell)
     · intro j
       obtain ⟨_,hz,w,hw,rfl⟩ := req _ (.inr (.inl (.inr ⟨j,rfl⟩)))
       exact ⟨⟨w,hz⟩,hw⟩
+
+theorem joint_lift {W J : Type} (k : Context) (s : Signs) (read : W → Cell)
+    (cases : J → W → Prop) (Q : Zone → Prop) :
+    (∃ (X : Type) (f : X → W), Fits k s (restore (read ∘ f)) ∧
+      (∀ j, ∃ x, cases j (f x)) ∧ Q (support (restore (read ∘ f)))) ↔
+    ∃ t, feasible (project k read cases) s t ∧ Q t := by
+  have move := projection_reachable (table_projection k s read cases) Q
+  refine ⟨fun ⟨X,f,h,n,q⟩ => move.mpr ⟨⟨X,f⟩,⟨h,n⟩,q⟩,fun ok => ?_⟩
+  obtain ⟨⟨X,f⟩,⟨h,n⟩,q⟩ := move.mp ok
+  exact ⟨X,f,h,n,q⟩
 
 /-- 金鉴条件只用到无汗这一项，已足以让第221条规定例强制 H7。
     明示无汗与汗出互斥，并未假设二者穷尽全部记录。 -/

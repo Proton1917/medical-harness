@@ -103,7 +103,7 @@ def projection(g, pair, direct, active, required, fixed, shared, qualifier=7):
     extra["dropSweat"] = extra["11669"] - {ids["observed","perspiration"]}
     extra["221dry"] = extra["11669"] | extra["dry"]
     check(all(ids["observed", "表实"] != p["laws"][j][1] for j in active), "表实出现额外来源")
-    # 每一点按所有与本次条件相符的完整型补全。表实是本轮新增的条件，K 未定可取两侧。
+    # 每一点按所有与本次条件相符的完整型补全。表实作额外条件，K 未定可取两侧。
     signature = (mode, second, 0, True, "none", False)
     universe, _ = u.background(signature)
     inputs, lookup = [], {}

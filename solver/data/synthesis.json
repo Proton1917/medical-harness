@@ -1,0 +1,22 @@
+{
+  "display_limit": 128,
+  "allow_trials": [],
+  "avoid_positive_toxicity": true,
+  "hold_screened_pairs": true,
+  "properties": ["flavour","nature"],
+  "compare_fields": ["effect","indication"],
+  "similarity": {
+    "nature": {
+      "热": ["温"],
+      "寒": ["微寒","小寒"],
+      "温": ["微温"]
+    }
+  },
+  "weakening": "允许把指定性的一档邻称另作试组。未命中原要求，保留相差的性与原分项。",
+  "analogy": "原位不能入选时，比同一主体明载的全部性与味，在这些条件相同的候选中保留共同主治和功效集合不被严格包含者。原来的主治和功效仍待证。",
+  "conflict_sets": [["@mild","@severe"]],
+  "open": ["药物基原、实际制品与本草受事的对应","同用时作用能否并存","药量、比例、制备、服法和复察","过敏、并用药物与累计暴露"],
+  "direct": "逐项原据",
+  "variant": "附加对应",
+  "loose": "近性试组"
+}

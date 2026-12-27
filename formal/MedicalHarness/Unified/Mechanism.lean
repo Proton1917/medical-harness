@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.LS71
 import MedicalHarness.Studies.LSMore
 import MedicalHarness.Studies.NJ53
@@ -171,6 +172,23 @@ theorem trajectory_iff (d : Site) (x : Signal) (h : Nat → Signal) :
   · rintro rfl
     exact ⟨rfl,fun n i => step d i x n⟩
 
+/-- 每一步只取一个初值。源位按五取余，翻转另按二取余，适用于任意步数。 -/
+theorem flow_at (d : Site) (x : Signal) (n : Nat) (i : Site) :
+    flow d x n i = (x (i - d * Fin.ofNat 5 n) ^^ (n % 2 == 1)) := by
+  induction n generalizing i with
+  | zero =>
+    change x i = (x (i - d * 0) ^^ false)
+    rw [Bool.xor_false]
+    exact congrArg x ((by decide : ∀ i d : Site, i = i - d * 0) i d)
+  | succ n ih =>
+    have turn : Fin.ofNat 5 (n+1) = Fin.ofNat 5 n + 1 := (Fin.ofNat_add n (1 : Site)).symm
+    have back : ∀ i d t : Site, i - d*(t+1) = threat d i - d*t := by decide
+    have flip : ((n+1)%2 == 1) = !(n%2 == 1) := by
+      apply Bool.eq_iff_iff.mpr
+      simp
+      omega
+    simp only [flow,ih,turn,back,flip,Bool.xor_not]
+
 theorem after_five (d : Site) (x : Signal) (n : Nat) (i : Site) :
     flow d x (n+5) i = !(flow d x n i) := by
   have round : ∀ a j, threat a (threat a (threat a (threat a (threat a j)))) = j := by decide
@@ -226,21 +244,42 @@ theorem matched (d e p : Site) (he : e ≠ 0) (x : Signal) (n : Nat) (j : Site) 
   | zero => rfl
   | succ n ih => simp only [flow,ih,intertwine d e p j he]
 
+/-- 同一读数可由多个观察时点取得。只要每个读数都有仅在该处不同的一对，
+    所选时点就必须覆盖所有读数。这项判断不要求时间域有限。 -/
+theorem sampled_iff {X I J : Type} (read : X → J → Bool) (slot : I → J) (w : I → Prop)
+    (inj : Function.Injective read)
+    (essential : ∀ j, ∃ x y, x ≠ y ∧ ∀ k, k ≠ j → read x k = read y k) :
+    (∀ x y, (∀ i, w i → read x (slot i) = read y (slot i)) → x = y) ↔
+      ∀ j, ∃ i, w i ∧ slot i = j := by
+  have criterion := Core.least (fun _ : X => True) (fun _ => ()) id
+    (Y := fun _ : J => Bool) (fun j x => read x j) (fun _ => True) (Core.image w slot)
+    (fun _ _ _ _ _ e => inj (funext fun j => e j trivial)) (by
+      intro j _
+      obtain ⟨x,y,n,e⟩ := essential j
+      exact ⟨x,y,trivial,trivial,rfl,n,e⟩)
+  constructor
+  · intro h j
+    exact criterion.mp (fun x y _ _ _ e => h x y fun i hi => e _ ⟨i,hi,rfl⟩) j trivial
+  · intro h x y e
+    apply criterion.mpr (fun j _ => h j) x y trivial trivial rfl
+    rintro _ ⟨i,hi,rfl⟩
+    exact e i hi
+
+theorem signal_iff {I : Type} (slot : I → Site) (w : I → Prop) :
+    (∀ x y : Signal, (∀ i, w i → x (slot i) = y (slot i)) → x = y) ↔
+      ∀ j, ∃ i, w i ∧ slot i = j := by
+  refine sampled_iff id slot w (fun _ _ h => h) fun j =>
+    ⟨fun k => decide (k = j),fun _ => false,?_,fun k ne => decide_eq_false ne⟩
+  exact fun eq => (by simp : decide (j = j) ≠ false) (congrFun eq j)
+
 theorem one_site_unique (d p : Site) (hd : d ≠ 0) (x y : Signal)
     (agree : ∀ n, n < 5 → flow d x n p = flow d y n p) : x = y := by
-  have cover : ∀ a i j : Site, a ≠ 0 →
-      j = i ∨ j = threat a i ∨ j = threat a (threat a i) ∨
-      j = threat a (threat a (threat a i)) ∨
-      j = threat a (threat a (threat a (threat a i))) := by decide
-  have a := agree 0 (by decide)
-  have b := agree 1 (by decide)
-  have c := agree 2 (by decide)
-  have f := agree 3 (by decide)
-  have g := agree 4 (by decide)
-  have cancel : ∀ a b : Bool, (!a) = (!b) ↔ a = b := by decide
-  simp only [flow, Bool.not_not, cancel] at a b c f g
-  funext i
-  rcases cover d p i hd with rfl | rfl | rfl | rfl | rfl <;> assumption
+  have cover : ∀ a i j : Site, a ≠ 0 → ∃ t : Site, i-a*t = j := by decide
+  refine (signal_iff (fun t : Site => p - d*t) (fun _ => True)).mpr
+    (fun i => by obtain ⟨t,e⟩ := cover d p i hd; exact ⟨t,trivial,e⟩) x y ?_
+  intro t _
+  have eq := agree t.val t.isLt
+  rwa [flow_at,flow_at,Fin.ofNat_val_eq_self,Bool.xor_left_inj] at eq
 
 theorem one_site_class (d e p : Site) (he : e ≠ 0) (x y : Signal) :
     (∀ n, flow d x n p = flow e y n p) ↔ y = x ∘ align d e p := by
@@ -402,9 +441,9 @@ theorem sensor_criterion (d e : Site) (hd : d ≠ 0) (he : e ≠ 0) (w : Site �
       obtain ⟨x,hx⟩ := h
       by_cases hit : ∃ p, w p
       · obtain ⟨p,hp⟩ := hit
-        refine ⟨x ∘ align a b p,fun i hi n => ?_⟩
-        rw [singleton i p hi hp]
-        exact (hx p hp n).trans ((one_site_class a b p hb x _).mpr rfl n)
+        obtain ⟨y,hy⟩ := one_site_equivalent a b p hb z
+          ⟨x,fun i h => hx i (h.symm ▸ hp)⟩
+        exact ⟨y,fun i hi => hy i (singleton i p hi hp)⟩
       · exact ⟨x,fun i hi => False.elim (hit ⟨i,hi⟩)⟩
     exact ⟨transfer d e he,transfer e d hd⟩
 

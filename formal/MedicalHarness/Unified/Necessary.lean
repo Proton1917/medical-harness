@@ -1,5 +1,5 @@
 import MedicalHarness.Global.Interpretation.Regions
-import MedicalHarness.Global.Replay
+import MedicalHarness.Unified.Irredundance
 
 /-! 在已固定的前件下，分别考查可明给肯否的表现。
     允许域在加入医学推论前给出，不能把求解失败的资料事后删掉。 -/
@@ -39,13 +39,9 @@ theorem covers_iff (D : Region (Q → Prop)) (M : Region X) (read : X → Q → 
 theorem restriction_iff (D : Region (Q → Prop)) (M : Region X) (read : X → Q → Prop) :
     covers D M read ↔
       ∀ R : Region (Q → Prop), (∀ x, M x → R (read x)) → Included D R := by
-  rw [covers_iff]
-  constructor
-  · intro h R law v hv
-    obtain ⟨x,hx,rfl⟩ := h v hv
-    exact law x hx
-  · intro h
-    exact h (fun v => ∃ x, M x ∧ read x = v) (fun x hx => ⟨x,hx,rfl⟩)
+  rw [covers_iff,Irredundance.boundary_iff M read D Eq (fun _ => rfl)
+    (fun _ _ _ => Eq.trans)]
+  exact ⟨fun h R => h R (fun _ _ e hr => e ▸ hr),fun h R _ => h R⟩
 
 /-- 不同候选可在不同前件上排除不同联合取值。参数必须先固定。 -/
 theorem no_uniform {A : C → Type} (D : ∀ c, Region (A c → Prop)) (M : Θ → C → Region X)
@@ -75,10 +71,9 @@ theorem joint_only (s : Region Q) :
     (¬∃ v, (Evidence.mk (fun _ => False) s).Fits v ∧ Overlap s v) ∧
     ∀ e : Evidence Q, Disjoint e.negative e.positive →
       ∀ i, s i → ¬e.negative i → ∃ v, e.Fits v ∧ Overlap s v := by
-  constructor
-  · rintro ⟨_,h,i,hs,hv⟩
-    exact h.2 i hs hv
-  · exact fun e d i hs n => (one_of_iff s e).mpr ⟨d,i,hs,n⟩
+  exact ⟨fun h => by
+    obtain ⟨_,i,hs,n⟩ := (one_of_iff s _).mp h
+    exact n hs,fun e d i hs n => (one_of_iff s e).mpr ⟨d,i,hs,n⟩⟩
 
 /-- 《风论》饮酒中风的命名、漏风适用范围、进食所见、汗出的投射。
     可直接给漏风 l，也可在有依据时由命名接入。没有反向推病因。 -/
@@ -153,11 +148,8 @@ theorem wind_blocked (m : Int → Prop) (ok : Replay.consistent m)
 theorem reimpose {D : Region (Q → Prop)} {M : Region X} {read : X → Q → Prop}
     (free : covers D M read) (R : Region (Q → Prop)) (v : Q → Prop) (ok : D v) :
     (∃ x, M x ∧ R (read x) ∧ (pin v).Fits (read x)) ↔ R v := by
-  constructor
-  · rintro ⟨x,_,test,e⟩
-    exact (pin_iff _ _).mp e ▸ test
-  · intro h
-    obtain ⟨x,hx,rfl⟩ := (covers_iff _ _ _).mp free v ok
-    exact ⟨x,hx,h,(pin_iff _ _).mpr rfl⟩
+  have image : ExactProjection (Core.image M read) M read := fun _ => Iff.rfl
+  have member : Core.image M read v := (covers_iff _ _ _).mp free v ok
+  simpa only [member,true_and,and_assoc,pin_iff] using (Core.restrict image R v).symm
 
 end MedicalHarness.Unified.Necessary

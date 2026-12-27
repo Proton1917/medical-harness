@@ -229,6 +229,11 @@ def links(g, facts, cases, loc):
 def enumerate_rows(cases, listed, stated, wumei, masses):
     choices = [cases[k]["choices"] for k in COORDS]
     require([len(c) for c in choices] == [2, 3, 3, 4, 5, 2, 3, 4, 8, 4], "候选范围")
+    # 对照 Alternatives.switch_meaning，不能只核总数而错用另一行的开关。
+    for col, keys in zip(choices[8:], (("person", "site", "time"), ("vinegar", "honey"))):
+        require([c["value"] for c in col] ==
+                [dict(zip(keys, bits)) for bits in product((False, True), repeat=len(keys))],
+                ("开关编码", keys))
     roles = list(product((False, True), repeat=2))
     # 从候选内容独立求十个原问题的答案。两处矛盾读法不赋命题值。
     questions = (lambda x: x == "鸡白蠹", lambda x: x[0] == "功效",
@@ -249,7 +254,6 @@ def enumerate_rows(cases, listed, stated, wumei, masses):
     for row in product(*(range(len(c)) for c in choices)):
         person = choices[8][row[8]]["value"]
         vinegar, honey = roles[row[9]]
-        require(choices[9][row[9]]["value"] == dict(vinegar=vinegar, honey=honey), row)
         aligned = person["person"] and person["site"] and person["time"]
         mismatch = listed + vinegar + honey != stated
         stats[aligned, mismatch] += 1
@@ -266,9 +270,11 @@ def enumerate_rows(cases, listed, stated, wumei, masses):
             if all(any((not proc or vinegar == u) and (not bind or honey == k)
                        for u, k in available) for available in old_roles):
                 strong[proc, bind] += 1
-    require(sum(stats.values()) == 276480 and stats[False, False] == 120960 and
+    total, kept = sum(stats.values()), stats[False, False]
+    require(total == 276480 and kept == 120960 and
             len(targets) == 1024 and len(shared) == 4 and set(shared.values()) == {30240}
             and [strong[r] for r in roles] == [120960, 60480, 60480, 0], "联合枚举")
+    print("十案候选、可扩充、不可扩充", total, kept, total - kept)
     print("同一性冲突、计数冲突", dict(stats))
     print("五脏两数、醋单计、蜜单计", dict(shared))
     print("目标真值向量及每向量的最少、最多见证行", len(targets), min(targets.values()), max(targets.values()))
@@ -279,6 +285,10 @@ def main():
     doc = global_document.load(ROOT / "data" / "medical-harness.json")
     g = global_named.joined(doc["global"])
     cases = g["open_models"]["cases"]
+    family = g["open_models"]["product"]
+    require(tuple(family["coordinates"]) == COORDS and family["allowed"] ==
+            [[x["option"] for x in cases[k]["choices"] if x["admissible"]] for k in COORDS],
+            "十案共同取值域")
     loc = sources(g, doc["research"], cases)
     facts = columns(g)
     enumerate_rows(cases, *links(g, facts, cases, loc))

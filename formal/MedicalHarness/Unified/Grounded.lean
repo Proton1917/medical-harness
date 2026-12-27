@@ -1,4 +1,4 @@
-import MedicalHarness.Global.Solver.Options
+import MedicalHarness.Unified.SharedParameters
 
 /-! 同一输入先取有向最小闭包，再允许已触发、未阻断的析取成员。
     负号为明否，缺少证明不能贡献明否。 -/
@@ -174,6 +174,15 @@ theorem under_upper (h : View g l v) (ok : Regular l) (u : Row l m)
   exact .inr ⟨o,h.sub _ ho,h.base _ t,b,hp,fun z =>
     n (ok.blocker _ ho (a,b) hp (u.supported b (carry b y z)))⟩
 
+/-- 联合闭包里本书可见的事实都已保留时，本书提供的见证在联合中仍未被阻挡。
+    保一行和同时保留整组行都用这一步。 -/
+private theorem source_hit (h : View g l v) (ok : Regular l) (u : Row l m)
+    (carry : ∀ a, v a → g.base a → m a) (o : Choice) (own : l.live o)
+    (ht : g.base o.trigger) : Hit g m o := by
+  have here a (y : v a) (z : g.base a) := u.supported a (carry a y z)
+  obtain ⟨p,hp,k,n⟩ := u.meet o own (ok.trigger _ own (here _ (h.trigger _ own) ht))
+  exact ⟨p,hp,k,fun b => n (ok.blocker _ own p hp (here _ (h.pair _ own _ hp).2 b))⟩
+
 /-- 任取一份局部行，隐藏处一律补足联合上界，保留全部可见读数。 -/
 theorem single_lift_iff (h : View g l v) (ok : Regular l) (u : Row l m) :
     (∃ w, Row g w ∧ read v w = m) ↔
@@ -189,11 +198,8 @@ theorem single_lift_iff (h : View g l v) (ok : Regular l) (u : Row l m) :
     refine ⟨w,⟨fun a z => ⟨.inl z,fun y => carry a y z⟩,fun _ z => z.1,?_⟩,?_⟩
     · intro o ho ht
       by_cases own : l.live o
-      · obtain ⟨p,hp,k,n⟩ := u.meet o own
-          (ok.trigger o own (u.supported _ (carry _ (h.trigger _ own) ht)))
-        exact ⟨p,hp,⟨under_upper h ok u carry _ k,fun _ => k⟩,
-          fun b => n (ok.blocker _ own p hp
-            (u.supported _ (carry _ (h.pair _ own _ hp).2 b)))⟩
+      · obtain ⟨p,hp,k,n⟩ := source_hit h ok u carry o own ht
+        exact ⟨p,hp,⟨under_upper h ok u carry _ k,fun _ => k⟩,n⟩
       · obtain ⟨⟨x,b⟩,hp,n,c⟩ := abroad o ho own ht
         exact ⟨(x,b),hp,⟨.inr ⟨o,ho,ht,b,hp,n⟩,fun y => u.given _ (c y)⟩,n⟩
     · funext a
@@ -265,10 +271,8 @@ theorem assembly_iff {I : Type} {part : I → Sheet} {see : I → Facts}
     · exact under_upper (h j) (ok j) (each j) (carry j) _ k
   · intro o ho ht
     obtain ⟨j,own⟩ := owner _ ho
-    have on := (ok j).trigger _ own ((each j).supported _ (carry j _ ((h j).trigger _ own) ht))
-    obtain ⟨p,hp,y,n⟩ := (each j).meet _ own on
-    exact ⟨p,hp,.inr ⟨j,y⟩,fun z => n ((ok j).blocker _ own p hp
-      ((each j).supported _ (carry j _ ((h j).pair _ own _ hp).2 z)))⟩
+    obtain ⟨p,hp,y,n⟩ := source_hit (h j) (ok j) (each j) (carry j) o own ht
+    exact ⟨p,hp,.inr ⟨j,y⟩,n⟩
   · intro j
     funext a
     apply propext
@@ -433,18 +437,15 @@ theorem marginal_iff (d : Determined part see) (h : Compatible part see w)
     (stable : ∀ u, Compatible part see u → B w → B u) (i : I) :
     (∃ u, (Compatible part see u ∧ B u) ∧ u i = m) ↔
       Row (part i) m ∧ Keeps see w i m := by
-  classical
-  constructor
-  · rintro ⟨u,k,rfl⟩
-    exact (tuple_iff d h B bound stable).mp k i
-  · intro q
-    let u : I → Facts := fun j => if j = i then m else w j
-    refine ⟨u,(tuple_iff d h B bound stable).mpr ?_,by simp [u]⟩
-    intro j
-    by_cases e : j = i
-    · subst j
-      simpa [u] using q
-    · simpa [u,e] using And.intro (h.1 j) (fixed_overlap d h h j)
+  let cell j x := Row (part j) x ∧ Keeps see w j x
+  have factor (u : I → Facts) : (Compatible part see u ∧ B u) ↔ ∀ j, cell j (u j) :=
+    tuple_iff d h B bound stable
+  have base := (factor w).mp ⟨h,bound⟩
+  refine (Core.projection (cell i) (fun u => Compatible part see u ∧ B u) (· i)
+    (fun u e => (factor u).mp e i) ?_ m).symm
+  intro x hx
+  obtain ⟨u,hu,e,_⟩ := SharedParameters.replace_cell cell base i x hx
+  exact ⟨u,(factor u).mpr hu,e⟩
 
 /-- 共同律若只读取不会由选择改变的位，就不会让两个重叠相符的组再按补值分化。 -/
 theorem tail_constant {r : Law Int} {u w : Facts} (f : ∀ a ∈ r.needs, w a → u a)

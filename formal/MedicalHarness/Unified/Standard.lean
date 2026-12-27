@@ -1,4 +1,5 @@
 import MedicalHarness.Studies.SH05A
+import MedicalHarness.Unified.Core
 
 /-! 国卫办医急函〔2023〕4号附件十一（八）与《伤寒论》第3、6条。
 研究对象是文字所列条件在一次补全中是否齐备。既不判实病，也不由缺项断病名为假。 -/
@@ -106,7 +107,7 @@ def privateTest (r : Reading) (s : Sheet) (z : Signs) (i : Row) : Bool :=
     (i != 4 || (if z.fever then s.has "低热" && s.has "身热不扬" else !s.has "低热"))
 
 def gate (r : Reading) (z : Signs) : Row → Bool
-  | 0 | 1 | 2 | 5 | 13 => z.fever
+  | 0 | 1 | 2 | 5 | 6 | 13 => z.fever
   | 3 => z.fever && (!r.windCold || z.chill)
   | 7 => z.fever && z.thirst
   | 11 => z.thirst
@@ -115,6 +116,11 @@ def gate (r : Reading) (z : Signs) : Row → Bool
 
 def modern (r : Reading) (s : Sheet) (z : Signs) : Vector :=
   fun i => privateTest r s z i && gate r z i
+
+/-- 第七行疫毒闭肺证的发热是本诊所见。其余条件即使齐全，也不能由既往有热代替。 -/
+theorem fever_now (r : Reading) (s : Sheet) (z : Signs) :
+    modern r s z 6 = true ↔ privateTest r s z 6 = true ∧ z.fever = true := by
+  simp only [modern, gate, Bool.and_eq_true]
 
 /-- 《伤寒论》第3、6条均在独立给定太阳病的前提下使用。
 体痛、呕逆、脉阴阳俱紧另记，不从现代某一复合脉或病名自动补出。 -/
@@ -334,43 +340,21 @@ theorem exact_labels (r : Reading) (m : Vector) (c w : Bool) :
       exact Bool.eq_false_iff.mpr fun a => apartCW ⟨h,a⟩
     · simp
 
+/-- 同一行与同一列分别覆盖另一侧的全部允许答案。 -/
+private theorem crosses (r : Reading) :
+    (∀ m, Shape m → Joint r m true false) ∧
+    ∀ c w : Bool, ¬(c ∧ w) → Joint r (one 0) c w := by
+  have ok : Shape (one 0) := .inr (.inl ⟨0,rfl⟩)
+  simp [exact_labels, ok, one]
+
 /-- 两方各自能在原来的整组答案范围内得到扩充。 -/
 theorem projections (r : Reading) :
     (∀ m, (∃ c w, Joint r m c w) ↔ Shape m) ∧
     ∀ c w, (∃ m, Joint r m c w) ↔ ¬(c ∧ w) := by
-  constructor
-  · intro m
-    constructor
-    · rintro ⟨c,w,h⟩
-      exact ((exact_labels _ _ _ _).mp h).1
-    · intro h
-      exact ⟨true,false,(exact_labels _ _ _ _).mpr ⟨h,by simp⟩⟩
-  · intro c w
-    constructor
-    · rintro ⟨m,h⟩
-      exact ((exact_labels _ _ _ _).mp h).2.1
-    · intro h
-      exact ⟨one 0,(exact_labels _ _ _ _).mpr
-        ⟨.inr (.inl ⟨0,rfl⟩),h,fun _ => ⟨by decide,fun _ => by decide⟩⟩⟩
-
-/-- 强反例只需非空的单证记录。每一见证都同时核两边的所有位。 -/
-theorem two_directions (r : Reading) :
-    (¬∃ f : Vector → Bool × Bool, ∀ m c w, Joint r m c w → f m = (c,w)) ∧
-    (¬∃ g : Bool × Bool → Vector, ∀ m c w, Joint r m c w → g (c,w) = m) := by
-  have a : Joint r (one 0) true false :=
-    (exact_labels _ _ _ _).mpr ⟨.inr (.inl ⟨0,rfl⟩),by simp⟩
-  have b : Joint r (one 0) false true :=
-    (exact_labels _ _ _ _).mpr ⟨.inr (.inl ⟨0,rfl⟩),by simp,
-      fun _ => ⟨by decide,fun _ => by decide⟩⟩
-  have e : Joint r (one 14) true false :=
-    (exact_labels _ _ _ _).mpr ⟨.inr (.inl ⟨14,rfl⟩),by simp⟩
-  constructor
-  · rintro ⟨f,h⟩
-    have fail := (h _ _ _ a).symm.trans (h _ _ _ b)
-    exact Bool.noConfusion (congrArg Prod.fst fail)
-  · rintro ⟨g,h⟩
-    have fail := (h _ _ _ a).symm.trans (h _ _ _ e)
-    exact Bool.noConfusion (congrFun fail 0)
+  exact ⟨fun m => ⟨fun ⟨_,_,h⟩ => ((exact_labels ..).mp h).1,
+      fun h => ⟨true,false,(crosses r).1 m h⟩⟩,
+    fun c w => ⟨fun ⟨_,h⟩ => ((exact_labels ..).mp h).2.1,
+      fun h => ⟨one 0,(crosses r).2 c w h⟩⟩⟩
 
 /-- 任意值域上，两边都能由标签确定读出的共同量只能是常数。
 这与允许配对中有真正的排除关系并不冲突。 -/
@@ -378,12 +362,21 @@ theorem only_constant {A : Type} (r : Reading) (f : Vector → A) (g : Bool × B
     (agrees : ∀ m c w, Joint r m c w → f m = g (c,w)) :
     (∀ m, Shape m → f m = g (true,false)) ∧
     (∀ c w : Bool, ¬(c ∧ w) → g (c,w) = g (true,false)) := by
-  have fixed (m) (hm : Shape m) : f m = g (true,false) :=
-    agrees m true false ((exact_labels _ _ _ _).mpr ⟨hm,by simp⟩)
-  refine ⟨fixed,?_⟩
-  intro c w hw
-  obtain ⟨m,h⟩ := ((projections r).2 c w).mpr hw
-  exact (agrees m c w h).symm.trans (fixed m ((exact_labels _ _ _ _).mp h).1)
+  have fixed (m) (hm : Shape m) := agrees m true false ((crosses r).1 m hm)
+  exact ⟨fixed,fun c w h => (agrees _ _ _ ((crosses r).2 c w h)).symm.trans
+    (fixed (one 0) (.inr (.inl ⟨0,rfl⟩)))⟩
+
+/-- 任一方向能换算，另一侧的恒等函数就成了共同量。取两个非空答案即可反驳。 -/
+theorem two_directions (r : Reading) :
+    (¬∃ f : Vector → Bool × Bool, ∀ m c w, Joint r m c w → f m = (c,w)) ∧
+    (¬∃ g : Bool × Bool → Vector, ∀ m c w, Joint r m c w → g (c,w) = m) := by
+  constructor
+  · rintro ⟨f,h⟩
+    exact Bool.noConfusion (congrArg Prod.fst ((only_constant r f id h).2 false true (by simp)))
+  · rintro ⟨g,h⟩
+    have fixed := (only_constant r id g (fun m c w a => (h m c w a).symm)).1
+    have eq (i) := fixed (one i) (.inr (.inl ⟨i,rfl⟩))
+    exact Bool.noConfusion (congrFun ((eq 0).trans (eq 14).symm) 0)
 
 theorem child_cold (r : Reading) :
     Joint r (one 14) true false ∧ Joint r (one 14) false false ∧
@@ -501,15 +494,11 @@ theorem joint_family {I : Type} (r : Reading) (m : I → Vector)
       ∀ i, modern r (s i) (z i) = m i ∧ ancient (z i) (d i) = (c i,w i)) ↔
     ∀ i, (Shape (m i) ∧ Enters r (m i) (z i)) ∧ (c i → (z i).chill) ∧
       w i = ((z i).fever && !(z i).chill && (z i).thirst) := by
-  constructor
-  · rintro ⟨s,d,h⟩ i
-    exact (exact_at _ _ _ _ _).mp ⟨s i,d i,h i⟩
-  · intro h
-    have pick (i : I) : ∃ p : Sheet × Detail,
-        modern r p.1 (z i) = m i ∧ ancient (z i) p.2 = (c i,w i) := by
-      obtain ⟨s,d,fit⟩ := (exact_at _ _ _ _ _).mpr (h i)
-      exact ⟨(s,d),fit⟩
-    exact ⟨fun i => (Classical.choose (pick i)).1,
-      fun i => (Classical.choose (pick i)).2,fun i => Classical.choose_spec (pick i)⟩
+  let cell := fun i (p : Sheet × Detail) =>
+    modern r p.1 (z i) = m i ∧ ancient (z i) p.2 = (c i,w i)
+  refine Iff.trans ?_ ((Core.fixed cell).trans ?_)
+  · exact ⟨fun ⟨s,d,h⟩ => ⟨fun i => (s i,d i),h⟩,fun ⟨p,h⟩ => ⟨fun i => (p i).1,fun i => (p i).2,h⟩⟩
+  · exact forall_congr' fun i => by
+      simpa only [cell,Prod.exists,AtSigns] using exact_at r (m i) (z i) (c i) (w i)
 
 end MedicalHarness.Unified.Standard

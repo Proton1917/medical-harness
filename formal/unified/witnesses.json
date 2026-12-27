@@ -1,0 +1,503 @@
+[
+  {
+    "module": "Core",
+    "chapter": "分类与后续问题.md",
+    "question": "不同读法的可达域不同，还能得到唯一的最粗共同分类吗？",
+    "status": "已证明",
+    "assumptions": [
+      "编码各读法共用，解码知道读法。先判是否有解，或连同可达性一起编码，分别检验。"
+    ],
+    "result": "先判有解时，最粗分类存在恰当各读法可共同出现时的同答关系可传递。赵案两项删证可分三类，有三种最省分法。若还须判断有解则恰需四类。",
+    "proofs": [
+      "keeps_comp_iff",
+      "family_iff",
+      "merge_iff",
+      "coarsest_iff",
+      "Evidence.complete",
+      "Evidence.after_screen"
+    ],
+    "local": [
+      "SH06A.45@2",
+      "WB01A.20@1",
+      "WB06C.6@10"
+    ],
+    "sources": [
+      "https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "四份删证都来自同一诊。只许将同一组中的项加回，未给不等于明否。"
+    ]
+  },
+  {
+    "module": "Core",
+    "chapter": "分类与后续问题.md",
+    "question": "各家当前同答，能否在指定操作后继续同答？",
+    "status": "已证明",
+    "assumptions": [
+      "事前确定必须同答的关系和可在状态上反复施行的运算。"
+    ],
+    "result": "存在稳定且能恢复所问判断的分类，恰当每一对要求同答的资料经任意相同操作序列后仍同答。取全部这些对生成的商给出最细构造。",
+    "proofs": [
+      "stable_quotient",
+      "preserves_steps",
+      "stable_iff"
+    ],
+    "local": [
+      "SW21.51",
+      "LS64.23",
+      "LS78.8",
+      "LS42.3",
+      "NJ53.3"
+    ],
+    "sources": [],
+    "limits": [
+      "指定操作须有定义。多种后继另须比较双向匹配。"
+    ]
+  },
+  {
+    "module": "EvidenceComparison",
+    "chapter": "补证与分类.md",
+    "question": "把仲景阳明和吴氏阳明温病直接等同，能否保住原来的联合判断？",
+    "status": "已反驳",
+    "assumptions": [
+      "同一人同一诊，以两病名正反均等为附加条件。合读的五项选择可各自固定。"
+    ],
+    "result": "65,536 个给证子集中，只有两家充分条件全给的一组能保留全部原模型。其余各有同一份跨 32 读法的不同值见证。10,134 份规定输入仍有解。",
+    "proofs": [
+      "compress",
+      "family_boundary",
+      "same_pairs",
+      "classification_limit",
+      "nonmonotone",
+      "local_criteria",
+      "differing_actions"
+    ],
+    "local": [
+      "SH08A.5",
+      "WB02A.3",
+      "SH06C.16@1",
+      "SH08D.24@2"
+    ],
+    "sources": [],
+    "limits": [
+      "排除的是两病名无条件互换且无损恢复的主张。全表的语气与所指边界在给证前已给定。"
+    ]
+  },
+  {
+    "module": "EvidenceComparison",
+    "chapter": "分书的扩充与补证.md",
+    "question": "完整解释的损失一定能用病人可以给出的资料检出吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "固定受诊者和共同参数，先核本家可补。所给域只取预先允许外给的键。"
+    ],
+    "result": "检出一份解释的必要且充分条件是该行可给的全部合法资料合交全表后无解。本草有整行损失却无合格的检出组。",
+    "proofs": [
+      "Visibility.row_iff",
+      "Visibility.exists_iff",
+      "Visibility.not_exact",
+      "Visibility.endpoints",
+      "Visibility.across_minimal",
+      "Visibility.both_orders"
+    ],
+    "local": [
+      "JG07.6@1",
+      "BC327.3",
+      "SH06A.45@2"
+    ],
+    "sources": [],
+    "limits": [
+      "先逐读取极小再求交和先求所有读法共同检出再取极小，结果可以不同。"
+    ]
+  },
+  {
+    "module": "Supplement",
+    "chapter": "分书的扩充与补证.md",
+    "question": "保留本家已取各项，只许增补，何时恰有一种极小补法？",
+    "status": "已证明",
+    "assumptions": [
+      "固定本家整行可见域与共同量。补入的每一项保留肯否。补集按包含关系比较。"
+    ],
+    "result": "有解时，唯一极小补法存在恰当所有扩充共有的可见项仍可扩。未预给受诊者时，G4 和 32 种合读中只有《金匮》可达两种，其余六书至多一种。固定受诊者并按所列解释移回后，每书至多一种。",
+    "proofs": [
+      "decision",
+      "projected",
+      "probe",
+      "multiple_iff",
+      "one_iff",
+      "choice_criterion",
+      "projected_multiple",
+      "jingui_projected"
+    ],
+    "local": [
+      "JG02B.11@1",
+      "JG02B.11@2",
+      "JG02B.11@3",
+      "WB02D.12@1"
+    ],
+    "sources": [],
+    "limits": [
+      "最小性只计算可见补项。七书逐表的可达性另以程序核对，未声称同一补集只有一种隐解释。"
+    ]
+  },
+  {
+    "module": "Supplement",
+    "chapter": "分书的扩充与补证.md",
+    "question": "允许按已得答案选择下一项，判定七书能否原样扩充，各书最坏次数之和是多少？",
+    "status": "已证明",
+    "assumptions": [
+      "合读 31，分别比较未预给受诊者，以及移入所列本家解释且已给受诊者两种条件。可查一项带号键或合读同一原子的肯否。"
+    ],
+    "result": "逐书最坏次数相加，未预给为177，移入本家且固定后为157。两种计价相同。相应预选数按带号键计为198和170，按原子计为197和169。",
+    "proofs": [
+      "Adaptive.lower",
+      "Adaptive.on_domain"
+    ],
+    "local": [
+      "WB06C.6@13",
+      "JG13.6@3",
+      "JG13.6@4"
+    ],
+    "sources": [],
+    "limits": [
+      "各书分别面对本家合法的整行，没有另给全部外部读数。若用一套共同问答树判定多个相联病例，不能直接相加。"
+    ]
+  },
+  {
+    "module": "LayerCosts",
+    "chapter": "多层单后件律的联合下界.md",
+    "question": "存在消去隐项后要精确恢复每份赋值，重复分支最多可省多少律？",
+    "status": "已证明",
+    "assumptions": [
+      "有据联合的 53,382 条单后件律，只免费保留同项肯否相斥。允许任意有限隐项、任意长合取、环和拒绝。"
+    ],
+    "result": "全表最少 52,908 条，少 474 条。固定分出的 52,439 条加余表最少 469 条，和逐支逆展的构造相合。",
+    "proofs": [
+      "minimum",
+      "bounds",
+      "Section.cost_iff_tests",
+      "Link.lower469",
+      "Upper469.exact_model",
+      "Section.restrict",
+      "Section.Gap.trans",
+      "Section.single",
+      "Section.pair_gap",
+      "Section.Outputs.full",
+      "Section.Outputs.shared",
+      "Section.Inputs.paired",
+      "Section.Free.chain",
+      "SupportPath.network",
+      "SupportPath.groups_cost",
+      "SupportPath.PairBudget.checked",
+      "SupportPath.PairBudget.certified",
+      "Strong.lower",
+      "Denial.cost_iff"
+    ],
+    "local": [
+      "SH08D.16@1",
+      "SH08D.16@2",
+      "SH08D.16@3",
+      "SH08D.16@4",
+      "SH08D.16@5"
+    ],
+    "sources": [],
+    "limits": [
+      "只计单后件合取规则。Lean 证明 551 条余律恰需 469 条，等价地保留一切可见检验。全表分出 52,439 条的各步还依赖书面证明与程序核对。"
+    ]
+  },
+  {
+    "module": "LayerCosts",
+    "chapter": "隐项与医学判断.md",
+    "question": "达到最少条数后，隐项是否由原判词唯一确定？",
+    "status": "已反驳",
+    "assumptions": [
+      "保留所有显项及原有合格赋值，分别在入口或出口查同一个条件。"
+    ],
+    "result": "两份最短构造连每个后件的前件长度分布也能相同，最小隐值仍可有别。以〔221〕26991 的原前件可见隐项数为 5 对 4，排除只给标记改名。",
+    "proofs": [
+      "Identification.same_projection",
+      "Identification.recover_iff"
+    ],
+    "local": [
+      "SH08D.16@1",
+      "SH08D.1@10"
+    ],
+    "sources": [],
+    "limits": [
+      "直接读取最小隐值是另一种实验，增加了观察范围。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传分支与相乘.md",
+    "question": "按日数能逐站对齐的两种病传，还能保留哪些共同的判断与后继？",
+    "status": "已证明",
+    "assumptions": [
+      "对齐各自起病处与三次间隔。《难经》三十五难给三腑归属，膂膀胱另试归肾。把每份原路与从当前脏类任接后继两种语义分开。"
+    ],
+    "result": "保留步次和间隔时，心、肝、脾同答，肺与肾各自保留，56 个位置恰需 22 个状态。只在当前脏类上任接已见十种去向时只余常值。",
+    "proofs": [
+      "Parallel.entries",
+      "Parallel.same_iff",
+      "Parallel.retained",
+      "Parallel.bladder",
+      "Branches.comparison",
+      "Branches.realizes",
+      "Branches.compressed_cover",
+      "Branches.minimum_bisim"
+    ],
+    "local": [
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "SW65.9",
+      "SW65.10",
+      "SW65.11",
+      "SW65.12",
+      "LS42.3",
+      "NJ53.3"
+    ],
+    "sources": [
+      "https://jicheng.tw/tcm/book/黃帝素問直解/index.html",
+      "https://jicheng.tw/tcm/book/類經/index.html",
+      "https://jicheng.tw/tcm/book/針灸甲乙經/index.html"
+    ],
+    "limits": [
+      "21 处传变是文献比较。放宽至十五种去向只是模型对照，不代表病程的真实频率。"
+    ]
+  },
+  {
+    "module": "CourseMatching",
+    "chapter": "病传异读.md",
+    "question": "一经气血和一站病位分别同答，联合问题的最细分类何时等于两者的乘积？",
+    "status": "已证明",
+    "assumptions": [
+      "任意配问时，两轴各自生效。若限制换读，逐轴可替换的两端须仍能由允许的同答链连通。"
+    ],
+    "result": "独立换读保留六组，要求继承所胜后保留两组。若强制两边读数同时改变，改为十一组和六组。",
+    "proofs": [
+      "Product.product_finest",
+      "Product.source_iff",
+      "Product.strict_finest",
+      "Product.simultaneous_steps",
+      "Product.comparison"
+    ],
+    "local": [
+      "SW21.51",
+      "LS64.23",
+      "LS78.8",
+      "SW65.6",
+      "SW65.7",
+      "SW65.8",
+      "SW65.9",
+      "SW65.10",
+      "SW65.11",
+      "SW65.12",
+      "LS42.3"
+    ],
+    "sources": [
+      "https://jicheng.tw/tcm/book/黃帝素問直解/index.html"
+    ],
+    "limits": [
+      "配问只比较两个文本问题，不会把两者合为一位患者的病史。"
+    ]
+  },
+  {
+    "module": "Reference",
+    "chapter": "起病与相乘.md",
+    "question": "把“肾乘心”接到两处句内角色，怎样识别三种不同适用范围？",
+    "status": "已证明",
+    "assumptions": [
+      "比较原题域、同诊已明指这一观察、词项直接给出结论。两个后件不参与其他前件或共享限制。"
+    ],
+    "result": "144 格中各有 104、92、80 格可行。隐去两后件时三个投影相同。若要分辨三读，须看指涉成立及不成立的两类背景。",
+    "proofs": [
+      "FiveColours.restricted_iff",
+      "FiveColours.same_tests",
+      "FiveColours.retained_iff",
+      "FiveColours.minimum",
+      "FiveColours.two_contexts",
+      "FiveColours.counts"
+    ],
+    "local": [
+      "LS47.35@35",
+      "LS47.35@36",
+      "WB01G.17@1"
+    ],
+    "sources": [
+      "https://jicheng.tw/tcm/book/黃帝內經靈樞註證發微/index.html",
+      "https://jicheng.tw/tcm/book/黃帝內經靈樞集註/index.html",
+      "https://jicheng.tw/tcm/book/類經/index.html"
+    ],
+    "limits": [
+      "判定的是本句两个角色，无法据此判定整个病程从何处开始。"
+    ]
+  },
+  {
+    "module": "Expansion",
+    "chapter": "五味的共同分类.md",
+    "question": "五走的受者须同答时，补味、泻味能否只从味类读出？",
+    "status": "已证明",
+    "assumptions": [
+      "先按五入定所入的脏位。两书同一五走受者同标，再要求补与泻两项操作均能在类别上定义。"
+    ],
+    "result": "最细分酸、辛、苦甘咸。若另把同类当成同一次摄食许可，可能把原本不同的苦和甘错判成肾上的矛盾。",
+    "proofs": [
+      "Tastes.three_classes",
+      "Tastes.three_finest",
+      "Tastes.taste_quotient",
+      "Tastes.extra_constant",
+      "Tastes.renal_iff",
+      "Tastes.renal_loss"
+    ],
+    "local": [
+      "SW21.42",
+      "LS60.18",
+      "LS78.7",
+      "JG01A.3"
+    ],
+    "sources": [
+      "https://jicheng.tw/tcm/book/金匱要略心典/index.html"
+    ],
+    "limits": [
+      "补体、补用和原味各自保留。操作能在类别上定义不保证能由类恢复每个具体味。"
+    ]
+  },
+  {
+    "module": "HistoryQuery",
+    "chapter": "同一次下法的续诊.md",
+    "question": "多次追问共用同一笔处置的日期，逐次答集何时足够？",
+    "status": "已证明",
+    "assumptions": [
+      "固定同一笔处置。每个候选日期决定一个在指定日位强制读数的范围，其余日位在这个问题上开放。"
+    ],
+    "result": "全部有限续诊回答只需保留按包含极小的候选范围。逐次答集可任意拼回的充要条件是存在一个候选范围含于其余每一个。",
+    "proofs": [
+      "Windows.joint_iff",
+      "Windows.same_iff",
+      "Windows.context_iff",
+      "Windows.split_iff",
+      "Windows.two_visits"
+    ],
+    "local": [
+      "SH06A.43@2",
+      "WB02A.3"
+    ],
+    "sources": [
+      "https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html"
+    ],
+    "limits": [
+      "仅检验所列时间问题，临床叙述和同案实测日期另列。"
+    ]
+  },
+  {
+    "module": "FormulaScale",
+    "chapter": "方名与复察的共同读数.md",
+    "question": "按同位药名求同答后，顺着药列再读一位还能否认出末位？",
+    "status": "已反驳",
+    "assumptions": [
+      "按两书的书面位置逐位读，末位停留。先要求同位的药名问题同答。"
+    ],
+    "result": "单看药名时三组尚可同答。要求更新到下一位后仍能同答，只剩常量，不能识别末位。若保留位置，恰须五个状态。",
+    "proofs": [
+      "Wuling.stable_answers",
+      "Wuling.end_iff",
+      "Wuling.no_end",
+      "Wuling.first_difference"
+    ],
+    "local": [
+      "SH06B.46",
+      "JG12B.43"
+    ],
+    "sources": [],
+    "limits": [
+      "所问顺位是列药次序，不推断煎药、投药或给药顺序。"
+    ]
+  },
+  {
+    "module": "OnlineHistory",
+    "chapter": "共同病史的逐诊更新.md",
+    "question": "热汗两项能否以同一转移表逐诊更新，读回各门已见历史的完整后缀分布？",
+    "status": "已证明",
+    "assumptions": [
+      "查询时才给门别及断接方式，只在该门已见的前缀上答。七处均可断可接，计入每段起点的空病史。"
+    ],
+    "result": "统一更新最少 31 个状态。31 份前缀两两可分，且同一份转移表适用于 128 种断接。兼判各门能否出现则须 90 类。",
+    "proofs": [
+      "online_iff",
+      "coarsest_online_iff",
+      "family_online_iff",
+      "TwoBooks.clique",
+      "TwoBooks.lower",
+      "Witness.checked",
+      "Witness.rates",
+      "Witness.minimum"
+    ],
+    "local": [],
+    "sources": [
+      "https://jicheng.tw/tcm/book/張聿青醫案/index.html",
+      "https://jicheng.tw/tcm/book/王旭高臨證醫案/index.html",
+      "https://jicheng.tw/tcm/book/吳鞠通醫案/index.html"
+    ],
+    "limits": [
+      "31 态在 Lean 中有具体上、下界证明，90 类由程序计算。复现记录中的相对次数不是独立的疾病预测。"
+    ]
+  },
+  {
+    "module": "ClinicalBounds",
+    "chapter": "从病例相容到临床效应.md",
+    "question": "只见成功总数和报告事件总数，能判定成功且未报告事件的人数差为正吗？",
+    "status": "前提不足",
+    "assumptions": [
+      "两项结局以同一臂受试者为单位，可逐人对齐，保留原有边际。"
+    ],
+    "result": "人数差的全部可能整数为 −2 至 30，比例差为 −1.06 至 15.87 个百分点。两个边际的方向不能确定合取的方向。",
+    "proofs": [
+      "hidden",
+      "least",
+      "coverage",
+      "sharp_iff",
+      "positive_iff",
+      "difference",
+      "clean_iff",
+      "trial_span"
+    ],
+    "local": [],
+    "sources": [
+      "Li 等，2020，图 1 及表 2–4 https://pmc.ncbi.nlm.nih.gov/articles/PMC7670171/"
+    ],
+    "limits": [
+      "人数边界与抽样区间分别处理。未报告事件不等于实际无事件，结论不构成安全性判断。"
+    ]
+  },
+  {
+    "module": "Core",
+    "chapter": "五书医案的追加检验.md",
+    "question": "清楚区分同一诊和转引后，五书追加医案能否裁定 64 种候选读法？",
+    "status": "前提不足",
+    "assumptions": [
+      "前五项读法与三处禁汗范围共六项选择。兼脉、病名、编者判断各依原案限定，不补其他人的资料。"
+    ],
+    "result": "新增五书未见能单独判定上述读法的当诊明文。邵书 16 诊均可补。陈书可导出不同的模型答案，仍没有当诊判断可裁定。",
+    "proofs": [
+      "fibres",
+      "all_tests",
+      "family_iff"
+    ],
+    "local": [
+      "SH06A.45@2",
+      "WB01A.20@1",
+      "WB06C.6@10"
+    ],
+    "sources": [
+      "https://jicheng.tw/tcm/book/邵蘭蓀醫案/index.html",
+      "https://jicheng.tw/tcm/book/何澹安醫案/index.html",
+      "https://jicheng.tw/tcm/book/馬培之醫案/index.html",
+      "https://jicheng.tw/tcm/book/費繩甫先生醫案/index.html",
+      "https://jicheng.tw/tcm/book/陳蓮舫醫案/index.html"
+    ],
+    "limits": [
+      "何、马一批与邵书分开，费、陈缺题录年份另作附核。错合仅用于检验边界。"
+    ]
+  }
+]

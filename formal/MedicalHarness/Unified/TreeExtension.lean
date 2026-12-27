@@ -1,4 +1,4 @@
-import MedicalHarness.Global.Semantics.Theory
+import MedicalHarness.Unified.SharedParameters
 import MedicalHarness.Global.Semantics.Judgment
 import MedicalHarness.Studies.X10
 
@@ -135,21 +135,28 @@ theorem all_projections_iff (R : Link t X) :
     · intro i ne y
       obtain ⟨s, hs, rfl⟩ := (h _ y).mp trivial
       exact ⟨_, hs i ne⟩
-  · rintro ⟨d,u⟩ a x
-    refine ⟨fun _ => ?_, fun _ => trivial⟩
+  · rintro ⟨d,u⟩ a
+    refine Core.projection _ _ _ (fun _ _ => trivial) (fun x _ => ?_)
     let s (i : I) (e : i = a) : X i := e.symm ▸ x
     obtain ⟨w, hw, he⟩ := extend_connected t d u a (· = a)
       ⟨rfl, fun _ e n => (n e).elim⟩ s (fun _ e n => (n e).elim)
     exact ⟨w, hw, he a rfl⟩
+
+/-- 只要求向下支持也能完整保留根值。 -/
+private theorem root_projection {R : Link t X} (d : Down t R) :
+    ExactProjection (fun _ : X t.root => True) (Fits t R) (fun s => s t.root) := by
+  refine Core.projection _ _ _ (fun _ _ => trivial) (fun x _ => ?_)
+  obtain ⟨w,hw,e⟩ := extend_from_root t d (S := (· = t.root))
+    ⟨rfl, fun _ h n => (n h).elim⟩ (fun _ h => h.symm ▸ x)
+    (fun _ h n => (n h).elim)
+  exact ⟨w,hw,e _ rfl⟩
 
 theorem possible_iff_root {R : Link t X} (d : Down t R) :
     Possible (Fits t R) ↔ Nonempty (X t.root) := by
   constructor
   · exact fun ⟨w, _⟩ => ⟨w t.root⟩
   · rintro ⟨x⟩
-    obtain ⟨w, hw, _⟩ := extend_from_root t d (S := (· = t.root))
-      ⟨rfl, fun _ h n => (n h).elim⟩ (fun _ e => e.symm ▸ x)
-      (fun _ h n => (n h).elim)
+    obtain ⟨w,hw,_⟩ := (root_projection t d x).mp trivial
     exact ⟨w, hw⟩
 
 /-- 复用全局语义的非空必然、可达判据。q 可同时询问一组相依的判断。 -/
@@ -166,7 +173,7 @@ def Stable (R : Link t X) (A : ∀ i, X i → Prop) :=
   (∀ i, i ≠ t.root → ∀ y, A i y → ∃ x, A (t.parent i) x ∧ R i x y)
 
 def Live (R : Link t X) (i : I) (x : X i) :=
-  ∃ s, Fits t R s ∧ s i = x
+  Core.image (Fits t R) (fun s => s i) x
 
 /-- 即使原关系没有双向支持，所有整体的投影仍是唯一最大的稳定子族。
     此处不假定反复删除无支持值能在有限步、甚至在前 ω 步完成。 -/
@@ -297,14 +304,11 @@ theorem join_projections_iff (run : Running t scope) (A : Rules scope V) :
   · intro h i x
     obtain ⟨g,hg,e⟩ := (h i x.val).mp x.property
     exact ⟨fun _ => ⟨_,cut_fits t A g hg,Subtype.ext e⟩,fun _ => trivial⟩
-  · intro h i x
-    constructor
-    · intro hx
-      obtain ⟨s,hs,he⟩ := (h i ⟨x,hx⟩).mp trivial
-      obtain ⟨g,hg,e,_⟩ := (join_exact t run A s).mp hs
-      exact ⟨g,hg,(e i).trans (congrArg Subtype.val he)⟩
-    · rintro ⟨g,hg,rfl⟩
-      exact hg i
+  · intro h i
+    refine Core.projection _ _ _ (fun _ hg => hg i) (fun x hx => ?_)
+    obtain ⟨s,hs,he⟩ := (h i ⟨x,hx⟩).mp trivial
+    obtain ⟨g,hg,e,_⟩ := (join_exact t run A s).mp hs
+    exact ⟨g,hg,(e i).trans (congrArg Subtype.val he)⟩
 
 /-- 每条边向下可扩时，存在性只需检验根。 -/
 theorem join_possible (run : Running t scope) (A : Rules scope V)
@@ -358,14 +362,10 @@ theorem within_node_iff {Y : Type v} (run : Running t scope) (A : Rules scope V)
     (d : Down t (overlap t A)) (u : Up t (overlap t A))
     (i : I) (p : Row scope V i → Y) (T : Theory Y) :
     ExactProjection T (Joint A) (fun g => p (cut g i)) ↔ ExactProjection T (A i) p := by
-  have e := (join_projections_iff t run A).mpr ⟨d,u⟩ i
-  have eq (y) : (∃ g, Joint A g ∧ p (cut g i) = y) ↔ (∃ x, A i x ∧ p x = y) := by
-    constructor
-    · exact fun ⟨g,hg,h⟩ => ⟨_,hg i,h⟩
-    · rintro ⟨x,hx,h⟩
-      obtain ⟨g,hg,rfl⟩ := (e x).mp hx
-      exact ⟨g,hg,h⟩
-  exact ⟨fun h y => (h y).trans (eq y),fun h y => (h y).trans (eq y).symm⟩
+  have node := (join_projections_iff t run A).mpr ⟨d,u⟩ i
+  change (∀ y, T y ↔ Core.image (Joint A) (p ∘ fun g => cut g i) y) ↔ _
+  rw [Core.image_eq node p]
+  rfl
 
 /-- 任意连通旧节点组的整组行，都可原样保留在同一个共同赋值中。 -/
 theorem connected_join (run : Running t scope) (A : Rules scope V)
@@ -382,35 +382,12 @@ theorem uniform_iff_root {Θ : Type u} {B : Type w} (run : Running t scope) (D :
     (A : Θ → B → Rules scope V)
     (d : ∀ p b, D b → Down t (overlap t (A p b))) :
     Uniform D (fun p b => Joint (A p b)) ↔ Uniform D (fun p b => A p b t.root) := by
-  constructor
-  · rintro ⟨p,h⟩
-    exact ⟨p,fun b hb => (join_possible t run (A p b) (d p b hb)).mp (h b hb)⟩
-  · rintro ⟨p,h⟩
-    exact ⟨p,fun b hb => (join_possible t run (A p b) (d p b hb)).mpr (h b hb)⟩
+  exact exists_congr fun p => forall_congr' fun b => imp_congr_right fun hb =>
+    join_possible t run (A p b) (d p b hb)
 
 end NaturalJoin
 
 section FiniteTests
-
-/-- 任意有限组的检验可同时通过，且可用的参数只剩明列的有限个时，
-    至少一个参数能固定下来。Q 必须在删减检验时保持。 -/
-theorem finite_choice {P : Type v} (pool : List P) (Q : P → List I → Prop)
-    (weaken : ∀ p F G, (∀ i ∈ F, i ∈ G) → Q p G → Q p F)
-    (test : ∀ F, ∃ p ∈ pool, Q p F) : ∃ p ∈ pool, ∀ F, Q p F := by
-  induction pool with
-  | nil => obtain ⟨_,h,_⟩ := test []; simp at h
-  | cons p ps ih =>
-    by_cases hp : ∀ F, Q p F
-    · exact ⟨p, List.mem_cons_self, hp⟩
-    obtain ⟨F, hf⟩ := Classical.not_forall.mp hp
-    have tail : ∀ G, ∃ a ∈ ps, Q a G := by
-      intro G
-      obtain ⟨a,ha,h⟩ := test (F ++ G)
-      rcases List.mem_cons.mp ha with rfl | ha
-      · exact (hf (weaken _ F _ (fun _ e => List.mem_append_left _ e) h)).elim
-      · exact ⟨a,ha,weaken _ G _ (fun _ e => List.mem_append_right _ e) h⟩
-    obtain ⟨a,ha,h⟩ := ih tail
-    exact ⟨a,List.mem_cons_of_mem _ ha,h⟩
 
 /-- 每个参数只需留一个反输入。故有限候选的无共同参数证明可以压到候选数以内。 -/
 theorem small_obstruction {P : Type v} (pool : List P) (ok : P → I → Prop)
@@ -428,11 +405,21 @@ theorem small_obstruction {P : Type v} (pool : List P) (ok : P → I → Prop)
     · exact hi (h i List.mem_cons_self)
     · exact no ⟨a,ha,fun j hj => h j (List.mem_cons_of_mem _ hj)⟩
 
+/-- 将每个候选的一批反证合并成一次检验。Q 必须在删减检验时保持。 -/
+theorem finite_choice {P : Type v} (pool : List P) (Q : P → List I → Prop)
+    (weaken : ∀ p F G, (∀ i ∈ F, i ∈ G) → Q p G → Q p F)
+    (test : ∀ F, ∃ p ∈ pool, Q p F) : ∃ p ∈ pool, ∀ F, Q p F := by
+  apply Classical.byContradiction
+  intro bad
+  obtain ⟨batches,_,fail⟩ := small_obstruction pool Q bad
+  obtain ⟨p,hp,ok⟩ := test batches.flatten
+  exact fail ⟨p,hp,fun F m => weaken p F _ (fun _ h => List.mem_flatten.mpr ⟨F,m,h⟩) ok⟩
+
 def Tested (R : Link t X) (F : List I) (s : ∀ i, X i) :=
   ∀ i ∈ F, i ≠ t.root → R i (s (t.parent i)) (s i)
 
 def Survives (R : Link t X) (i : I) (x : X i) :=
-  ∀ F, ∃ s, Tested t R F s ∧ s i = x
+  ∀ F, Core.image (Tested t R F) (fun s => s i) x
 
 /-- 容许值域无限，只须固定父值后，有限组检验能把下一步的选择压到有限表内。
     表和所需检验都可依赖节点与父值，无须统一上界。 -/
@@ -440,26 +427,34 @@ def FiniteBranch (R : Link t X) :=
   ∀ i, i ≠ t.root → ∀ x : X (t.parent i), ∃ F : List I, ∃ pool : List (X i),
     ∀ s, Tested t R F s → s (t.parent i) = x → R i x (s i) → s i ∈ pool
 
+/-- 根和子节点都只需为同一份有限检验挑出一个允许值。
+    P 在根处无附加限制，在子节点处要求与已经固定的父值相接。 -/
+private theorem pin_node {R : Link t X} (i : I) (pool : List (X i)) (P : X i → Prop)
+    (each : ∀ F, ∃ s, Tested t R F s ∧ s i ∈ pool ∧ P (s i)) :
+    ∃ x, Survives t R i x ∧ P x := by
+  let Q (x : X i) (F : List I) := P x ∧ Core.image (Tested t R F) (fun s => s i) x
+  have mono : ∀ x A B, (∀ j ∈ A, j ∈ B) → Q x B → Q x A := by
+    rintro x A B sub ⟨e,s,hs,ex⟩
+    exact ⟨e,s,fun j hj => hs j (sub j hj),ex⟩
+  have test : ∀ F, ∃ x ∈ pool, Q x F := by
+    intro F
+    obtain ⟨s,hs,inPool,ok⟩ := each F
+    exact ⟨_,inPool,ok,s,hs,rfl⟩
+  obtain ⟨x,_,h⟩ := finite_choice pool Q mono test
+  exact ⟨x,fun F => (h F).2,(h []).1⟩
+
 private theorem pass_to_child {R : Link t X} (bound : FiniteBranch t R)
     (i : I) (ne : i ≠ t.root) (x : X (t.parent i)) (hx : Survives t R (t.parent i) x) :
     ∃ y, Survives t R i y ∧ R i x y := by
   obtain ⟨F,pool,cap⟩ := bound i ne x
-  let Q (y : X i) (G : List I) := R i x y ∧ ∃ s, Tested t R G s ∧ s i = y
-  have mono : ∀ y A B, (∀ j ∈ A, j ∈ B) → Q y B → Q y A := by
-    rintro y A B sub ⟨e,s,hs,ey⟩
-    exact ⟨e,s,fun j hj => hs j (sub j hj),ey⟩
-  have each : ∀ G, ∃ y ∈ pool, Q y G := by
-    intro G
-    obtain ⟨s,hs,ex⟩ := hx (i :: (F ++ G))
-    have edge := hs _ List.mem_cons_self ne
-    rw [ex] at edge
-    have left : Tested t R F s :=
-      fun j h => hs j (List.mem_cons_of_mem _ (List.mem_append_left _ h))
-    have right : Tested t R G s :=
-      fun j h => hs j (List.mem_cons_of_mem _ (List.mem_append_right _ h))
-    exact ⟨s i,cap s left ex edge,edge,s,right,rfl⟩
-  obtain ⟨y,_,h⟩ := finite_choice pool Q mono each
-  exact ⟨y,fun G => (h G).2,(h []).1⟩
+  apply pin_node t i pool
+  intro G
+  obtain ⟨s,hs,ex⟩ := hx (i :: (F ++ G))
+  have edge := hs _ List.mem_cons_self ne
+  change s (t.parent i) = x at ex
+  rw [ex] at edge
+  exact ⟨s,fun j h => hs j (List.mem_cons_of_mem _ (List.mem_append_right _ h)),
+    cap s (fun j h => hs j (List.mem_cons_of_mem _ (List.mem_append_left _ h))) ex edge,edge⟩
 
 /-- 不要求根取值域有限。若能把同一个根值固定到每组有限检验，就能固定到整棵树。 -/
 theorem fixed_root_iff {R : Link t X} (bound : FiniteBranch t R) (x : X t.root) :
@@ -473,10 +468,8 @@ theorem fixed_root_iff {R : Link t X} (bound : FiniteBranch t R) (x : X t.root) 
       obtain ⟨z,hz,e⟩ := pass_to_child t bound i ne _ y.property
       exact ⟨⟨z,hz⟩,e⟩
     let z : Y t.root := ⟨x,hx⟩
-    obtain ⟨s,hs,he⟩ := extend_from_root t d (S := (· = t.root))
-      ⟨rfl, fun _ h n => (n h).elim⟩ (fun _ e => e.symm ▸ z)
-      (fun _ h n => (n h).elim)
-    exact ⟨fun i => (s i).val,hs,congrArg Subtype.val (he t.root rfl)⟩
+    obtain ⟨s,hs,he⟩ := (root_projection t d z).mp trivial
+    exact ⟨fun i => (s i).val,hs,congrArg Subtype.val he⟩
   · rintro ⟨s,hs,e⟩ F
     exact ⟨s,fun i _ => hs i,e⟩
 
@@ -488,16 +481,12 @@ theorem finite_to_global {R : Link t X} (bound : FiniteBranch t R)
   constructor
   · intro test
     obtain ⟨F,pool,lim⟩ := cap
-    let Q (x : X t.root) (G : List I) := ∃ s, Tested t R G s ∧ s t.root = x
-    have mono : ∀ x A B, (∀ j ∈ A, j ∈ B) → Q x B → Q x A := by
-      rintro x A B sub ⟨s,hs,ex⟩
-      exact ⟨s,fun j hj => hs j (sub j hj),ex⟩
-    have each : ∀ G, ∃ x ∈ pool, Q x G := by
+    have each : ∀ G, ∃ s, Tested t R G s ∧ s t.root ∈ pool ∧ True := by
       intro G
       obtain ⟨s,hs⟩ := test (F ++ G)
-      exact ⟨_,lim s (fun i h => hs i (List.mem_append_left _ h)),
-        s,fun i h => hs i (List.mem_append_right _ h),rfl⟩
-    obtain ⟨x,_,hx⟩ := finite_choice pool Q mono each
+      exact ⟨s,fun i h => hs i (List.mem_append_right _ h),
+        lim s (fun i h => hs i (List.mem_append_left _ h)),trivial⟩
+    obtain ⟨x,hx,_⟩ := pin_node t t.root pool (fun _ => True) each
     obtain ⟨s,hs,_⟩ := (fixed_root_iff t bound x).mp hx
     exact ⟨s,hs⟩
   · rintro ⟨s,hs⟩ G
@@ -516,21 +505,15 @@ def ray : Tree Nat where
 def descent (shifted : Bool) : Link ray (fun _ => Nat) :=
   fun i p y => if shifted = true ∧ i = 1 then p = 0 else p = y + 1
 
-private theorem in_sum {i : Nat} {F : List Nat} (h : i ∈ F) : i ≤ F.sum := by
-  induction F with
-  | nil => simp at h
-  | cons a F ih =>
-    rw [List.sum_cons]
-    rcases List.mem_cons.mp h with rfl | h
-    · omega
-    · have := ih h; omega
-
 private theorem finite_descent (b : Bool) (F : List Nat) :
     ∃ s, Tested ray (descent b) F s ∧ (b = true → s 0 = 0) := by
   let s (i : Nat) := if b = true ∧ i = 0 then 0 else F.sum - i
   refine ⟨s, ?_, fun h => by simp [s,h]⟩
   intro i hi ne
-  have le := in_sum hi
+  have le : i ≤ F.sum := by
+    obtain ⟨l,r,rfl⟩ := List.append_of_mem hi
+    rw [List.sum_append_nat,List.sum_cons]
+    omega
   change i ≠ 0 at ne
   change (if b = true ∧ i = 1 then s i.pred = 0 else s i.pred = s i + 1)
   split
@@ -904,33 +887,22 @@ theorem least_prior {F : Type v} (key : E → F) (r : E → Signs)
       ∀ e, song true r (a ∘ key) e ↔ song true r (b ∘ key) e) ↔
     ∀ e, jin r e → ¬P (key e) → ¬N (key e) → read (key e) := by
   classical
-  constructor
-  · intro ok e j np nn
-    apply Classical.byContradiction
-    intro missing
-    let b (f : F) := if P f then true else false
-    let a (f : F) := if f = key e then true else b f
-    have hb : matchesPrior P N b := fun f =>
-      ⟨fun p => if_pos p,fun n => if_neg (fun p => clean f p n)⟩
-    have ha : matchesPrior P N a := by
-      intro f
-      by_cases eq : f = key e
-      · subst f; exact ⟨fun _ => if_pos rfl,fun n => (nn n).elim⟩
-      · simpa [a,eq] using hb f
-    have same : ∀ f, read f → a f = b f :=
-      fun f h => if_neg (show f ≠ key e from fun eq => missing (eq ▸ h))
-    have hit := (ok a b ha hb same e).mp ((triggers r (a ∘ key) e).1.mpr ⟨if_pos rfl,j⟩)
-    have no := ((triggers r (b ∘ key) e).1.mp hit).1
-    simp [b,np] at no
-  · intro cover a b ha hb eq e
-    rw [(triggers r (a ∘ key) e).1,(triggers r (b ∘ key) e).1]
-    have same (j : jin r e) : a (key e) = b (key e) := by
-      by_cases p : P (key e)
-      · exact ((ha _).1 p).trans ((hb _).1 p).symm
-      by_cases n : N (key e)
-      · exact ((ha _).2 n).trans ((hb _).2 n).symm
-      exact eq _ (cover e j p n)
-    exact ⟨fun ⟨h,j⟩ => ⟨(same j).symm.trans h,j⟩,fun ⟨h,j⟩ => ⟨(same j).trans h,j⟩⟩
+  have sample : ∃ a, matchesPrior P N a :=
+    ⟨fun f => if P f then true else false,fun f =>
+      ⟨fun p => if_pos p,fun n => if_neg (fun p => clean f p n)⟩⟩
+  have test := SharedParameters.read_cells
+    (fun f v => (P f → v = true) ∧ (N f → v = false)) sample key
+    (fun e v => v = true ∧ jin r e) read
+  refine Iff.trans ?_ (test.trans ?_)
+  · simp only [matchesPrior,(triggers _ _ _).1,Function.comp_apply,eq_iff_iff]
+  · constructor
+    · intro h e j np nn
+      exact h e true false (by simp [nn]) (by simp [np]) (by simp [j])
+    · intro h e a b ha hb ne
+      apply h e
+      · exact Classical.byContradiction fun n => ne (by simp [n])
+      · exact fun p => ne (by rw [ha.1 p,hb.1 p])
+      · exact fun n => ne (by rw [ha.2 n,hb.2 n])
 
 /-- 四候齐的实质见证。两书局部模型均可完全恢复，却不能逆推发汗后或互换作用域。 -/
 theorem same_signs_different_trigger :
@@ -1014,16 +986,14 @@ theorem preserve_after_ban (C : (E → Signs) → Prop) (H : (E → Signs) → (
     have eq : records g = r := congrFun (congrFun e false) (.inr rfl)
     rw [← eq]
     exact ⟨⟨_,((books_iff C H g).mp hg).2⟩,(action_iff A P l w ban _).mp ⟨v,hv⟩⟩
-  · intro h i x
-    have old := (projection_iff_history C H).mpr (fun r hr => (h r hr).1) i
-    constructor
-    · intro hx
-      obtain ⟨g,hg,eq⟩ := (old x).mp hx
+  · intro h
+    have old := (projection_iff_history C H).mpr (fun r hr => (h r hr).1)
+    have keep : ExactProjection (Joint (books C H)) (withBan C H A P l w ban) Prod.fst := by
+      refine Core.projection _ _ _ (fun _ hz => hz.1) (fun g hg => ?_)
       obtain ⟨v,hv⟩ := (action_iff A P l w ban (records g)).mpr
         (h _ ((books_iff C H g).mp hg).1).2
-      exact ⟨(g,v),⟨hg,hv⟩,eq⟩
-    · rintro ⟨z,⟨hz,_⟩,rfl⟩
-      exact hz i
+      exact ⟨(g,v),⟨hg,hv⟩,rfl⟩
+    exact fun i => Core.compose (old i) keep
 
 /-- 四候已含脉浮。第 51 条作全域最终许可时覆盖另一条规范的反证输入，
     撤这一条只能使部分反证失效。 -/

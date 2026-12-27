@@ -1,6 +1,7 @@
 import MedicalHarness.Global.Moisture
 import MedicalHarness.Studies.X05
 import MedicalHarness.Global.Books.Materials
+import MedicalHarness.Unified.Irredundance
 
 /-! 源流、转述和采纳三层分开。L 为出现位置，Q 为已经核定论域的命题，
     R 为问题所需的出处单位。只沿明确允许传递该命题的边追溯。 -/
@@ -21,35 +22,41 @@ inductive From (d : Register L Q R) (q : Q) (r : R) : L → Prop where
 
 variable (d : Register L Q R) (q : Q) (r : R)
 
-theorem grounded {l : L} (h : From d q r l) : ∃ k, d.base k q r := by
-  induction h with
-  | original b => exact ⟨_,b⟩
-  | via _ _ ih => exact ih
-
 theorem least {p : L → Prop} (init : ∀ k, d.base k q r → p k)
     (step : ∀ k l, p k → d.keeps k l q → p l) {l} (h : From d q r l) : p l := by
   induction h with
   | original b => exact init _ b
   | via _ a ih => exact step _ _ ih a
 
+theorem grounded {l : L} (h : From d q r l) : ∃ k, d.base k q r :=
+  least d q r (p := fun _ => ∃ k, d.base k q r) (fun k b => ⟨k,b⟩) (fun _ _ a _ => a) h
+
 /-- 归属按命题及出处计，不按传播路径计。同一位置可以有不止一项内容。 -/
 def Evidence (s : L → Prop) := ∃ l, s l ∧ From d q r l
 
 def add (s : L → Prop) (l : L) : L → Prop := fun x => s x ∨ x = l
 
+private theorem add_iff (s : L → Prop) (l : L) (P : L → Prop) :
+    (∃ x, add s l x ∧ P x) ↔ (∃ x, s x ∧ P x) ∨ P l := by
+  simp [add,or_and_right,exists_or]
+
 theorem extra (s : L → Prop) (l : L) :
-    Evidence d q r (add s l) ↔ Evidence d q r s ∨ From d q r l := by
-  simp [Evidence,add,or_and_right,exists_or]
+    Evidence d q r (add s l) ↔ Evidence d q r s ∨ From d q r l :=
+  add_iff s l (From d q r)
+
+/-- 固定每个位置对问题和来源的贡献。其余材料只会给这个答案增加另一条依据。 -/
+private theorem replace_iff (P : Q → R → L → Prop) (a b : L) :
+    (∀ s x y, (∃ l, add s a l ∧ P x y l) ↔ (∃ l, add s b l ∧ P x y l)) ↔
+      ∀ x y, P x y a ↔ P x y b := by
+  simp only [add_iff]
+  exact ⟨fun h x y => by simpa using h (fun _ => False) x y,
+    fun h _ x y => or_congr_right (h x y)⟩
 
 /-- 对任何其余材料，交换两处后保留全部出处答案恰须各自可追到相同的根。 -/
 theorem exchange (a b : L) :
     (∀ s q' r', Evidence d q' r' (add s a) ↔ Evidence d q' r' (add s b)) ↔
-    ∀ q' r', From d q' r' a ↔ From d q' r' b := by
-  constructor
-  · intro f x y
-    simpa [Evidence,add] using f (fun _ => False) x y
-  · intro h s x y
-    rw [extra,extra,h x y]
+    ∀ q' r', From d q' r' a ↔ From d q' r' b :=
+  replace_iff (From d) a b
 
 /-- 可查到某说与把该说当作本次规律分开。选择采纳时仍要保留同一出处和读法。 -/
 def Applied (s : L → Prop) (endorse : L → Q → Prop) :=
@@ -112,39 +119,26 @@ def Allowed (named spasm : Prop) (u v : Place) :=
 
 theorem coverage (n t : Prop) (s : Place → Prop) :
     Needs n t s ↔ ∃ u v, Allowed n t u v ∧ ∀ x ∈ packet u v, s x := by
+  have pick (a b : Place) (p : Prop) :
+      (s a ∨ (¬p ∧ s b)) ↔ ∃ x, (x = a ∨ (¬p ∧ x = b)) ∧ s x := by
+    simp [or_and_right,exists_or,and_assoc]
+  simp only [Needs,pick,packet,List.forall_mem_cons,List.not_mem_nil,false_implies,
+    implies_true,and_true]
   constructor
-  · rintro ⟨a,b,c,e,h,k⟩
-    rcases h with m|⟨p,m⟩ <;> rcases k with l|⟨r,l⟩
-    · exact ⟨explicitLi,longWu,⟨.inl rfl,.inl rfl⟩,by simp [packet,a,b,c,e,m,l]⟩
-    · exact ⟨explicitLi,shortWu,⟨.inl rfl,.inr ⟨r,rfl⟩⟩,by simp [packet,a,b,c,e,m,l]⟩
-    · exact ⟨parallelLi,longWu,⟨.inr ⟨p,rfl⟩,.inl rfl⟩,by simp [packet,a,b,c,e,m,l]⟩
-    · exact ⟨parallelLi,shortWu,⟨.inr ⟨p,rfl⟩,.inr ⟨r,rfl⟩⟩,by simp [packet,a,b,c,e,m,l]⟩
+  · rintro ⟨a,b,c,e,⟨u,hu,m⟩,v,hv,l⟩
+    exact ⟨u,v,⟨hu,hv⟩,a,b,c,e,m,l⟩
   · rintro ⟨u,v,⟨h,k⟩,z⟩
-    simp only [packet,List.forall_mem_cons,List.not_mem_nil,false_implies,
-      implies_true,and_true] at z
     obtain ⟨a,b,c,e,m,l⟩ := z
-    refine ⟨a,b,c,e,?_,?_⟩ <;> grind only
+    exact ⟨a,b,c,e,⟨u,h,m⟩,v,k,l⟩
 
 theorem six_different {n t : Prop} {u v : Place} (h : Allowed n t u v) :
     (packet u v).Nodup ∧ (packet u v).length = 6 := by
   rcases h with ⟨rfl|⟨_,rfl⟩,rfl|⟨_,rfl⟩⟩ <;> decide
 
 theorem distinct_bound {α : Type} [DecidableEq α] (chosen xs : List α)
-    (nd : chosen.Nodup) (sub : ∀ x ∈ chosen, x ∈ xs) : chosen.length ≤ xs.length := by
-  induction chosen generalizing xs with
-  | nil => simp
-  | cons a as ih =>
-    have m := sub a (by simp)
-    obtain ⟨no,rem⟩ := List.nodup_cons.mp nd
-    have rest : ∀ x ∈ as, x ∈ xs.erase a := by
-      intro x hx
-      have neq : x ≠ a := by intro e; subst x; exact no hx
-      exact (List.mem_erase_of_ne neq).mpr (sub x (List.mem_cons_of_mem _ hx))
-    have bound := ih _ rem rest
-    rw [List.length_erase_of_mem m] at bound
-    have pos := List.length_pos_of_mem m
-    simp only [List.length_cons]
-    omega
+    (nd : chosen.Nodup) (sub : ∀ x ∈ chosen, x ∈ xs) : chosen.length ≤ xs.length :=
+  Irredundance.count nd Eq (fun x hx => ⟨x,sub x hx,rfl⟩)
+    (fun _ _ _ _ _ a b => a.trans b.symm)
 
 theorem six_required (n t : Prop) (xs : List Place) (h : Needs n t (· ∈ xs)) :
     6 ≤ xs.length := by
@@ -199,13 +193,10 @@ theorem trace_iff (distinct source u : Bool) (l : Option Bool) :
     · exact .original (.inl ⟨rfl,rfl⟩)
     · exact .original (.inr ⟨rfl,by simp⟩)
   constructor
-  · intro h
-    induction h with
-    | original w =>
-      rcases w with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> simp [root]
-    | via _ e ih =>
-      rcases e with ⟨rfl,rfl⟩
-      exact ih
+  · apply least _ _ _ (p := fun k => u = root distinct k source)
+    · rintro _ (⟨rfl,rfl⟩|⟨rfl,rfl⟩) <;> simp [root]
+    · rintro _ _ eq ⟨rfl,rfl⟩
+      exact eq
   · rintro rfl
     cases l with
     | none => exact .via (main source) ⟨rfl,rfl⟩
@@ -243,12 +234,8 @@ theorem peony (accept same exclusive : Bool) :
 /-- 采纳也能给出双向交换判据。比较时连发言者的采纳条件一起带入。 -/
 theorem applied_exchange (e : L → Q → Prop) (a b : L) :
     (∀ s x y, Applied d x y (add s a) e ↔ Applied d x y (add s b) e) ↔
-      ∀ x y, (From d x y a ∧ e a x) ↔ (From d x y b ∧ e b x) := by
-  constructor
-  · intro h x y
-    simpa [Applied,add] using h (fun _ => False) x y
-  · intro h s x y
-    simp only [Applied,add,or_and_right,exists_or,exists_eq_left,h x y]
+      ∀ x y, (From d x y a ∧ e a x) ↔ (From d x y b ∧ e b x) :=
+  replace_iff (fun x y l => From d x y l ∧ e l x) a b
 
 /-- 《难经》任病原句按并列后件读。省去内苦结只保留男女两分支。
     同一证明也适用于“肾先绝”蕴含肾绝时省去先后限制的局部比较。 -/
@@ -289,9 +276,8 @@ theorem fifth_silent (D : List String → Prop)
       "不可刺" ∈ answers Studies.X16.earlier g)) :
     ∀ g, D g → "不可刺" ∉ answers Studies.X16.earlier g := by
   intro g a h
-  have x := (same g a).mpr h
-  rw [Books.WB.fifth_exact] at x
   rw [← Studies.X16.same_inputs, Studies.X16.exact_condition] at h
-  exact consistent g a x.2.1 h.2.1
+  have eq := (fifth_domain D).mp same g a h.1 h.2.2.1 h.2.2.2
+  exact consistent g a (eq.mpr h.2.1) h.2.1
 
 end MedicalHarness.Unified.Transmission

@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Interpretation.Alternatives
 import MedicalHarness.Global.Books.NJ.Volumes
+import MedicalHarness.Unified.Core
 
 /-! 十案共享选择的精确投影。另试验跨方计味、题头禁令的传递。
     传递试设不加入原有据联合表。 -/
@@ -20,23 +21,17 @@ def WithReading (B : Theory M) (r : List Nat) (z : M × Assignment) :=
 /-- 保持整份原赋值，另给同一读法下的跨书计量。B 不得私下锁定另一肝重。 -/
 theorem reading_fibre (B : Theory M) (r : List Nat) :
     ExactProjection (fun m => B m ∧ r ∈ rows admitted) (WithReading B r) Prod.fst := by
-  intro m
-  constructor
-  · rintro ⟨hm,hr⟩
+  refine Core.projection _ _ _ ?_ ?_
+  · rintro _ ⟨hm,hv,ha,_⟩
+    exact ⟨hm,(admitted_iff r).mpr ⟨hv,ha⟩⟩
+  · rintro m ⟨hm,hr⟩
     obtain ⟨hv,ha⟩ := (admitted_iff r).mp hr
     exact ⟨(m,model false (fourJin r) 22123),⟨hm,hv,ha,(releases false _).1⟩,rfl⟩
-  · rintro ⟨⟨m,_⟩,⟨hm,hv,ha,_⟩,rfl⟩
-    exact ⟨hm,(admitted_iff r).mpr ⟨hv,ha⟩⟩
 
 theorem reading_iff (B : Theory M) (r : List Nat) :
     Possible (WithReading B r) ↔ Possible B ∧ r ∈ rows admitted := by
-  constructor
-  · rintro ⟨z,h⟩
-    have m := (reading_fibre B r z.1).mpr ⟨z,h,rfl⟩
-    exact ⟨⟨z.1,m.1⟩,m.2⟩
-  · rintro ⟨⟨m,hm⟩,hr⟩
-    obtain ⟨z,h,_⟩ := (reading_fibre B r m).mp ⟨hm,hr⟩
-    exact ⟨z,h⟩
+  simpa only [Possible,Reachable,Function.comp_apply,and_true,exists_and_right] using
+    (projection_reachable (reading_fibre B r) (fun _ => True)).symm
 
 /-- 对原语言的任意问题保真。查询肝重等受读法支配的量须另算。 -/
 theorem old_questions (B q : Theory M) {r : List Nat} (hr : r ∈ rows admitted) :
@@ -50,14 +45,12 @@ theorem old_questions (B q : Theory M) {r : List Nat} (hr : r ∈ rows admitted)
 theorem measured_iff (B : Theory M) (r : List Nat) (n : Nat) :
     Possible (fun z => WithReading B r z ∧ z.2.totalLiang = n) ↔
     Possible B ∧ r ∈ rows admitted ∧ n = liver (fourJin r) + 115 := by
-  constructor
-  · rintro ⟨z,h,hn⟩
-    obtain ⟨hb,hr⟩ := (reading_iff B r).mp ⟨z,h⟩
+  have weight (z) (h : WithReading B r z) : z.2.totalLiang = liver (fourJin r) + 115 := by
     obtain ⟨_,_,_,_,_,_,_,_,_,_,hl,ht,_,_⟩ := h.2.2.2
-    exact ⟨hb,hr,hn.symm.trans (ht.trans (congrArg (· + 115) hl))⟩
-  · rintro ⟨⟨m,hm⟩,hr,rfl⟩
-    obtain ⟨hv,ha⟩ := (admitted_iff r).mp hr
-    exact ⟨(m,model false (fourJin r) 22123),⟨hm,hv,ha,(releases false _).1⟩,rfl⟩
+    exact ht.trans (congrArg (· + 115) hl)
+  rw [← and_assoc,← reading_iff]
+  exact ⟨fun ⟨z,h,eq⟩ => ⟨⟨z,h⟩,eq.symm.trans (weight z h)⟩,
+    fun ⟨⟨z,h⟩,eq⟩ => ⟨z,h,(weight z h).trans eq.symm⟩⟩
 
 /-- 读法贯穿各处，不能一处取四斤而另一处取二斤。 -/
 theorem mixed_mass_impossible (B : Theory M) (r : List Nat) :
@@ -141,14 +134,8 @@ theorem linked_iff (B : Theory M) (p b : Bool) (r : List Nat) :
   have key : r ∈ rows (linked p b) ↔ r ∈ rows admitted ∧ assigned p b r[9]? := by
     rw [rows_iff,rows_iff]
     exact linked_selection p b families r
-  rw [key]
-  constructor
-  · rintro ⟨z,h,t⟩
-    obtain ⟨ok,hr⟩ := (reading_iff B r).mp ⟨z,h⟩
-    exact ⟨ok,hr,t⟩
-  · rintro ⟨ok,hr,t⟩
-    obtain ⟨z,h⟩ := (reading_iff B r).mpr ⟨ok,hr⟩
-    exact ⟨z,h,t⟩
+  rw [key,← and_assoc,← reading_iff]
+  exact exists_and_right
 
 theorem linked_counts (p b : Bool) :
     (rows (linked p b)).Nodup ∧
@@ -160,10 +147,8 @@ theorem linked_counts (p b : Bool) :
 /-- 不痛和注文的痛须在同人同部同时才相抵。观察取值是同一函数。 -/
 theorem pain_iff {A : Type} (x y : A) :
     (∃ pain : A → Prop, ¬pain x ∧ pain y) ↔ x ≠ y := by
-  constructor
-  · rintro ⟨pain,no,yes⟩ rfl
-    exact no yes
-  · exact fun ne => ⟨(· = y),ne,rfl⟩
+  simpa [eq_comm (a := y),and_comm] using
+    (Core.signed (· = true) (· = false) (fun b : Bool => if b then y else x))
 
 /-- 题头是否传递到所回指的每条同次决定，另作开关。若有对应前件实例，
     〔166〕的当吐与题头传下来的禁吐不能同立。 -/

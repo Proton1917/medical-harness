@@ -1,0 +1,250 @@
+[
+  {
+    "module": "Irredundance",
+    "chapter": "原律的必要性与最简表示.md",
+    "question": "保每个有号赋值时，53,382 条联合律最少需要多少条？",
+    "status": "已证明",
+    "assumptions": [
+      "保留同项肯否不共真，沿用有据联合完整表的原子及单后件与拒绝律语法",
+      "允许改写任意前件，不引入辅助原子"
+    ],
+    "result": "53,248 律各有单撤反例。另须从 23488 与 28980 至少留一律。两套最短子表均有 53,249 条，133 条可同时省。53,060 个挖去后件的试验点和 189 个无解前件试验点还给出任意同语法重写的下界。",
+    "proofs": [
+      "signed_meet",
+      "obey_meet",
+      "Test.least_of_trace",
+      "Test.forced_head",
+      "Test.enabled",
+      "Test.one_input",
+      "Test.separate",
+      "Test.flat_bound",
+      "Cases.liver_pair"
+    ],
+    "local": [
+      "NJ77.3",
+      "JG01A.2",
+      "SH08D.3",
+      "WB06C.6"
+    ],
+    "sources": [],
+    "limits": [
+      "具体试验点由程序核对。真析取、共同量及合法性另固定时，原律子集最少为 53,085 条。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "原律的必要性与最简表示.md",
+    "question": "不同前件可以共用一组出口时，怎样证明没有更短的表示？",
+    "status": "已证明",
+    "assumptions": [
+      "保所有有号赋值，入口为原子合取，出口仅以单层共用标记为条件",
+      "同一前件和后件可以重写，允许交叠，按入口与出口律数计价"
+    ],
+    "result": "54 组共用覆盖 675 格，直写 52,574 律加 144 个入口及 297 个出口。对补回后的赋值与缺失后件作行列分配，卡住同一类表示的下界 53,015。",
+    "proofs": [
+      "expand_shared",
+      "Test.one_input",
+      "Test.shared_bound",
+      "Test.cover_bound",
+      "Test.layered_bound"
+    ],
+    "local": [
+      "SH06C.17",
+      "SH06C.18",
+      "SH06C.19",
+      "JG13.14",
+      "JG02A.7",
+      "JG16.5"
+    ],
+    "sources": [],
+    "limits": [
+      "匹配由程序核对。出口若可再加独立条件，此界不适用。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "原律的必要性与最简表示.md",
+    "question": "把局部条件留在出口，展开恰回原支，可用多短的单层表？",
+    "status": "已证明",
+    "assumptions": [
+      "将任一最短子表的原前件分成互不相交的入口和出口条件",
+      "每个共用标记存在量化，逐支展开不能多出或漏掉关系"
+    ],
+    "result": "按相同后件前件交集枚举拆分，逐块分配计数格。52,370 条直写、166 个入口、377 个出口共 52,913 条，达到下界。",
+    "proofs": [
+      "conditioned",
+      "conditioned_bound"
+    ],
+    "local": [
+      "SH08E.29",
+      "SH20.32",
+      "JG10.26",
+      "JG10.67"
+    ],
+    "sources": [],
+    "limits": [
+      "此处展开必须恰回原支。多层并允许相抵的空支时另证上下界。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "多层规则的上下界.md",
+    "question": "允许任意多层联用后，最少律数是否已知？",
+    "status": "已证明",
+    "assumptions": [
+      "固定可见项和隐项各自正反相斥，不允许自选免费背景。",
+      "多层单后件律允许交互和有环，存在消去隐项后精确恢复全部合格赋值。"
+    ],
+    "result": "有据联合 53,382 条律以 52,908 条精确表示，且不可能更少。固定分离 52,439 条后，551 条余表最少 469 条。构造允许全新隐项、多层依赖和环。原有 59 标记给出取等例。",
+    "proofs": [
+      "Factor.multilevel",
+      "Factor.exclude",
+      "Factor.lower",
+      "Factor.normalized",
+      "Factor.layer",
+      "Factor.folded_pair"
+    ],
+    "local": [
+      "SH08E.26",
+      "JG17B.18",
+      "JG17B.19"
+    ],
+    "sources": [],
+    "limits": [
+      "计价限逐份恢复可见有号赋值，免费条件只含同一项的正反相斥。551 条余律的上下界均由 Lean 核验。全表至余表的分离和恢复另有书面证明与程序核对。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "原律的必要性与最简表示.md",
+    "question": "共用禁汗和受诊者两项是否足以把淋家、疮家和衄家互换？",
+    "status": "已反驳",
+    "assumptions": [
+      "同次同义主动汗法，沿用三条身份对应和三条禁令"
+    ],
+    "result": "三入两出保住六项关系，但每个入口各有只取本家、受诊者和禁汗的相容见证。完整表见证另含固定共同量。",
+    "proofs": [
+      "Cases.three_classes",
+      "Cases.no_synonym"
+    ],
+    "local": [
+      "SH06C.17",
+      "SH06C.18",
+      "SH06C.19",
+      "JG13.14",
+      "JG02A.7",
+      "JG16.5"
+    ],
+    "sources": [],
+    "limits": [
+      "只比较这两项共用后件，发汗后结果仍有各自前提。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "原律的必要性与最简表示.md",
+    "question": "保可补性的最少表和保规定输入已能共存的最少表相同吗？",
+    "status": "已反驳",
+    "assumptions": [
+      "固定原域、共同量与真析取，按原律子集取最少",
+      "以前次完整表的极小输入覆盖为前提，重放 208,983 组和固定受诊者后的 67,682 组"
+    ],
+    "result": "原域可补性最少 681 律，固定受诊者后 673 律。仅保 10,134 规定输入共同有解可以取空表。若未另给真析取，两种可补性最少数分别为 682、674。",
+    "proofs": [
+      "projection_iff",
+      "alternatives_iff",
+      "choice_denial",
+      "prescribed"
+    ],
+    "local": [
+      "SW17.39",
+      "LS08.8",
+      "WB01A.3",
+      "WB01G.3",
+      "SW74D.31"
+    ],
+    "sources": [],
+    "limits": [
+      "原规定列已有同一参数见证，空表不能解释原来的必然后果。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "原律的必要性与最简表示.md",
+    "question": "归并保持所有向上保持问题的必然后果，等价于什么模型条件？",
+    "status": "已证明",
+    "assumptions": [
+      "同一输入下每个原模型仍是省表模型，明否以独立有号原子表示",
+      "同时保可补性、原真析取和同一共同量，见证取省表模型中实际可用成员"
+    ],
+    "result": "充要条件为每个省表模型含有一个原模型。规定列最少 38,882 律，原外给全域最少 53,057 律，固定受诊者后的全域最少 53,049 律。原域无法凑齐十六难五个假例的全部条件。",
+    "proofs": [
+      "Queries.positive_iff",
+      "Queries.forced_atom",
+      "Queries.last_step",
+      "Queries.restore",
+      "Queries.trim_choices"
+    ],
+    "local": [
+      "NJ16.5",
+      "NJ16.6",
+      "NJ16.7",
+      "NJ16.8",
+      "NJ16.9",
+      "NJ77.3",
+      "JG01A.2"
+    ],
+    "sources": [],
+    "limits": [
+      "不保任意缺项问题和完整赋值。外加十六难假例资料须另核。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "原律的必要性与最简表示.md",
+    "question": "按之心下满痛兼虚家，同次同义下法能否同时宜下与禁下？",
+    "status": "前提矛盾",
+    "assumptions": [
+      "同一受诊者同次决定，宜“下之”可进入宜“下”，并取同一最终语气的宜禁互斥"
+    ],
+    "result": "31406、27789 在原表可同时给宜“下之”和禁“下”，补该对应即触发 53681。六支与二十四支直接前件交叉，原域 136 对和固定受诊者后 72 对由可补变冲突。",
+    "proofs": [
+      "Cases.purge_alignment"
+    ],
+    "local": [
+      "JG10.22",
+      "SH12A.6",
+      "SH06A.38",
+      "SH08E.29",
+      "JG10.26"
+    ],
+    "sources": [],
+    "limits": [
+      "具体反例由程序回代。扩大试验包含苦下，不能按字面给所有处置建立等价。未重建试读的完整冲突边界。"
+    ]
+  },
+  {
+    "module": "Irredundance",
+    "chapter": "多层规则的上下界.md",
+    "question": "若准许任意选取删可见项封闭的背景，最少能用多少单后件律？",
+    "status": "已证明",
+    "assumptions": [
+      "背景不计费，可把一份完整旧模型存为隐藏量，要求可见赋值为其子集。"
+    ],
+    "result": "可自定背景时恰需51,233律。固定正反相斥为唯一背景时严格超过这个数，不能把两种成本相混。",
+    "proofs": [
+      "Factor.free_minimum",
+      "Factor.denial_gap",
+      "hidden_bound"
+    ],
+    "local": [
+      "SH08E.26",
+      "JG17B.18",
+      "JG17B.19"
+    ],
+    "sources": [],
+    "limits": [
+      "这是对计数规则的反例，不是一套可采的医学机制。"
+    ]
+  }
+]

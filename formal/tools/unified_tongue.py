@@ -160,7 +160,7 @@ def parallel_texts(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pages", type=Path, help="九份 HTML 的本地目录，文件名用书名及版本后缀")
-    parser.add_argument("--show-hits", action="store_true", help="列出本机段号及候选原段")
+    parser.add_argument("--show-hits", action="store_true", help="列出电子本段号及候选原段")
     args = parser.parse_args()
     finite_trials()
     if args.pages:

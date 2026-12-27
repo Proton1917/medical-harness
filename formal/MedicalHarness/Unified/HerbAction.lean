@@ -1,5 +1,8 @@
 import MedicalHarness.Unified.Expansion
 import MedicalHarness.Unified.RecipeFactors
+import MedicalHarness.Unified.Core
+import MedicalHarness.Global.Interpretation.Alternatives
+import MedicalHarness.Global.Coverage
 import MedicalHarness.Global.Books.BC
 import MedicalHarness.Studies.SH06A
 import MedicalHarness.Studies.SH06C
@@ -21,7 +24,7 @@ section Evidence
 variable {X K Q : Type}
 
 /-- 每题含条件、作用域和对象。未记一题不限制其回答。 -/
-def Within (s t : Q → Prop) := ∀ q, s q → t q
+abbrev Within (s t : Q → Prop) := Global.Joint.Within s t
 def Allowed (p n v : Q → Prop) := Within p v ∧ ∀ q, n q → ¬v q
 def FitsAll (p n m : X → Q → Prop) := ∀ x, Allowed (p x) (n x) (m x)
 def Consistent (p n : X → Q → Prop) := ∀ x q, p x q → ¬n x q
@@ -31,6 +34,14 @@ variable (p n : X → Q → Prop) (key : X → K)
 theorem compatible (h : Consistent p n) : FitsAll p n p :=
   fun x => ⟨fun _ u => u, fun q a b => h x q b a⟩
 
+private theorem vary_row (h : Consistent p n) (x : X) {v : Q → Prop}
+    (hv : Allowed (p x) (n x) v) :
+    ∃ m, FitsAll p n m ∧ m x = v ∧ ∀ y, y ≠ x → m y = p y := by
+  obtain ⟨m,⟨_,hm⟩,hx,rest⟩ := Global.Interpretation.Alternatives.vary
+    (fun _ => none) (fun i => Allowed (p i) (n i)) x rfl p
+    ⟨fun _ _ e => by contradiction,compatible p n h⟩ v hv
+  exact ⟨m,hm,hx,rest⟩
+
 /-- 给定一组可见性味。所有题必须由同一主体支持，余行可同取最小补全。 -/
 theorem joint_iff (h : Consistent p n) (k : K) (v : Q → Prop) :
     (∃ m, FitsAll p n m ∧ ∃ x, key x = k ∧ m x = v) ↔
@@ -38,14 +49,9 @@ theorem joint_iff (h : Consistent p n) (k : K) (v : Q → Prop) :
   constructor
   · rintro ⟨m,hm,x,hk,rfl⟩
     exact ⟨x,hk,hm x⟩
-  · classical
-    rintro ⟨x,hk,hx⟩
-    refine ⟨fun y => if y = x then v else p y,?_,x,hk,by simp⟩
-    intro y
-    by_cases e : y = x
-    · subst y
-      simpa using hx
-    · simpa [e] using compatible p n h y
+  · rintro ⟨x,hk,hx⟩
+    obtain ⟨m,hm,eq,_⟩ := vary_row p n h x hx
+    exact ⟨m,hm,x,hk,eq⟩
 
 /-- 不增补任何医学假设时，由共同属性可以肯定的最大集合恰为记录交集。 -/
 theorem guaranteed_iff (h : Consistent p n) (k : K) (q : Q) :
@@ -56,63 +62,51 @@ theorem guaranteed_iff (h : Consistent p n) (k : K) (q : Q) :
 theorem uniform_iff :
     (∃ f : K → Q → Prop, FitsAll p n (fun x => f (key x))) ↔
     ∀ x y, key x = key y → ∀ q, p x q → ¬n y q := by
+  have per (q : Q) := Core.signed (fun x => p x q) (fun x => n x q) key
   constructor
-  · rintro ⟨f,h⟩ x y e q a b
-    apply (h y).2 q b
-    change f (key y) q
-    rw [← e]
-    exact (h x).1 q a
+  · rintro ⟨f,h⟩ x y e q
+    exact (per q).mp ⟨fun k => f k q,fun z => (h z).1 q,fun z => (h z).2 q⟩ x y e
   · intro h
-    refine ⟨fun k q => ∃ x, key x = k ∧ p x q, fun y =>
-      ⟨fun _ u => ⟨y,rfl,u⟩,?_⟩⟩
-    rintro q v ⟨x,e,u⟩
-    exact h x y e q u v
+    have ex q := (per q).mpr (fun x y e => h x y e q)
+    obtain ⟨f,fit⟩ := (Core.fixed _).mpr ex
+    exact ⟨fun k q => f q k,fun x => ⟨fun q => (fit q).1 x,fun q => (fit q).2 x⟩⟩
 
 /-- 要保留原先每一种联合补全，任意两个同类异物必须逐题同为明肯或同为明否。 -/
 theorem conservative_iff (h : Consistent p n) :
     (∀ m, FitsAll p n m → ∃ f : K → Q → Prop, ∀ x, f (key x) = m x) ↔
     ∀ x y, x ≠ y → key x = key y → ∀ q, (p x q ∧ p y q) ∨ (n x q ∧ n y q) := by
-  classical
+  simp only [show ∀ m : X → Q → Prop,
+    (∃ f : K → Q → Prop, ∀ x, f (key x) = m x) ↔ Core.Determines (fun _ => True) key m
+      from fun m => by simpa using Core.recover_iff (fun _ => True) key m]
   constructor
   · intro all x y ne eq q
-    have same (m) (ok : FitsAll p n m) : m x q ↔ m y q := by
-      obtain ⟨f,hf⟩ := all m ok
-      rw [← hf x,← hf y,eq]
-    have step (a b : X) (diff : b ≠ a) (s : ∀ m, FitsAll p n m → (m a q ↔ m b q))
+    have same := congrFun (all p (compatible p n h) x y trivial trivial eq) q
+    have step (a b : X) (diff : b ≠ a) (e : key a = key b)
         (no : ¬p b q) : n a q := by
       apply Classical.byContradiction
       intro missing
-      let m := fun t r => p t r ∨ t = a ∧ r = q
-      have ok : FitsAll p n m := by
-        intro t
-        refine ⟨fun _ u => Or.inl u,?_⟩
-        rintro r v (u | ⟨rfl,rfl⟩)
-        · exact h t r u v
-        · exact missing v
-      exact (s m ok).mp (Or.inr ⟨rfl,rfl⟩) |>.elim no (fun e => diff e.1)
+      obtain ⟨m,ok,left,rest⟩ := vary_row p n h a (v := fun r => ¬n a r)
+        ⟨fun r => h a r,fun _ u v => v u⟩
+      apply no
+      rw [← rest b diff,← all m ok a b trivial trivial e,left]
+      exact missing
     by_cases a : p x q
-    · exact Or.inl ⟨a,(same p (compatible p n h)).mp a⟩
-    · exact Or.inr ⟨step x y (Ne.symm ne) same (mt (same p (compatible p n h)).mpr a),
-        step y x ne (fun m ok => (same m ok).symm) a⟩
-  · intro all m ok
-    refine ⟨fun k q => ∃ y, key y = k ∧ m y q,?_⟩
-    intro x
+    · exact Or.inl ⟨a,same.mp a⟩
+    · exact Or.inr ⟨step x y (Ne.symm ne) eq (mt same.mpr a),step y x ne eq.symm a⟩
+  · intro all m ok x y _ _ eq
+    by_cases same : x = y
+    · exact congrArg m same
     funext q
-    apply propext
-    refine ⟨?_,fun u => ⟨x,rfl,u⟩⟩
-    rintro ⟨y,e,v⟩
-    by_cases r : y = x
-    · exact r ▸ v
-    rcases all y x r e q with a|b
-    · exact (ok x).1 q a.2
-    · exact ((ok y).2 q b.1 v).elim
+    rcases all x y same eq q with ⟨a,b⟩|⟨a,b⟩
+    · simp [(ok x).1 q a,(ok y).1 q b]
+    · simp [(ok x).2 q a,(ok y).2 q b]
 end Evidence
 
 section Positive
 variable {Q A B X : Type}
 
 /-- 只有正面记录时，整组可能回答是各记录向上扩充所得的并。 -/
-def Answers (r : (Q → Prop) → Prop) (v : Q → Prop) := ∃ s, r s ∧ Within s v
+abbrev Answers (r : (Q → Prop) → Prop) (v : Q → Prop) := Global.Joint.Covered r v
 
 theorem covers_iff (r t : (Q → Prop) → Prop) :
     (∀ v, Answers r v → Answers t v) ↔
@@ -193,9 +187,13 @@ theorem robust_iff (key : X → K) (add : X → Prop) (p n : X → Q → Prop)
       (read (key x) (fun q => tests q ∧ v q) ↔ add x)) ↔
     ∀ x y, key x = key y → add x → ¬add y →
       ∃ q, tests q ∧ ((p x q ∧ n y q) ∨ (n x q ∧ p y q)) := by
-  classical
+  let ok (z : X × (Q → Prop)) := Allowed (p z.1) (n z.1) z.2
+  let obs (z : X × (Q → Prop)) := (key z.1,fun q => tests q ∧ z.2 q)
+  have criterion := Core.signed (fun z => ok z ∧ add z.1) (fun z => ok z ∧ ¬add z.1) obs
   constructor
-  · rintro ⟨read,ok⟩ x y e hx hy
+  · rintro ⟨read,fit⟩ x y e hx hy
+    have disjoint := criterion.mp ⟨Function.uncurry read,
+      fun z h => (fit _ _ h.1).mpr h.2,fun z h v => h.2 ((fit _ _ h.1).mp v)⟩
     apply Classical.byContradiction
     intro no
     let a := fun q => p x q ∨ tests q ∧ p y q
@@ -210,34 +208,33 @@ theorem robust_iff (key : X → K) (add : X → Prop) (p n : X → Q → Prop)
       rintro q v (u|⟨t,u⟩)
       · exact h y q u v
       · exact no ⟨q,t,.inl ⟨u,v⟩⟩
-    have same : (fun q => tests q ∧ a q) = (fun q => tests q ∧ b q) := by
-      funext q
-      apply propext
-      simp only [a,b]
-      grind only
-    have r := (ok x _ left).mpr hx
-    rw [same,e] at r
-    exact hy ((ok y _ right).mp r)
+    apply disjoint (x,a) (y,b) _ ⟨left,hx⟩ ⟨right,hy⟩
+    refine Prod.ext e ?_
+    change (fun q => tests q ∧ a q) = (fun q => tests q ∧ b q)
+    funext q
+    apply propext
+    simp only [a,b]
+    grind only
   · intro separate
-    refine ⟨fun k v => ∃ x, key x = k ∧ add x ∧ ∀ q, tests q →
-      (p x q → v q) ∧ (n x q → ¬v q),?_⟩
-    intro y v ok
-    constructor
-    · rintro ⟨x,e,hx,matchAll⟩
-      apply Classical.byContradiction
-      intro bad
-      obtain ⟨q,t,a|b⟩ := separate x y e hx bad
-      · exact ok.2 q a.2 ((matchAll q t).1 a.1).2
-      · exact (matchAll q t).2 b.1 ⟨t,ok.1 q b.2⟩
-    · exact fun hy => ⟨y,rfl,hy,fun q t =>
-        ⟨fun u => ⟨t,ok.1 q u⟩,fun w u => ok.2 q w u.2⟩⟩
+    obtain ⟨f,yes,no⟩ := criterion.mpr (by
+      rintro ⟨x,a⟩ ⟨y,b⟩ eq ⟨left,hx⟩ ⟨right,hy⟩
+      obtain ⟨q,t,opposed⟩ := separate x y (congrArg Prod.fst eq) hx hy
+      have same := congrFun (congrArg Prod.snd eq) q
+      rcases opposed with ⟨u,v⟩|⟨u,v⟩
+      · exact right.2 q v (same.mp ⟨t,left.1 q u⟩).2
+      · exact left.2 q u (same.mpr ⟨t,right.1 q v⟩).2)
+    exact ⟨Function.curry f,fun x v h =>
+      ⟨fun seen => Classical.byContradiction fun neg => no (x,v) ⟨h,neg⟩ seen,
+       fun pos => yes (x,v) ⟨h,pos⟩⟩⟩
 
 /-- 同一药物的一切固定属性在两个背景上都一样时，任何只读这些属性的函数均失败。 -/
 theorem opposite {A B : Type} (x y : X) (read : X → A) (answer : X → B)
     (eq : read x = read y) (ne : answer x ≠ answer y) :
     ¬∃ f : A → B, ∀ z, f (read z) = answer z := by
+  letI : Nonempty B := ⟨answer x⟩
   rintro ⟨f,h⟩
-  exact ne ((h x).symm.trans ((congrArg f eq).trans (h y)))
+  exact ne ((Core.recover_iff (fun _ => True) read answer).mp
+    ⟨f,fun z _ => h z⟩ x y trivial trivial eq)
 end Decisions
 
 section Organs
@@ -318,21 +315,15 @@ theorem minimal_read (c a : Bool) :
     (∃ f : Option (Fin 5) × String → String, ∀ x ∈ entries,
       f (observed c a x) = x.target) ↔ c = true ∧ a = true := by
   constructor
-  · rintro ⟨f,h⟩
-    constructor
-    · cases c
-      · have eq : observed false a entries[7] = observed false a entries[8] := rfl
-        exact False.elim ((by decide : entries[7].target ≠ entries[8].target)
-          ((h _ (List.getElem_mem (l:=entries) (n:=7) (by decide))).symm.trans
-            ((congrArg f eq).trans (h _ (List.getElem_mem (l:=entries) (n:=8) (by decide))))))
-      · rfl
-    · cases a
-      · have eq : observed c false entries[11] = observed c false entries[12] := by
-          cases c <;> rfl
-        exact False.elim ((by decide : entries[11].target ≠ entries[12].target)
-          ((h _ (List.getElem_mem (l:=entries) (n:=11) (by decide))).symm.trans
-            ((congrArg f eq).trans (h _ (List.getElem_mem (l:=entries) (n:=12) (by decide))))))
-      · rfl
+  · intro h
+    have det := (Core.recover_iff (· ∈ entries) (observed c a) Occurrence.target).mp h
+    have distinct (i j : Fin entries.length) (ne : entries[i].target ≠ entries[j].target) :
+        observed c a entries[i] ≠ observed c a entries[j] :=
+      fun eq => ne (det _ _ (List.get_mem _ i) (List.get_mem _ j) eq)
+    have color := distinct ⟨7,by decide⟩ ⟨8,by decide⟩ (by decide)
+    have action := distinct ⟨11,by decide⟩ ⟨12,by decide⟩ (by decide)
+    cases c <;> cases a <;>
+      first | exact ⟨rfl,rfl⟩ | exact (color rfl).elim | exact (action rfl).elim
   · rintro ⟨rfl,rfl⟩
     exact ⟨fun x => readTarget x.1 x.2,by decide⟩
 
@@ -462,8 +453,8 @@ theorem sweet_obstruction (K : Type) (background : K) :
 theorem open_limit {Q : Type} (pos : Bool → Q → Prop) :
     ¬∃ f : (Q → Prop) → Bool, ∀ added v, Within (pos added) v → f v = added := by
   rintro ⟨f,h⟩
-  exact Bool.false_ne_true ((h false (fun _ => True) (fun _ _ => trivial)).symm.trans
-    (h true _ (fun _ _ => trivial)))
+  exact opposite false true (fun _ (_ : Q) => True) id rfl Bool.false_ne_true
+    ⟨f,fun added => h added _ (fun _ _ => trivial)⟩
 
 theorem receivers :
     has BC281.rows ⟨298,.main,"雷丸",.effect,"","利","丈夫"⟩ = true ∧

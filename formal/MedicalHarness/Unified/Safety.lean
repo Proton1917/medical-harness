@@ -1,5 +1,5 @@
 import MedicalHarness.Global.Books.BC
-import MedicalHarness.Unified.Validation
+import MedicalHarness.Unified.External
 
 /-! 毒性记载、一定期间的事件人数和反事实归因。先核同一主体的记载，
     再给报告和边际数所允许的全部结果。最后单独复算一份公开系统综述的表。 -/
@@ -59,12 +59,18 @@ def hi (s : Register) := min (s.n - s.z) (s.r + s.u)
 /-- 每个整数点均可构造，且明确排除无事件人数已经超过总数的情况。 -/
 theorem count_iff (s : Register) (k : Nat) :
     Possible s k ↔ s.z ≤ s.n ∧ lo s ≤ k ∧ k ≤ hi s := by
+  -- 漏报可补入，冗余可扣除。只剩在险总数和已核无事件下界另作限制。
+  have net := Core.restrict (Validation.correction s.r s.u (min s.r s.f) (s.r+s.u))
+    (fun t => t+s.z ≤ s.n) k
+  simp only [Prod.exists] at net
   unfold lo hi
   constructor
   · rintro ⟨hit,extra,missed,clear,h⟩
+    have := net.mpr ⟨missed,extra,by omega⟩
     omega
   · intro h
-    exact ⟨min k s.r,s.r - k,k - s.r,s.n - k,by omega⟩
+    obtain ⟨missed,extra,g⟩ := net.mp (by omega)
+    exact ⟨s.r-extra,extra,missed,s.n-k,by omega⟩
 
 theorem feasible_iff (s : Register) :
     (∃ k, Possible s k) ↔ s.z ≤ s.n ∧ lo s ≤ hi s := by
@@ -111,9 +117,11 @@ theorem no_zero_decoder {A : Type} (extra : A) (n : Nat) (hn : 0 < n) :
   have mark := fit.1.1 3
   simp [BC.Accepts, recorded_examples.1] at mark
   rintro ⟨f,h⟩
-  have a := h v p m fit mark
-  have k := underreporting n 0 hn
-  exact Nat.one_ne_zero ((a _ k.2).mp ((a _ k.1).mpr rfl))
+  let s : Register := ⟨n,0,0,1,0⟩
+  obtain ⟨none,one⟩ := underreporting n 0 hn
+  exact External.mixed_obstruction (fun _ : {k // Possible s k} => s)
+    (fun k => k.val = 0) s ⟨⟨0,none⟩,rfl,rfl⟩ ⟨⟨1,one⟩,rfl,Nat.one_ne_zero⟩
+    ⟨f v p m extra, fun k => h v p m fit mark _ k.property⟩
 
 /-- 分母未知时，固定正数份完整有效报告，发生比例可为一，
     也可严格小于任意给定的单位分数。 -/
@@ -165,8 +173,9 @@ theorem subgroup_counterexample :
     ∀ j : Nat, (∃ k rest, Possible ⟨2,1,0,0,0⟩ k ∧ j ≤ 1 ∧ rest ≤ 2-1 ∧ j+rest = k)
       ↔ j = 0 ∨ j = 1 := by
   intro j
-  simp only [complete]
-  exact ⟨by rintro ⟨k,rest,h⟩; omega,fun h => ⟨1,1-j,by omega⟩⟩
+  rw [subgroup_iff _ _ _ (by decide), feasible_iff]
+  simp only [lo,hi]
+  omega
 
 /-- 已知真实边际数后，配对仍能移动的整数步数。 -/
 theorem width (n k c : Nat) (hk : k ≤ n) (hc : c ≤ n) :
@@ -175,18 +184,20 @@ theorem width (n k c : Nat) (hk : k ≤ n) (hc : c ≤ n) :
 theorem unique_attribution (n k c : Nat) (hk : k ≤ n) (hc : c ≤ n) :
     (∀ a b, Coupled n k c a → Coupled n k c b → a = b) ↔
       k = 0 ∨ c = 0 ∨ k = n ∨ c = n := by
-  simp only [coupling_iff]
   constructor
   · intro eq
-    have pair := eq (k-c) (min k (n-c)) (by omega) (by omega)
-    omega
-  · intros
+    apply Classical.byContradiction
+    intro h
+    have p := Validation.harm_ambiguous n c k (by omega) (by omega) (by omega) (by omega)
+    exact Nat.ne_of_lt (Nat.lt_succ_self _) (eq _ _ p.1 p.2)
+  · simp only [coupling_iff]
+    intros
     omega
 
 theorem paired_counterexample :
     Possible ⟨2,1,0,0,0⟩ 1 ∧ Coupled 2 1 1 0 ∧ Coupled 2 1 1 1 := by
-  simp only [complete, coupling_iff]
-  decide
+  exact ⟨(complete ..).mpr (by decide),Validation.harm_ambiguous 2 1 1
+    (by decide) (by decide) (by decide) (by decide)⟩
 
 /-! ## Lee 等，2021，表 1 与不良事件正文
 

@@ -1,0 +1,29 @@
+{
+  "profile": "joint",
+  "mask": 4,
+  "limit": "固定 joint 共同量、同一人同一次决定。仅在原表有号域内求解。正文宜可、方名陈述、异层及否定分列。同名制本逐一试接，另核制本所指、剂次与复察条件。",
+  "near_limit": "补项数按有号项计。已给事实固定，只有新增项受菜单限制。补足后才触发的宜可与原诊已有依据分列。",
+  "modes": ["advised","permitted","forbidden","required","indication","general_advice"],
+  "history": ["history","pulse_history","before","order","reaction","happened","response","follow_up","exposure","time","treatment_window"],
+  "observations": ["observed","observed_on","pulse_feature","exam"],
+  "external_prefix": "shared/post.",
+  "required_prefix": "shared/post.require.",
+  "external_kinds": ["direct","existence","record","embedded","subclaim"],
+  "source_layer": "正文",
+  "positive": ["advised","permitted"],
+  "ban": "forbidden",
+  "reports": "reports",
+  "statements": ["actual","stated_prescription"],
+  "terms": {"class":"classification","patient_class":"classification","assessment":"classification"},
+  "predicates": {
+    "actual": {
+      "diagnosis":"classification","classification":"classification","assessment":"classification","named_as":"classification","归属":"classification",
+      "mechanism":"mechanism","cause":"mechanism","causal_relation":"mechanism","disease_site":"mechanism",
+      "treatment":"treatment","intervention":"treatment","intervention_relation":"treatment"
+    }
+  },
+  "wrappers": ["reports","priority","timing"],
+  "name_by_kind": {"stated_prescription": 1},
+  "name_by_relation": {"prescribe": 2, "prescribed": 4},
+  "source_predicate": "prescribed"
+}

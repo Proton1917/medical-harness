@@ -3,6 +3,7 @@ import MedicalHarness.Studies.SH06B
 import MedicalHarness.Studies.SH06C
 import MedicalHarness.Studies.SH07B
 import MedicalHarness.Studies.SH08C
+import MedicalHarness.Unified.Core
 
 /-! 顺序图中的点是同一病程内已经区分的处置机会。标签取已有动作的投影。
     none 表示未作所问动作。未记时，证据关系可容许多个标签。 -/
@@ -139,25 +140,22 @@ def First (E : Fin n → Fin n → Prop) (L : Fin n → Option A → Prop) (a : 
 theorem first_iff {L : Fin n → Option A → Prop} {t} (h : Clock E t)
     (available : ∀ i, ∃ b, L i b) (a : A) :
     First E L a ↔ ∃ i, L i (some a) ∧ ∀ j, Path E j i → L j none := by
-  classical
   constructor
   · rintro ⟨_,f,i,ok,fit,e,hid⟩
     exact ⟨i,e ▸ fit i,fun j p => (hid j (follow ok p)) ▸ fit j⟩
   · rintro ⟨i,act,hid⟩
     obtain ⟨u,ok,e⟩ := earliest h i
-    let f := fun j => if j = i then some a else if u j < u i then none
-      else Classical.choose (available j)
-    refine ⟨u,f,i,ok,?_,by simp [f],?_⟩
-    · intro j
+    let choice := fun j b => L j b ∧ (j = i → b = some a) ∧ (u j < u i → b = none)
+    have live (j) : ∃ b, choice j b := by
       by_cases s : j = i
       · subst j
-        simpa [f] using act
+        exact ⟨_,act,fun _ => rfl,fun z => (Nat.lt_irrefl _ z).elim⟩
       by_cases z : u j < u i
-      · simpa [f,s,z] using hid j ((e j).mp z)
-      · simpa [f,s,z] using Classical.choose_spec (available j)
-    · intro j b
-      have s : j ≠ i := fun eq => Nat.ne_of_lt b (congrArg u eq)
-      simp [f,s,b]
+      · exact ⟨_,hid j ((e j).mp z),fun k => (s k).elim,fun _ => rfl⟩
+      obtain ⟨b,hb⟩ := available j
+      exact ⟨b,hb,fun k => (s k).elim,fun k => (z k).elim⟩
+    obtain ⟨f,r⟩ := (Core.fixed choice).mpr live
+    exact ⟨u,f,i,ok,fun j => (r j).1,(r i).2.1 rfl,fun j => (r j).2.2⟩
 
 theorem idle_iff {L : Fin n → Option A → Prop} {t} (h : Clock E t) :
     (∃ u f, Clock E u ∧ Fits L f ∧ ∀ i, f i = none) ↔ ∀ i, L i none :=
@@ -486,6 +484,24 @@ namespace Policy
 
 variable {I X : Type} (hit : I → X → Prop) (first : I → Bool) (take : I → Prop)
 
+/-- 同一份旧解释可以命中多处。只保留旧解释和位置，恰须同位的命中段同向。
+    一个实作位与两个次序位由同一判据处理。 -/
+private theorem assign_iff {K : Type} (slot : I → K) :
+    (∃ f : X → K → Bool, ∀ i, take i → ∀ x, hit i x → f x (slot i) = first i) ↔
+    ∀ i j, take i → take j → first i ≠ first j →
+      (∃ x, hit i x ∧ hit j x) → slot i ≠ slot j := by
+  have rule := Core.recover_iff (fun z : I × X => take z.1 ∧ hit z.1 z.2)
+    (fun z => (z.2,slot z.1)) (fun z => first z.1)
+  refine Iff.trans ?_ (rule.trans ?_)
+  · exact ⟨fun ⟨f,h⟩ => ⟨Function.uncurry f,fun ⟨i,x⟩ k => h i k.1 x k.2⟩,
+      fun ⟨f,h⟩ => ⟨Function.curry f,fun i a x b => h (i,x) ⟨a,b⟩⟩⟩
+  · constructor
+    · rintro h i j a b ne ⟨x,u,v⟩ e
+      exact ne (h (i,x) (j,x) ⟨a,u⟩ ⟨b,v⟩ (Prod.ext rfl e))
+    · rintro h ⟨i,x⟩ ⟨j,y⟩ ⟨a,u⟩ ⟨b,v⟩ e
+      obtain ⟨rfl,k⟩ := Prod.mk.inj e
+      exact Classical.byContradiction fun ne => h i j a b ne ⟨x,u,v⟩ k
+
 /-- 对整个输入域一次选定哪些原段同指。保留其他量和原定次序，补入实作与评价。 -/
 def Extends (plan : X → Bool) :=
   ∃ actual reversed : X → Bool, (∀ x, reversed x = (plan x ^^ actual x)) ∧
@@ -494,19 +510,12 @@ def Extends (plan : X → Bool) :=
 theorem extend_iff (plan : X → Bool) :
     Extends hit first take plan ↔
       ∀ i j, take i → take j → first i ≠ first j → ¬∃ x, hit i x ∧ hit j x := by
-  classical
+  have one := assign_iff hit first take (fun _ => ())
+  simp only [ne_eq,not_true_eq_false] at one
+  refine Iff.trans ?_ one
   constructor
-  · rintro ⟨_,_,_,h⟩ i j a b ne ⟨x,u,v⟩
-    exact ne ((h i a x u).symm.trans (h j b x v))
-  · intro ok
-    let actual := fun x => decide (∃ i, take i ∧ hit i x ∧ first i = true)
-    refine ⟨actual,fun x => plan x ^^ actual x,fun _ => rfl,?_⟩
-    intro i a x u
-    cases e : first i
-    · apply decide_eq_false
-      rintro ⟨j,b,v,f⟩
-      exact ok i j a b (by simp [e,f]) ⟨x,u,v⟩
-    · exact decide_eq_true ⟨i,a,u,e⟩
+  · exact fun ⟨f,_,_,h⟩ => ⟨fun x _ => f x,h⟩
+  · exact fun ⟨f,h⟩ => ⟨fun x => f x (),fun x => plan x ^^ f x (),fun _ => rfl,h⟩
 
 /-- 在相反方向能共见，唯有双方均属指定三处才因渴与不渴排除时，
     一切可取的策略都包含于某个单向组或这组例外。 -/
@@ -548,15 +557,13 @@ theorem two_slots (slot : I → Bool)
     (hub : ∀ d, ∃ i, first i = d ∧ ∀ j, first j ≠ d → ∃ x, hit i x ∧ hit j x) :
     (∃ value : X → Bool → Bool, ∀ i x, hit i x → value x (slot i) = first i) ↔
       ∃ flip : Bool, ∀ i, slot i = (first i ^^ flip) := by
+  have test := assign_iff hit first (fun _ => True) slot
+  simp only [true_implies] at test
+  rw [test]
   constructor
-  · rintro ⟨v,ok⟩
+  · intro disjoint
     obtain ⟨a,ha,u⟩ := hub false
     obtain ⟨b,hb,w⟩ := hub true
-    have disjoint (i j) (ne : first i ≠ first j) (common : ∃ x, hit i x ∧ hit j x) :
-        slot i ≠ slot j := by
-      obtain ⟨x,p,q⟩ := common
-      intro e
-      exact ne ((ok i x p).symm.trans ((congrArg (v x) e).trans (ok j x q)))
     have diff := disjoint a b (by simp [ha,hb]) (u b (by simp [hb]))
     refine ⟨slot a,fun i => ?_⟩
     cases e : first i
@@ -564,8 +571,9 @@ theorem two_slots (slot : I → Bool)
       exact (by decide : ∀ a b c : Bool, a ≠ b → b ≠ c → c = (false ^^ a)) _ _ _ diff n
     · have n := disjoint a i (by simp [ha,e]) (u i (by simp [e]))
       exact (by decide : ∀ a c : Bool, a ≠ c → c = (true ^^ a)) _ _ n
-  · rintro ⟨f,eq⟩
-    exact ⟨fun _ bit => bit ^^ f, fun i _ _ => by rw [eq i]; cases f <;> simp⟩
+  · rintro ⟨f,eq⟩ i j ne _
+    rw [eq i,eq j]
+    cases f <;> simp [ne]
 
 end Policy
 end MedicalHarness.Unified.ActionSequence

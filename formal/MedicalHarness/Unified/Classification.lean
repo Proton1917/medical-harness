@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Interpretation.Regions
 import MedicalHarness.Studies.SH08A
+import MedicalHarness.Unified.Core
 
 /-! 同一次观察的三种归属。沿用全局正反证据的开放模型及原有转属判据。
     以下是指定条文的限制模型。问项只索引查询，不参与生成前件。 -/
@@ -105,7 +106,8 @@ theorem possible_iff (e : Exam) :
   · rintro ⟨a,face,ctx,pos,neg⟩
     exact ⟨face,ctx,fun x n => neg j n (pos j x)⟩
   · intro ok
-    exact ⟨(support e).positive,ok.1,ok.2.1,fun _ => id,consistent e ok⟩
+    obtain ⟨a,fit⟩ := (evidence_possible _).mpr (consistent e ok)
+    exact ⟨a,ok.1,ok.2.1,fit⟩
 
 abbrev Answer := Query → Prop
 
@@ -200,8 +202,8 @@ theorem opposed_and_unknown :
 
 theorem same_review_conflict :
     ¬Possible (support {joint with afterCycle := true, unhealed := true}).Fits := by
-  rintro ⟨_,p,n⟩
-  exact n j rfl (p j rfl)
+  rw [evidence_possible]
+  exact fun dis => dis j rfl rfl
 
 /-! 补证问题。m 只选择肯定本支所需的文字，未选择的项不限制 e。
     例如在吴氏首条，m.damp 为假表示选取明否湿温这一项。
@@ -263,37 +265,41 @@ theorem omit_w (m : Exam) (miss : ¬wu m) :
   cases x : m.warm <;> simp [wu,trialW,x] at miss ⊢
   exact miss
 
+/-- 两方向的充分性都取目标本家的肯定证据。必要性只需一诊，来源必真而目标可假。 -/
+private theorem restore_test {src dst : Query} {keep : Exam → Exam → Prop} {m : Exam}
+    (test : Prop) (supply : ∀ e, keep m e → test → (support e).positive dst)
+    (withdraw : ¬test → ∃ e, Allowed e ∧ keep m e ∧ Yes e src ∧
+      ∃ a, (support e).Fits a ∧ ¬a dst) :
+    Restores src dst keep m ↔ test := by
+  constructor
+  · intro all
+    apply Classical.byContradiction
+    intro miss
+    obtain ⟨e,ok,k,p,a,fit,n⟩ := withdraw miss
+    exact n (all e ok k a fit (p.2 _ fit))
+  · exact fun yes e _ k _ fit _ => fit.1 dst (supply e k yes)
+
 theorem restore_j_iff (m : Exam) :
     Restores w j keepJ m ↔
     (m.noStool ∧ m.interiorFull ∧ m.difficult) ∨ m.retchOnGrain := by
   rw [show ((m.noStool ∧ m.interiorFull ∧ m.difficult) ∨ m.retchOnGrain) ↔
     zhang m by simp [zhang, and_assoc]]
-  constructor
-  · intro all
-    apply Classical.byContradiction
-    intro miss
-    obtain ⟨ok,k,p,_,a,fit,n⟩ := omit_j m miss
-    exact n (all _ ok k a fit (p.2 _ fit))
-  · intro yes e _ k a fit _
-    apply fit.1 j
-    change zhang e = true
-    simp [zhang] at yes ⊢
+  apply restore_test
+  · intro e k yes
+    simp [support,zhang] at yes ⊢
     unfold keepJ at k
     grind
+  · intro miss
+    obtain ⟨ok,k,p,_,n⟩ := omit_j m miss
+    exact ⟨_,ok,k,p,n⟩
 
 theorem restore_w_iff (m : Exam) : Restores j w keepW m ↔ wu m := by
-  constructor
-  · intro all
-    apply Classical.byContradiction
-    intro miss
-    obtain ⟨ok,k,p,a,fit,n⟩ := omit_w m miss
-    exact n (all _ ok k a fit (p.2 _ fit))
-  · intro yes e _ k a fit _
-    apply fit.1 w
-    change wu e = true
-    simp [wu] at yes ⊢
+  apply restore_test
+  · intro e k yes
+    simp [support,wu] at yes ⊢
     unfold keepW at k
     grind
+  · exact fun miss => ⟨_,omit_w m miss⟩
 
 /-- 只差面赤时，在面目俱赤与本次面诊同指的条件下，吴氏原观察能补足心例。 -/
 def remainingHeart (e : Exam) :=
@@ -321,14 +327,14 @@ theorem label_alone :
     Allowed missingFace ∧ remainingHeart missingFace ∧
     Underdetermined (fun a => (support missingFace).Fits a ∧ a w) (fun a => a h) := by
   have ok : Allowed missingFace := by unfold Allowed FaceLink Context; decide
-  refine ⟨ok,rfl,⟨fun _ => True,⟨⟨fun _ _ => trivial,?_⟩,trivial⟩,trivial⟩,
-    ⟨fun q => q ≠ h,⟨⟨?_,?_⟩,by intro x; cases x⟩,fun p => p rfl⟩⟩
-  · intro q n
+  have clear (q : Query) : ¬(support missingFace).negative q := by
+    intro n
     cases q <;> exact Bool.noConfusion n
-  · rintro _ p rfl
-    exact Bool.noConfusion p
-  · intro q n
-    cases q <;> exact Bool.noConfusion n
+  refine ⟨ok,rfl,⟨fun _ => True,⟨⟨fun _ _ => trivial,fun q n => (clear q n).elim⟩,
+    trivial⟩,trivial⟩,⟨fun q => q ≠ h,⟨⟨?_,fun q n => (clear q n).elim⟩,
+    by intro x; cases x⟩,fun p => p rfl⟩⟩
+  rintro _ p rfl
+  exact Bool.noConfusion p
 
 theorem strong_reverse (e : Exam) (ok : Allowed e) (rest : remainingHeart e)
     (a : Answer) (fit : (support e).Fits a) (reverse : a w → e.redBoth)
@@ -572,15 +578,14 @@ theorem packed_visits {I A B : Type} (code : I → A → B) (shared : Region A)
     change m (code i a) ↔ m (code k a)
     rw [(identity i k a a).mpr ⟨rfl,.inr sharedAt⟩]
   · rintro ⟨r,ok,steps,agree⟩
-    let m := fun b => ∃ i a, code i a = b ∧ r i a
-    have same : (fun i a => m (code i a)) = r := by
-      funext i a
-      apply propext
-      refine ⟨?_,fun h => ⟨i,a,rfl,h⟩⟩
-      rintro ⟨k,b,e,h⟩
-      obtain ⟨rfl,rfl | sharedAt⟩ := (identity k i b a).mp e
-      · exact h
-      · exact (agree k i b sharedAt).mp h
+    obtain ⟨m,reads⟩ := (Core.recover_iff (fun _ : I × A => True)
+      (Function.uncurry code) (Function.uncurry r)).mpr (by
+        rintro ⟨i,a⟩ ⟨k,b⟩ _ _ eq
+        obtain ⟨rfl,rfl | common⟩ := (identity i k a b).mp eq
+        · rfl
+        · exact propext (agree i k a common))
+    have same : (fun i a => m (code i a)) = r :=
+      funext fun i => funext fun a => reads (i,a) trivial
     refine ⟨m,fun i => ?_,same.symm ▸ steps⟩
     exact (congrArg (perVisit i) (congrFun same i)).mpr (ok i)
 

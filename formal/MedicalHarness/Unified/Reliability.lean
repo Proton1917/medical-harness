@@ -1,4 +1,4 @@
-import Std
+import MedicalHarness.Unified.Core
 
 /-! 两端只看各自输入的随机换码。用有理数核验有限表与非负条件。
     数据来自 Wong 等（2013）表 11。行列分别为量表和医师，是排在否之前。 -/
@@ -32,15 +32,17 @@ def left (f : Channel) (p : Pair) : Pair :=
   ⟨f.yes * p.a + f.no * p.c, f.yes * p.b + f.no * p.d,
    (1-f.yes) * p.a + (1-f.no) * p.c, (1-f.yes) * p.b + (1-f.no) * p.d⟩
 
-def right (g : Channel) (p : Pair) : Pair :=
-  ⟨g.yes * p.a + g.no * p.b, (1-g.yes) * p.a + (1-g.no) * p.b,
-   g.yes * p.c + g.no * p.d, (1-g.yes) * p.c + (1-g.no) * p.d⟩
+/-- 交换两端后即可复用同一换码，完成后恢复原来的行列次序。 -/
+abbrev transpose (p : Pair) : Pair := ⟨p.a,p.c,p.b,p.d⟩
+
+def right (g : Channel) (p : Pair) : Pair := transpose (left g (transpose p))
 
 theorem factor (p : Pair) (f g : Channel) :
     det (right g (left f p)) = slope f * slope g * det p := by
-  have l : det (left f p) = slope f * det p := by unfold det left slope; grind
-  have r (q : Pair) : det (right g q) = slope g * det q := by unfold det right slope; grind
-  rw [r, l]
+  have tr (q : Pair) : det (transpose q) = det q := by unfold det transpose; grind
+  have l (h : Channel) (q : Pair) : det (left h q) = slope h * det q := by
+    unfold det left slope; grind
+  rw [right, tr, l, tr, l]
   grind
 
 /-- 边际与行列式在总量为一时唯一确定四个格。 -/
@@ -66,6 +68,17 @@ theorem recover (p q : Pair) (hp : mass p = 1) (hq : mass q = 1) :
 def allowed (old new s : Rat) :=
   unit (new - s * old) ∧ unit (new - s * old + s)
 
+/-- 固定一端的新旧边际，消去两个条件概率。每个保留下来的斜率都有合法的通道。 -/
+theorem channel_slopes (old new : Rat) :
+    Global.ExactProjection (allowed old new)
+      (fun f => valid f ∧ f.no + slope f * old = new) slope := by
+  apply Core.projection
+  · rintro f ⟨hf,rfl⟩
+    unfold allowed valid unit slope at *
+    grind
+  · rintro s ⟨a,b⟩
+    exact ⟨⟨new-s*old+s,new-s*old⟩,⟨⟨b,a⟩,by unfold slope; grind⟩,by unfold slope; grind⟩
+
 def moves (p q : Pair) :=
   ∃ f g, valid f ∧ valid g ∧ right g (left f p) = q
 
@@ -85,20 +98,19 @@ theorem margins (p : Pair) (hp : mass p = 1) (f g : Channel) :
 theorem moves_iff (p q : Pair) (hp : mass p = 1) (hq : mass q = 1) :
     moves p q ↔ ∃ s t, allowed (x p) (x q) s ∧ allowed (y p) (y q) t ∧
       det q = s * t * det p := by
+  have l := channel_slopes (x p) (x q)
+  have r := channel_slopes (y p) (y q)
   constructor
   · rintro ⟨f,g,hf,hg,rfl⟩
     obtain ⟨_, hx, hy⟩ := margins p hp f g
-    refine ⟨slope f, slope g, ?_, ?_, factor p f g⟩
-    · rw [hx]; unfold allowed valid unit slope at *; grind
-    · rw [hy]; unfold allowed valid unit slope at *; grind
-  · rintro ⟨s,t,⟨a,b⟩,⟨c,d⟩,hd⟩
-    let f : Channel := ⟨x q - s*x p + s, x q - s*x p⟩
-    let g : Channel := ⟨y q - t*y p + t, y q - t*y p⟩
-    refine ⟨f,g,⟨b,a⟩,⟨d,c⟩,?_⟩
+    exact ⟨_,_,(l _).mpr ⟨f,⟨hf,hx.symm⟩,rfl⟩,(r _).mpr ⟨g,⟨hg,hy.symm⟩,rfl⟩,
+      factor p f g⟩
+  · rintro ⟨s,t,hs,ht,hd⟩
+    obtain ⟨f,⟨hf,fx⟩,rfl⟩ := (l s).mp hs
+    obtain ⟨g,⟨hg,gy⟩,rfl⟩ := (r t).mp ht
     obtain ⟨hm,hx,hy⟩ := margins p hp f g
-    rw [recover _ q hm hq, hx, hy, factor, hd]
-    unfold slope f g
-    grind
+    exact ⟨f,g,hf,hg,(recover _ q hm hq).mpr
+      ⟨hx.trans fx,hy.trans gy,(factor p f g).trans hd.symm⟩⟩
 
 /-- 共享两个固定通道时，共同二元状态的发生率可以逐问题改变。 -/
 def binary (f g : Channel) (a b : Rat) := right g (left f ⟨a,0,0,b⟩)
@@ -226,11 +238,9 @@ theorem reconstruct (f g : Channel) (h : inverse g f) (p : Pair) :
     unfold inverse at h
     unfold left
     grind
+  rw [hl, right, right]
+  change transpose (left f (left g (transpose p))) = p
   rw [hl]
-  cases p
-  unfold inverse at h
-  unfold right
-  grind
 
 
 /-- 即便不要求条件独立，共用二元状态的固定边际响应也不能形成折返。 -/

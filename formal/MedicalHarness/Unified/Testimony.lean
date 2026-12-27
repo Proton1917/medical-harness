@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Unified.Transmission
 import MedicalHarness.Unified.Dampness
 import MedicalHarness.Unified.ExternalCases
@@ -8,6 +9,24 @@ import MedicalHarness.Unified.FourSchools
     这里只检验指明的注释分支，不修改底本或原表。 -/
 namespace MedicalHarness.Unified.Testimony
 open Global Global.Interpretation.Regions Studies
+
+-- 诊察肯否与终端许可各在一个已对齐的位置上比较。
+private theorem one_position (p n : Prop) :
+    (∃ q : Prop, (p → q) ∧ (n → ¬q)) ↔ ¬(p ∧ n) := by
+  have key := Core.signed (fun _ : Unit => p) (fun _ => n) id
+  refine Iff.trans ?_ (key.trans ?_)
+  · exact ⟨fun ⟨q,u,v⟩ => ⟨fun _ => q,fun _ => u,fun _ => v⟩,
+      fun ⟨f,u,v⟩ => ⟨f (),u (),v ()⟩⟩
+  · simp
+
+/-- 固定一种有据读法，若其可用域包含其余各读法的可用域，就能同时取到上界。
+    即使病例域为空，仍需有一种符合书证的读法。 -/
+private theorem widest {Θ X : Type} (eligible : Θ → Prop) (scope : Θ → Region X)
+    (d : Region X) (ok : Prop) (best : Θ) (attain : ok → eligible best)
+    (cap : ∀ t, eligible t → ok ∧ Included (scope t) (scope best)) :
+    (∃ t, eligible t ∧ Included d (scope t)) ↔ ok ∧ Included d (scope best) :=
+  ⟨fun ⟨t,a,h⟩ => ⟨(cap t a).1,included_trans h (cap t a).2⟩,
+   fun ⟨a,h⟩ => ⟨best,attain a,h⟩⟩
 
 namespace Wet
 
@@ -45,8 +64,8 @@ theorem robust_iff (e a p n : Prop) :
     robust e a p n ↔ ¬(p ∧ n) ∧ (a → e ∧ p) := by
   have min : ¬(p ∧ n) → before p n p := fun h => ⟨id,fun y x => h ⟨x,y⟩⟩
   constructor
-  · rintro ⟨⟨c,h⟩,k⟩
-    have d : ¬(p ∧ n) := fun ⟨x,y⟩ => h.2 y (h.1 x)
+  · rintro ⟨live,k⟩
+    have d := (one_position p n).mp live
     exact ⟨d,((extend_iff _ _ _ _).mp (k p (min d))).2⟩
   · rintro ⟨d,k⟩
     exact ⟨⟨p,min d⟩,fun c h => (extend_iff _ _ _ _).mpr
@@ -242,7 +261,7 @@ def first (k : Nat) (hard rapid : Prop) (l h i f : Bool) :=
 
 theorem first_iff (k : Nat) (hard rapid : Prop) (l h i f : Bool) :
     first k hard rapid l h i f ↔ ¬(hard ∧ rapid ∧ k ≤ level l h i f) :=
-  ⟨fun ⟨_,a,b⟩ ⟨c,d⟩ => b d (a c),fun n => ⟨hard,id,fun p q => n ⟨q,p⟩⟩⟩
+  one_position hard _
 
 theorem original_two (hard rapid : Prop) (l h i f : Bool) :
     (first 0 hard rapid l h i f ↔ TongueScope.judgement True False hard rapid l h) ∧
@@ -259,25 +278,21 @@ def panel (allowOne banOne : Prop) (k : Nat) :=
 
 theorem panel_iff (a b : Prop) (k : Nat) :
     panel a b k ↔ 1 ≤ k ∧ k ≤ 2 ∧ (a → k = 2) ∧ (b → k = 1) := by
-  constructor
-  · intro h
-    have v : ¬k ≤ 0 := (h.2 0).1 (.inl rfl)
-    refine ⟨by omega,h.1,?_,?_⟩
-    · intro u
-      have y : ¬k ≤ 1 := (h.2 1).1 (.inr ⟨u,rfl⟩)
-      have z := h.1
-      omega
-    · intro u
-      have y : k ≤ 1 := (h.2 1).2 (.inr ⟨u,rfl⟩)
-      omega
-  · rintro ⟨l,h,u,v⟩
-    refine ⟨h,fun i => ⟨?_,?_⟩⟩
-    · rintro (rfl|⟨z,rfl⟩)
-      · exact Nat.not_le_of_lt l
-      · rw [u z]; decide
-    · rintro (rfl|⟨z,rfl⟩)
-      · exact h
-      · rw [v z]; decide
+  classical
+  unfold panel
+  refine Iff.trans (joint_bounds _ _ _ (if a then 2 else 1) (if b then 1 else 2)
+    ?_ ?_ ?_ ?_ ?_ k) ?_
+  · rintro i (rfl | ⟨h,rfl⟩) <;> split <;> simp_all
+  · rintro i (rfl | ⟨h,rfl⟩) <;> split <;> simp_all
+  · right
+    by_cases h : a
+    · exact ⟨1,.inr ⟨h,rfl⟩,by simp [h]⟩
+    · exact ⟨0,.inl rfl,by simp [h]⟩
+  · by_cases h : b
+    · exact .inr ⟨1,.inr ⟨h,rfl⟩,by simp [h]⟩
+    · exact .inl (by simp [h])
+  · split <;> decide
+  · split <;> split <;> grind
 
 theorem probes :
     panel False False 1 ∧ panel False False 2 ∧
@@ -326,31 +341,23 @@ theorem compatible_iff (k : Nat) (x : Pair) : preserves k x ↔ domain k x := by
   have ch := cheng_boundary True x.scope (x.toRapid ∧ k ≤ x.middle.val) True True
     x.motionScope x.sameDecision x.sameMethod False False False False False
   dsimp only at ch
-  rw [ch]
-  simp only [domain,motionHere,true_and,true_or,false_and]
-  constructor
-  · rintro ⟨⟨_,yes,no⟩,m⟩
-    exact ⟨fun h r => Nat.lt_of_not_ge (fun c => no ⟨r,c⟩ (yes h)),
-      fun u v => Nat.lt_of_not_ge (fun k => m (.inl ⟨u,v,k⟩)),fun w => m (.inr w)⟩
-  · rintro ⟨p,q,t⟩
-    exact ⟨⟨x.hard,id,fun ⟨v,c⟩ h => Nat.not_le_of_lt (p h v) c⟩,
-      fun h => h.elim (fun ⟨u,v,c⟩ => Nat.not_le_of_lt (q u v) c) t⟩
+  rw [ch,one_position]
+  simp [domain,motionHere,not_or]
 
 /-- 证据固定，所有病例共用一个读法。允许的一阶禁例使最大域退至第一层。 -/
 theorem greatest (a b : Prop) [Decidable b] (d : Region Pair) :
     (∃ k, panel a b k ∧ ∀ x, d x → preserves k x) ↔
     ¬(a ∧ b) ∧ Included d (domain (if b then 1 else 2)) := by
-  simp only [panel_iff,compatible_iff,Included,domain]
-  constructor
-  · rintro ⟨k,⟨h,l,u,v⟩,f⟩
+  simp only [compatible_iff]
+  apply widest (panel a b) domain d (¬(a ∧ b)) (if b then 1 else 2)
+  · intro ok
+    rw [panel_iff]
+    split <;> grind
+  · intro k p
+    obtain ⟨_,l,u,v⟩ := (panel_iff _ _ _).mp p
     have cap : k ≤ (if b then 1 else 2) := by split <;> grind
-    refine ⟨fun ⟨i,j⟩ => ?_,fun x e => ⟨fun p q => Nat.lt_of_lt_of_le ((f x e).1 p q) cap,
-      fun p q => Nat.lt_of_lt_of_le ((f x e).2.1 p q) cap,(f x e).2.2⟩⟩
-    have := u i
-    have := v j
-    omega
-  · rintro ⟨h,f⟩
-    exact ⟨_,by split <;> grind,f⟩
+    exact ⟨by grind,fun x h => ⟨fun i j => Nat.lt_of_lt_of_le (h.1 i j) cap,
+      fun i j => Nat.lt_of_lt_of_le (h.2.1 i j) cap,h.2.2⟩⟩
 
 def test (k : Fin 3) (motion : Prop) : Pair :=
   ⟨True,True,k,True,True,k,motion,True,True⟩
@@ -387,13 +394,17 @@ theorem joint_iff {X : Type} (f : X → Wet.Note) (d : Region X) (r : Options) (
 theorem joint_greatest {X : Type} (f : X → Wet.Note) (d : Region X) (r : Options) :
     (∃ y g, joint f d r y g) ↔
     Survives r ∧ Included d (fun i => Wet.basis (¬r.settleD) True (f i) ∧ ¬(f i).nonCold) := by
-  simp only [joint_iff,Included,Wet.basis]
-  constructor
-  · rintro ⟨y,g,_,s,u,v⟩
-    refine ⟨s,fun x e => ?_⟩
-    have := v x e
+  let accept := fun t : Prop × Prop => t.2 ∧ Survives r ∧ ¬(r.settleD ∧ t.1)
+  let scope := fun t : Prop × Prop => fun i => Wet.basis t.1 t.2 (f i) ∧ ¬(f i).nonCold
+  have cap (t) (a : accept t) :
+      Survives r ∧ Included (scope t) (scope (¬r.settleD,True)) := by
+    refine ⟨a.2.1,?_⟩
+    simp only [Included,scope,Wet.basis]
+    unfold accept at a
     grind
-  · exact fun ⟨s,h⟩ => ⟨¬r.settleD,True,trivial,s,fun v => v.2 v.1,h⟩
+  simpa only [joint_iff,accept,scope,Prod.exists,and_assoc] using
+    widest accept scope d (Survives r) (¬r.settleD,True)
+      (fun s => ⟨trivial,s,fun v => v.2 v.1⟩) cap
 
 def twoNotes (i : Bool) : Wet.Note := ⟨False,False,True,i = true⟩
 

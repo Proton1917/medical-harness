@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Books.WB.Stages
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.WB03G
 import MedicalHarness.Studies.WB03H
 
@@ -101,36 +102,38 @@ theorem layers_sound {p : Process} (h : Common p) : Phased (layers p) := by
 /-- 不预置分层答案。给任意位置史，把下部事件全取湿阻就有一个扩充。 -/
 theorem recover_positions (w : Positions) :
     (∃ p, Common p ∧ places p = w) ↔ Located w := by
-  constructor
-  · rintro ⟨p,h,rfl⟩
-    exact positions_sound h
-  · intro h
-    let p : Process := ⟨w.upper,w.middle,w.sac,w.lower,fun _ => False,w.conditions⟩
-    have up : (fun t => w.upper t ∨ w.sac t) = w.upper :=
-      funext fun t => propext ⟨fun e => e.elim id (fun s => (h.inward t s).2),Or.inl⟩
-    have low : (fun t => w.lower t ∨ False) = w.lower := by simp
-    refine ⟨p,⟨h.onset,h.entry,fun t s => (h.inward t s).1,
-      fun t e => h.via _ (e.resolve_right id),?_⟩,?_⟩
-    · simpa only [p,up,low] using h.moves
-    · simp only [places,p,up,low]
+  refine (Core.projection Located Common places (fun _ => positions_sound) ?_ w).symm
+  intro w h
+  let p : Process := ⟨w.upper,w.middle,w.sac,w.lower,fun _ => False,w.conditions⟩
+  have up : (fun t => w.upper t ∨ w.sac t) = w.upper :=
+    funext fun t => propext ⟨fun e => e.elim id (fun s => (h.inward t s).2),Or.inl⟩
+  have low : (fun t => w.lower t ∨ False) = w.lower := by simp
+  refine ⟨p,⟨h.onset,h.entry,fun t s => (h.inward t s).1,
+    fun t e => h.via _ (e.resolve_right id),?_⟩,?_⟩
+  · simpa only [p,up,low] using h.moves
+  · simp only [places,p,up,low]
+
+/-- 把全部气分放到胃脾。此构造还能保证下部只保留给定的血分事件。 -/
+private theorem lift_layers {y : Layers} (h : Phased y) :
+    ∃ p, Common p ∧ layers p = y ∧ ∀ t, (places p).lower t ↔ y.blood t := by
+  let p : Process := ⟨fun t => t = 0,y.qi,y.ying,fun _ => False,y.blood,{}⟩
+  have w : (fun t => t = 0 ∧ t = 0) = y.wei := by
+    funext t
+    exact propext (by simp [h.onset])
+  have q : (fun t => (0 < t ∧ t = 0) ∨ y.qi t ∨ False) = y.qi := by
+    funext t
+    exact propext (by simp; omega)
+  refine ⟨p,⟨rfl,h.entry,h.inward,fun _ e => h.via _ (e.resolve_left id),?_⟩,?_,fun _ => or_iff_right False.elim⟩
+  · exact ⟨fun _ _ f => f.elim,fun _ _ f => f.elim,fun _ f => f.elim,fun _ f => f.elim⟩
+  · simp only [layers,p,w,q]
 
 /-- 任意允许的分层史也能实现。选气分事件落在胃脾，选无额外未治条件的见证。 -/
 theorem recover_layers (y : Layers) :
     (∃ p, Common p ∧ layers p = y) ↔ Phased y := by
-  constructor
-  · rintro ⟨p,h,rfl⟩
-    exact layers_sound h
-  · intro h
-    let p : Process := ⟨fun t => t = 0,y.qi,y.ying,fun _ => False,y.blood,{}⟩
-    have w : (fun t => t = 0 ∧ t = 0) = y.wei := by
-      funext t
-      exact propext (by simp [h.onset])
-    have q : (fun t => (0 < t ∧ t = 0) ∨ y.qi t ∨ False) = y.qi := by
-      funext t
-      exact propext (by simp; omega)
-    refine ⟨p,⟨rfl,h.entry,h.inward,fun _ e => h.via _ (e.resolve_left id),?_⟩,?_⟩
-    · exact ⟨fun _ _ f => f.elim,fun _ _ f => f.elim,fun _ f => f.elim,fun _ f => f.elim⟩
-    · simp only [layers,p,w,q]
+  refine (Core.projection Phased Common layers (fun _ => layers_sound) ?_ y).symm
+  intro y h
+  obtain ⟨p,g,e,_⟩ := lift_layers h
+  exact ⟨p,g,e⟩
 
 /-- 两份完整局部病程只按实际事件对齐。心包另有上焦路径，不能把它硬作气分。 -/
 structure Link (w : Positions) (y : Layers) : Prop where
@@ -159,68 +162,78 @@ def fill (w : Positions) (y : Layers) : Process :=
   ⟨fun t => w.upper t ∧ (t = 0 ∨ y.qi t),w.middle,w.sac,
     fun t => w.lower t ∧ y.qi t,y.blood,w.conditions⟩
 
+/-- 六项对应足以使逐时选取的肺事件、湿阻事件同时投回两家整段历史。 -/
+theorem fill_recovers {w : Positions} {y : Layers} (a : Located w) (b : Phased y)
+    (c : Link w y) :
+    Common (fill w y) ∧ places (fill w y) = w ∧ layers (fill w y) = y := by
+  let p := fill w y
+  have up : (fun t => p.lung t ∨ p.sac t) = w.upper := by
+    funext t
+    apply propext
+    refine ⟨fun e => e.elim And.left (fun s => (a.inward _ s).2),?_⟩
+    intro u
+    by_cases z : t = 0
+    · exact .inl ⟨u,.inl z⟩
+    exact (c.lung t (Nat.pos_of_ne_zero z) u).imp (fun q => ⟨u,.inr q⟩) id
+  have lo : (fun t => p.damp t ∨ p.stasis t) = w.lower := by
+    funext t
+    exact propext ⟨fun e => e.elim And.left (c.stasis _),
+      fun l => (c.low _ l).imp (fun q => ⟨l,q⟩) id⟩
+  have initial : p.lung 0 := ⟨a.onset,.inl rfl⟩
+  have first : (fun t => t = 0 ∧ p.lung t) = y.wei :=
+    funext fun t => propext ⟨fun e => (b.onset _).mpr e.1,
+      fun v => by obtain rfl := (b.onset _).mp v; exact ⟨rfl,initial⟩⟩
+  have air : (fun t => (0 < t ∧ p.lung t) ∨ p.stomach t ∨ p.damp t) = y.qi := by
+    funext t
+    apply propext
+    constructor
+    · rintro (⟨h,_,e⟩|m|d)
+      · exact e.resolve_left (Nat.ne_of_gt h)
+      · exact c.stomach t m
+      · exact d.2
+    · intro q
+      rcases c.source t q with u|m|l
+      · exact .inl ⟨b.entry _ q,u,.inr q⟩
+      · exact .inr (.inl m)
+      · exact .inr (.inr ⟨l,q⟩)
+  refine ⟨⟨initial,a.entry,fun t s => (a.inward t s).1,?_,?_⟩,?_,?_⟩
+  · change ∀ t, (fun t => p.damp t ∨ p.stasis t) t → Earlier w.middle t
+    rw [lo]
+    exact a.via
+  · rw [up,lo]
+    exact a.moves
+  · unfold places
+    rw [up,lo]
+    rfl
+  · unfold layers
+    rw [first,air]
+    change Layers.mk y.wei y.qi w.sac y.blood = y
+    rw [← c.sac]
+
+/-- 一次保留两份完整历史。后续对任一侧施加的观察均在同一对历史上核对。 -/
+theorem histories : Global.ExactProjection
+    (fun z : Positions × Layers => Located z.1 ∧ Phased z.2 ∧ Link z.1 z.2)
+    Common (fun p => (places p,layers p)) := by
+  refine Core.projection _ _ _ (fun p h => ⟨positions_sound h,layers_sound h,aligned p⟩) ?_
+  rintro ⟨w,y⟩ ⟨a,b,c⟩
+  obtain ⟨h,u,v⟩ := fill_recovers a b c
+  exact ⟨_,h,Prod.ext u v⟩
+
+theorem joint_image (w : Positions) (y : Layers) :
+    (∃ p, Common p ∧ places p = w ∧ layers p = y) ↔ Located w ∧ Phased y ∧ Link w y := by
+  simpa only [Prod.mk.injEq] using (histories (w,y)).symm
+
 /-- 同时给两家完整历史的精确像。按时间逐点拼合，但严格前驱及未来见证一起保留。 -/
 theorem maximal_image (w : Positions) (y : Layers) :
     (∃ p, Common p ∧ places p = w ∧ layers p = y ∧
       (∀ t, p.damp t ↔ w.lower t ∧ y.qi t) ∧
       (∀ t, p.lung t ↔ w.upper t ∧ (t = 0 ∨ y.qi t))) ↔ Located w ∧ Phased y ∧ Link w y := by
   constructor
-  · rintro ⟨p,h,rfl,rfl,_,_⟩
-    exact ⟨positions_sound h,layers_sound h,aligned p⟩
+  · rintro ⟨p,h,u,v,_⟩
+    exact (joint_image w y).mp ⟨p,h,u,v⟩
   · rintro ⟨a,b,c⟩
-    let p := fill w y
-    have up : (fun t => p.lung t ∨ p.sac t) = w.upper := by
-      funext t
-      apply propext
-      refine ⟨fun e => e.elim And.left (fun s => (a.inward _ s).2),?_⟩
-      intro u
-      by_cases z : t = 0
-      · exact .inl ⟨u,.inl z⟩
-      exact (c.lung t (Nat.pos_of_ne_zero z) u).imp (fun q => ⟨u,.inr q⟩) id
-    have lo : (fun t => p.damp t ∨ p.stasis t) = w.lower := by
-      funext t
-      exact propext ⟨fun e => e.elim And.left (c.stasis _),
-        fun l => (c.low _ l).imp (fun q => ⟨l,q⟩) id⟩
-    have initial : p.lung 0 := ⟨a.onset,.inl rfl⟩
-    have first : (fun t => t = 0 ∧ p.lung t) = y.wei :=
-      funext fun t => propext ⟨fun e => (b.onset _).mpr e.1,
-        fun v => by obtain rfl := (b.onset _).mp v; exact ⟨rfl,initial⟩⟩
-    have air : (fun t => (0 < t ∧ p.lung t) ∨ p.stomach t ∨ p.damp t) = y.qi := by
-      funext t
-      apply propext
-      constructor
-      · rintro (⟨h,_,e⟩|m|d)
-        · exact e.resolve_left (Nat.ne_of_gt h)
-        · exact c.stomach t m
-        · exact d.2
-      · intro q
-        rcases c.source t q with u|m|l
-        · exact .inl ⟨b.entry _ q,u,.inr q⟩
-        · exact .inr (.inl m)
-        · exact .inr (.inr ⟨l,q⟩)
-    refine ⟨p,⟨initial,a.entry,fun t s => (a.inward t s).1,?_,?_⟩,?_,?_,
-      fun _ => Iff.rfl,fun _ => Iff.rfl⟩
-    · change ∀ t, (fun t => p.damp t ∨ p.stasis t) t → Earlier w.middle t
-      rw [lo]
-      exact a.via
-    · rw [up,lo]
-      exact a.moves
-    · unfold places
-      rw [up,lo]
-      rfl
-    · unfold layers
-      rw [first,air]
-      change Layers.mk y.wei y.qi w.sac y.blood = y
-      rw [← c.sac]
-
-theorem joint_image (w : Positions) (y : Layers) :
-    (∃ p, Common p ∧ places p = w ∧ layers p = y) ↔ Located w ∧ Phased y ∧ Link w y := by
-  constructor
-  · rintro ⟨p,h,rfl,rfl⟩
-    exact ⟨positions_sound h,layers_sound h,aligned p⟩
-  · intro h
-    obtain ⟨p,a,b,c,_,_⟩ := (maximal_image w y).mpr h
-    exact ⟨p,a,b,c⟩
+    obtain ⟨h,u,v⟩ := fill_recovers a b c
+    exact ⟨_,h,u,v,fun _ => Iff.rfl,fun _ => Iff.rfl⟩
 
 /-- 接回原工程三焦语义。对照只问温病，未取另有伤寒的实例。 -/
 def intoOld (w : Positions) : Stages.History where
@@ -305,14 +318,9 @@ theorem same_layers :
       (places p).lower 2 ∧ ¬(places q).lower 2 := by
   let p := exampleAt 1 2 3 False
   have ok := example_ok 1 2 3 False (by decide) (by decide) (by decide)
-  let q : Process := ⟨fun t => t = 0,(layers p).qi,(layers p).ying,
-    fun _ => False,(layers p).blood,{}⟩
-  refine ⟨p,q,ok,⟨rfl,(layers_sound ok).entry,(layers_sound ok).inward,
-    fun _ h => (layers_sound ok).via _ (h.resolve_left id),?_⟩,?_,.inl ⟨rfl,id⟩,?_⟩
-  · exact ⟨fun _ _ f => f.elim,fun _ _ f => f.elim,fun _ f => f.elim,fun _ f => f.elim⟩
-  · simp only [q,layers,p,exampleAt]
-    congr 1 <;> funext t <;> apply propext <;> simp <;> grind
-  · simp [q,p,layers,places,exampleAt]
+  obtain ⟨q,h,e,b⟩ := lift_layers (layers_sound ok)
+  refine ⟨p,q,ok,h,e.symm,.inl ⟨rfl,id⟩,?_⟩
+  exact fun l => ((b 2).mp l).2
 
 /-- 当肺与心包同现，且胃脾也见气分，两家完整投影仍不能辨有无肺的余邪。 -/
 theorem not_identified :
@@ -336,12 +344,9 @@ theorem not_identified :
 theorem completion (obs : Positions → Prop) (signs : Layers → Prop) :
     (∃ p, Common p ∧ obs (places p) ∧ signs (layers p)) ↔
     ∃ w y, Located w ∧ Phased y ∧ obs w ∧ signs y ∧ Link w y := by
-  constructor
-  · rintro ⟨p,h,a,b⟩
-    exact ⟨places p,layers p,positions_sound h,layers_sound h,a,b,aligned p⟩
-  · rintro ⟨w,y,h,j,a,b,c⟩
-    obtain ⟨p,hp,rfl,rfl⟩ := (joint_image w y).mpr ⟨h,j,c⟩
-    exact ⟨p,hp,a,b⟩
+  simpa only [Global.Reachable,Function.comp_apply,Prod.exists,and_assoc,and_left_comm,
+    and_comm] using (Global.projection_reachable histories
+      (fun z => obs z.1 ∧ signs z.2)).symm
 
 /-- 时段内明确排除所有中焦事件才与这条下焦瘀血路线相抵。
     局部证据可分开满足，留一个未访的中间时点就可能补全。 -/
@@ -453,19 +458,6 @@ theorem records_live :
       exfalso
       revert f
       decide
-
-theorem fill_recovers {w : Positions} {y : Layers} (a : Located w) (b : Phased y)
-    (c : Link w y) :
-    Common (fill w y) ∧ places (fill w y) = w ∧ layers (fill w y) = y := by
-  obtain ⟨p,h,rfl,rfl,d,l⟩ := (maximal_image w y).mpr ⟨a,b,c⟩
-  have e : fill (places p) (layers p) = p := by
-    have ed := funext fun t => propext (d t)
-    have el := funext fun t => propext (l t)
-    unfold fill
-    rw [← ed,← el]
-    rfl
-  rw [e]
-  exact ⟨h,rfl,rfl⟩
 
 theorem maximal_lift (p : Process) (t : Nat) :
     (p.lung t → (fill (places p) (layers p)).lung t) ∧

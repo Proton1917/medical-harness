@@ -1,5 +1,6 @@
 import MedicalHarness.Studies.SW35
 import MedicalHarness.Unified.Mechanism
+import MedicalHarness.Unified.Irredundance
 
 /-! 五位方向、时相和最小观测。ATG 附录 A 的独立共享指标用于固定传向的
 仿射模型。两种传向的并集另证，不对一般医学判断假设群运算。 -/
@@ -19,33 +20,15 @@ theorem five (x : Site) : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 := by
 
 theorem link (d : Site) (x : Signal) (t i : Site) :
     word d x (t,i) = flow d x t.val i := by
-  have a : ∀ k j, source k (0,j) = j := by decide
-  have b : ∀ k j, source k (1,j) = threat k j := by decide
-  have c : ∀ k j, source k (2,j) = threat k (threat k j) := by decide
-  have f : ∀ k j, source k (3,j) = threat k (threat k (threat k j)) := by decide
-  have g : ∀ k j, source k (4,j) = threat k (threat k (threat k (threat k j))) := by decide
-  rcases five t with rfl|rfl|rfl|rfl|rfl
-  · rw [word,a]; exact Bool.xor_false _
-  · rw [word,b]
-    rw [show ((1:Site).val) = 1 by decide]
-    simp [odd,flow]
-  · rw [word,c]
-    rw [show ((2:Site).val) = 2 by decide]
-    simp [odd,flow]
-  · rw [word,f]
-    rw [show ((3:Site).val) = 3 by decide]
-    simp [odd,flow,show ((3:Site).val) = 3 by decide]
-  · rw [word,g]
-    rw [show ((4:Site).val) = 4 by decide]
-    simp [odd,flow,show ((4:Site).val) = 4 by decide]
+  rw [flow_at,Fin.ofNat_val_eq_self]
+  rfl
 
 def Agree (w : List Cell) (d e : Site) (x y : Signal) :=
   ∀ c ∈ w, word d x c = word e y c
 
 theorem agree_iff (w : List Cell) (d e : Site) (x y : Signal) :
     Agree w d e x y ↔ ∀ c ∈ w, x (source d c) = y (source e c) := by
-  have b : ∀ i j t : Bool, (i ^^ t) = (j ^^ t) ↔ i = j := by decide
-  simp only [Agree,word,b]
+  simp only [Agree,word,Bool.xor_left_inj]
 
 /-- 去掉固定的奇偶位后，逐点异或保持封闭。 -/
 def linear (d : Site) (x : Signal) (c : Cell) := x (source d c)
@@ -56,47 +39,21 @@ theorem affine (d : Site) (x y : Signal) (c : Cell) :
 
 theorem finite_horizon (d : Site) (x : Signal) (i : Site) (n : Nat) :
     ∃ t : Site, flow d x n i = word d x (t,i) ∨ flow d x n i = !word d x (t,i) := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    by_cases h : n < 5
-    · exact ⟨⟨n,h⟩,.inl (link d x ⟨n,h⟩ i).symm⟩
-    · obtain ⟨t,ht⟩ := ih (n-5) (by omega)
-      rw [show n = (n-5)+5 by omega,after_five]
-      refine ⟨t,?_⟩
-      rcases ht with h | h
-      · exact .inr (congrArg Bool.not h)
-      · exact .inl (by rw [h,Bool.not_not])
+  refine ⟨Fin.ofNat 5 n,?_⟩
+  simp only [flow_at,word,source]
+  exact (by decide : ∀ a b c : Bool, (a ^^ b) = (a ^^ c) ∨ (a ^^ b) = !(a ^^ c)) _ _ _
 
 def Covers (d : Site) (w : List Cell) := ∀ i, i ∈ w.map (source d)
 
 theorem reconstruction (d : Site) (w : List Cell) :
     (∀ x y, Agree w d d x y → x = y) ↔ Covers d w := by
-  constructor
-  · intro h i
-    apply Classical.byContradiction
-    intro miss
-    have eq := h (fun j => decide (j = i)) (fun _ => false)
-      ((agree_iff _ _ _ _ _).mpr fun c hc => decide_eq_false fun k =>
-        miss (List.mem_map.mpr ⟨c,hc,k⟩))
-    exact (by simp : decide (i = i) ≠ false) (congrFun eq i)
-  · intro h x y eq
-    funext i
-    obtain ⟨c,hc,rfl⟩ := List.mem_map.mp (h i)
-    exact (agree_iff _ _ _ _ _).mp eq c hc
+  simp only [agree_iff,Covers,List.mem_map]
+  exact signal_iff (source d) (· ∈ w)
 
 theorem subset_bound {V : Type} [DecidableEq V] (a b : List V)
     (ha : a.Nodup) (sub : ∀ i ∈ a, i ∈ b) : a.length ≤ b.length := by
-  induction a generalizing b with
-  | nil => simp
-  | cons i a ih =>
-    obtain ⟨hi,h⟩ := List.nodup_cons.mp ha
-    have k := sub i (by simp)
-    have le := ih (b.erase i) h (fun j hj =>
-      (List.mem_erase_of_ne (show j ≠ i from fun e => hi (e ▸ hj))).mpr (sub j (.tail _ hj)))
-    rw [List.length_erase_of_mem k] at le
-    have nonempty : 0 < b.length := List.length_pos_of_mem k
-    simp only [List.length_cons]
-    omega
+  exact Irredundance.count ha Eq (fun i h => ⟨i,sub i h,rfl⟩)
+    (fun _ _ _ _ _ a b => a.trans b.symm)
 
 def start : List Cell := ring.map (0,·)
 
@@ -259,15 +216,7 @@ theorem two_sites (d e p : Site) (hd : d ≠ 0) (he : e ≠ 0) (hne : d ≠ e) :
 theorem phase_test (n : Nat) (d e : Site) (x y : Signal) (i : Site) :
     flow d x n i = flow e y n i ↔
     word d x (Fin.ofNat 5 n,i) = word e y (Fin.ofNat 5 n,i) := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    by_cases h : n < 5
-    · rw [link,link,show (Fin.ofNat 5 n).val = n from Nat.mod_eq_of_lt h]
-    · have a := ih (n-5) (by omega)
-      have k : ∀ m : Nat, Fin.ofNat 5 (m+5) = Fin.ofNat 5 m :=
-        fun m => Fin.ext (Nat.add_mod_right m 5)
-      rw [show n = (n-5)+5 by omega,after_five,after_five,k,← a]
-      exact (by decide : ∀ b c : Bool, (!b) = (!c) ↔ b = c) _ _
+  simp only [flow_at, word, source, Bool.xor_left_inj]
 
 def Layout (r : Cell → Nat) := (∀ c, r c < 25) ∧ ∀ a b, r a = r b → a = b
 def Split (r : Cell → Nat) (d : Site) (k : Nat) (i : Site) :=
@@ -283,8 +232,7 @@ theorem splice (r : Cell → Nat) (d : Site) (k : Nat) (x y : Signal) :
       (∀ c, k ≤ r c → word d z c = word d y c)) ↔
       ∀ i, Split r d k i → x i = y i := by
   classical
-  have b : ∀ s t u : Bool, (s ^^ u) = (t ^^ u) ↔ s = t := by decide
-  simp only [word,b]
+  simp only [word,Bool.xor_left_inj]
   constructor
   · rintro ⟨z,l,j⟩ i ⟨⟨a,ha,la⟩,⟨c,hc,rc⟩⟩
     have left := l a la
@@ -564,17 +512,17 @@ theorem shared_pair :
     run SW35.rules [⟨.subject,"脾"⟩,⟨.event,"移寒"⟩,⟨.site,"肝"⟩] = [⟨.sign,"痈肿筋挛"⟩] ∧
     run SW35.rules [⟨.subject,"脾"⟩,⟨.event,"移热"⟩,⟨.site,"肝"⟩] = [⟨.sign,"惊衄"⟩] := by decide
 
+private def phaseValue (p : Option Bool) (day : Bool) :=
+  match p with | none => true | some b => day == b
+
 /-- 日作与严格间日两种周期。未确立首次时，间日允许两个相位。 -/
-def recurrence (p : Option Bool) (t : Nat) :=
-  match p with
-  | none => true
-  | some b => (t % 2 == 1) == b
+def recurrence (p : Option Bool) (t : Nat) := phaseValue p (t % 2 == 1)
 
 theorem recurrence_link (o k : Nat) :
     recurrence none (SW35.attack o 1 k) = true ∧
     recurrence (some (o % 2 == 1)) (SW35.attack o 2 k) = true ∧
     recurrence (some (o % 2 == 1)) (SW35.attack o 2 k + 1) = false := by
-  simp [recurrence,SW35.attack]
+  simp [recurrence,phaseValue,SW35.attack]
   by_cases h : o % 2 = 1
   · have e : (o + 2 * k + 1) % 2 = 0 := by omega
     simp [h,e]
@@ -584,21 +532,11 @@ theorem recurrence_link (o k : Nat) :
 theorem parity (w : Nat → Prop) :
     (∀ a b, (∀ i, w i → recurrence a i = recurrence b i) → a = b) ↔
     ∀ p : Bool, ∃ i, w i ∧ (i % 2 == 1) = p := by
-  constructor
-  · intro h p
-    apply Classical.byContradiction
-    intro absent
-    have bad := h none (some (!p)) (by
-      intro i hi
-      have ne : (i % 2 == 1) ≠ p := fun eq => absent ⟨i,hi,eq⟩
-      cases p <;> cases k : (i % 2 == 1) <;> simp [recurrence,k] at ne ⊢)
-    contradiction
-  · intro h a b eq
-    obtain ⟨i,hi,ei⟩ := h false
-    obtain ⟨j,hj,ej⟩ := h true
-    have l := eq i hi
-    have r := eq j hj
-    cases a <;> cases b <;> simp [recurrence,ei,ej] at l r ⊢ <;> simp_all
+  have both : ∀ a b, (∀ p, phaseValue a p = phaseValue b p) → a = b := by
+    rintro (_|(_|_)) (_|(_|_)) <;> decide
+  refine sampled_iff phaseValue (fun n : Nat => n % 2 == 1) w
+    (fun a b e => both a b (congrFun e)) ?_
+  exact fun p => ⟨none,some (!p),by simp,by cases p <;> decide⟩
 
 theorem dated (a b : Int) :
     (a+25 = b+21 ∧ a+26 = b+22) ↔ b = a+4 := by omega

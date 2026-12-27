@@ -20,15 +20,11 @@ ALL = u.ALL
 
 
 def literature():
-    lines = {key: (n, word, code) for key, n, word, code in external.records()}
-    check(lines["S4"] == (6, "脈雖浮數無力", "BNP") and
-          lines["S63"] == (97, "脈浮緊。身熱", "CTPR"), "许氏案变动")
+    external.case_readings(external.records())
     data = external.EVIDENCE
     for book, n, text in (("D", 25, "脈象尺弱，寸關浮緊而數。"), ("T", 303, "脈象浮緊而數。"),
                           ("T", 920, "脈浮緊而數。"), ("M", 230, "六脈浮緊而數"),
-                          ("S", 6, "尺遲弱"), ("S", 6, "及六七日。尺脈方應。"),
-                          ("S", 6, "未可發汗"), ("S", 97, "此證亦有不可汗者"),
-                          ("J", 27, "脈浮而不緊"), ("J", 27, "實為太陰病"),
+                          ("S", 6, "及六七日。尺脈方應。"), ("J", 27, "脈浮而不緊"),
                           ("J", 98, "左三部不見浮象"), ("J", 106, "二人無汗，一人有汗"),
                           ("T", 72, "咽喉乾燥"), ("T", 716, "咽喉乾燥"),
                           ("T", 538, "咽痛乾燥")):

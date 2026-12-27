@@ -33,6 +33,14 @@ theorem zeroSign (n : Nat) : sign (base n) = 1 := by
   | zero => rfl
   | succ n ih => simpa [base, List.replicate_succ, sign] using ih
 
+/-- 全局交换某个二值属性的标签，表差的符号反向。 -/
+theorem localSwap {n : Nat} {t u : Table} (h : Same n t u)
+    (a b : Row) (e : a.length + 1 + b.length = n) :
+    t (a ++ true::b) - u (a ++ true::b) =
+      -(t (a ++ false::b) - u (a ++ false::b)) := by
+  have := h a b e
+  omega
+
 /-- 沿超立方体的一条边，表差只变符号。前缀均为零时可压缩为长度。 -/
 theorem propagate {n : Nat} {t u : Table} (h : Same n t u)
     (r : Row) (k : Nat) (hr : k + r.length = n) :
@@ -50,9 +58,7 @@ theorem propagate {n : Nat} {t u : Table} (h : Same n t u)
     cases x with
     | false => exact aux
     | true =>
-      have e := h (base k) r (by simp [base] at *; omega)
-      rw [sign, Int.neg_mul]
-      omega
+      rw [localSwap h (base k) r (by simp [base] at *; omega), aux, sign, Int.neg_mul]
 
 theorem fullKernel (n : Nat) (t u : Table) :
     Same n t u ↔ ∃ d : Int, ∀ r : Row, r.length = n → t r - u r = sign r * d := by
@@ -118,22 +124,26 @@ def Recovers (n : Nat) (q : Query) :=
   ∀ t u, Counts n t → Counts n u → Same n t u → readout t q = readout u q →
     ∀ r : Row, r.length = n → t r = u r
 
+/-- 同一组边际下，补验读数相同只有两种来源，权重的奇偶和为零，或全表相同。 -/
+private theorem equalReadings {n : Nat} {t u : Table} (h : Same n t u)
+    (q : Query) (ok : ∀ p ∈ q, p.1.length = n) :
+    readout t q = readout u q ↔ readout sign q = 0 ∨ ∀ r : Row, r.length = n → t r = u r := by
+  rw [← Int.sub_eq_zero, response h q ok, Int.mul_eq_zero]
+  apply or_congr Iff.rfl
+  constructor
+  · intro z r hr
+    simpa [z,Int.sub_eq_zero] using propagate h r 0 (by omega)
+  · intro e
+    rw [e (base n) (by simp [base]),Int.sub_self]
+
 theorem testIff (n : Nat) (q : Query) (ok : ∀ p ∈ q, p.1.length = n) :
     Recovers n q ↔ readout sign q ≠ 0 := by
   constructor
   · intro h zero
     obtain ⟨ht,hu,hm,hne⟩ := twins n
-    have g := response hm q ok
-    rw [zero,Int.zero_mul] at g
-    exact hne (h even odd ht hu hm (by omega) (base n) (by simp [base]))
-  · intro nz t u _ _ h e r hr
-    have g := response h q ok
-    rw [e,Int.sub_self] at g
-    have eq := (Int.mul_eq_zero.mp g.symm).resolve_left nz
-    have f := propagate h r 0 (by omega)
-    change t r - u r = _ at f
-    rw [eq,Int.mul_zero] at f
-    omega
+    exact hne (h even odd ht hu hm ((equalReadings hm q ok).mpr (.inl zero))
+      (base n) (by simp [base]))
+  · exact fun nz _ _ _ _ h e => ((equalReadings h q ok).mp e).resolve_left nz
 
 /-- 投影中任意线性组合都看不见这个方向。合并此类读数无法恢复。 -/
 theorem invisible {n : Nat} (q : Query) (ok : ∀ p ∈ q, p.1.length = n) :
@@ -141,14 +151,10 @@ theorem invisible {n : Nat} (q : Query) (ok : ∀ p ∈ q, p.1.length = n) :
       readout sign q = 0 := by
   constructor
   · intro h
-    obtain ⟨ht,hu,hm,_⟩ := twins n
-    have g := response hm q ok
-    rw [h even odd ht hu hm] at g
-    simpa [even,odd,zeroSign] using g.symm
-  · intro z t u _ _ h
-    have g := response h q ok
-    rw [z,Int.zero_mul] at g
-    omega
+    obtain ⟨ht,hu,hm,hne⟩ := twins n
+    exact ((equalReadings hm q ok).mp (h even odd ht hu hm)).resolve_right
+      (fun e => hne (e (base n) (by simp [base])))
+  · exact fun z _ _ _ _ h => (equalReadings h q ok).mpr (.inl z)
 
 /-- 同一层中固定肉不坚，坐标依次为粗理、直接疏理、皮不致密的证据。 -/
 def dual : Query :=
@@ -183,21 +189,16 @@ theorem pinnedIff (n : Nat) (t : Table) (ht : Counts n t) :
       have eq := h _ c s (base n) (by simp [base])
       simp [shift,zeroSign] at eq
       omega
-    constructor
-    · apply Classical.byContradiction
+    have zero (s : Int) (unit : s = 1 ∨ s = -1) :
+        ∃ r : Row, r.length = n ∧ sign r = s ∧ t r = 0 := by
+      apply Classical.byContradiction
       intro he
-      apply block (-1) (by decide)
+      apply block (-s) (by omega)
       intro r hr
       have a := ht r hr
-      have b : sign r = 1 → t r ≠ 0 := fun hs hz => he ⟨r,hr,hs,hz⟩
+      have b : sign r = s → t r ≠ 0 := fun hs hz => he ⟨r,hr,hs,hz⟩
       omega
-    · apply Classical.byContradiction
-      intro he
-      apply block 1 (by decide)
-      intro r hr
-      have a := ht r hr
-      have b : sign r = -1 → t r ≠ 0 := fun hs hz => he ⟨r,hr,hs,hz⟩
-      omega
+    exact ⟨zero 1 (.inl rfl),zero (-1) (.inr rfl)⟩
   · rintro ⟨⟨p,hp,sp,zp⟩,⟨q,hq,sq,zq⟩⟩ u hu hs r hr
     obtain ⟨d,f⟩ := (fullKernel ..).mp hs
     have x := f p hp
@@ -218,14 +219,6 @@ theorem addSame {n : Nat} {t u v w : Table} (h : Same n t u) (g : Same n v w) :
   have := h a b hab
   have := g a b hab
   simp only
-  omega
-
-/-- 全局交换某个二值属性的标签，表差的符号反向。 -/
-theorem localSwap {n : Nat} {t u : Table} (h : Same n t u)
-    (a b : Row) (e : a.length + 1 + b.length = n) :
-    t (a ++ true::b) - u (a ++ true::b) =
-      -(t (a ++ false::b) - u (a ++ false::b)) := by
-  have := h a b e
   omega
 
 /-- 三项二值证据的总人数、三个单项及三个两项同见人数。 -/

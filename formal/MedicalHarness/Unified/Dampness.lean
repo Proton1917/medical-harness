@@ -6,6 +6,7 @@ import MedicalHarness.Studies.WB02E
 import MedicalHarness.Studies.WB02H
 import MedicalHarness.Studies.WB02I
 import MedicalHarness.Global.Interpretation.ActionDomains
+import MedicalHarness.Unified.Core
 
 /-! 病名的有据路径、异传、合证和处置。各次只接同一人同次已对齐的记录。
     布尔值用于记录有没有本题所列依据。没有依据不作医学否定。 -/
@@ -149,17 +150,17 @@ theorem recover (m : Five) : get (give m) = m ∧ (coherent (give m) ↔ allowed
 
 theorem exact_restriction (m : Five) :
     (∃ g, coherent g ∧ get g = m) ↔ allowed m = true := by
-  constructor
-  · rintro ⟨g,h,rfl⟩
-    unfold allowed get
-    rw [Bool.not_eq_true', Bool.eq_false_iff]
-    intro p
-    replace p := (Bool.and_eq_true _ _).mp p
-    replace p := And.intro p.1 ((Bool.or_eq_true _ _).mp p.2)
-    rcases p with ⟨c,b | d⟩
-    · exact h ⟨(matches_iff _ _).mp c _ (by decide), .inl ((matches_iff _ _).mp b _ (by decide))⟩
-    · exact h ⟨(matches_iff _ _).mp c _ (by decide), .inr ((matches_iff _ _).mp d _ (by decide))⟩
-  · exact fun h => ⟨_,(recover m).2.mpr h,(recover m).1⟩
+  refine (Core.projection (fun z => allowed z = true) coherent get ?_
+    (fun z h => ⟨_,(recover z).2.mpr h,(recover z).1⟩) m).symm
+  intro g h
+  unfold allowed get
+  rw [Bool.not_eq_true', Bool.eq_false_iff]
+  intro p
+  replace p := (Bool.and_eq_true _ _).mp p
+  replace p := And.intro p.1 ((Bool.or_eq_true _ _).mp p.2)
+  rcases p with ⟨c,b | d⟩
+  · exact h ⟨(matches_iff _ _).mp c _ (by decide), .inl ((matches_iff _ _).mp b _ (by decide))⟩
+  · exact h ⟨(matches_iff _ _).mp c _ (by decide), .inr ((matches_iff _ _).mp d _ (by decide))⟩
 
 theorem same_method :
     get WB02H.paths[7].needs = (false,false,false,true,false) ∧
@@ -347,9 +348,9 @@ def localCold : Evidence := ⟨True,False,True,True,False,False,False,False,Fals
 def season : Evidence := ⟨False,False,False,False,True,True,True,False,False⟩
 def mixed : Evidence := ⟨False,False,False,False,True,False,False,True,True⟩
 
+/-- 四份给证共用 r，补全是同一张表。每行另有允许的病机取值。 -/
 def group (r : Reading) :=
-  (∃ m, model r early m) ∧ (∃ m, model r localCold m) ∧
-  (∃ m, model r season m) ∧ (∃ m, model r mixed m)
+  ∃ m : {e // e ∈ [early,localCold,season,mixed]} → Account, ∀ i, model r i.val (m i)
 
 def obstructed (r : Reading) :=
   r.allHot ∨ r.byMonth ∨ (r.byMix ∧ r.noSummer) ∨ (r.byLower ∧ r.split) ∨
@@ -357,8 +358,9 @@ def obstructed (r : Reading) :=
 
 /-- 同一读法用于四例。最后一项三方转用不能只用两两试验检出。 -/
 theorem four_iff (r : Reading) : group r ↔ ¬obstructed r := by
-  unfold group
-  rw [extend_iff,extend_iff,extend_iff,extend_iff]
+  rw [group,Core.fixed (fun i : {e // e ∈ [early,localCold,season,mixed]} => model r i.val)]
+  simp only [Subtype.forall,extend_iff]
+  simp only [List.mem_cons,List.not_mem_nil,or_false,or_imp,forall_and,forall_eq]
   simp [model,extension,early,localCold,season,mixed,obstructed]
   grind
 
@@ -378,22 +380,30 @@ theorem maximal (l p t : Bool) :
   cases l <;> cases p <;> cases t <;>
     simp [four_iff,sub,row,obstructed] <;> grind
 
+/-- 若另给中暑兼寒湿，必须关掉排暑、避免转入湿温后再排斥它。
+    此时可直接选保留杂感属暑的极大组。四例、五例用同一次扩充。 -/
+private theorem envelope (r : Reading) (extra : Prop) :
+    (group r ∧ (extra → ¬r.noSummer ∧ ¬(r.toWu ∧ r.separate))) ↔
+      ∃ l p, (extra → p = true) ∧ ∃ t, sub r (row l p t) := by
+  rw [four_iff]
+  constructor
+  · rintro ⟨a,d⟩
+    classical
+    refine ⟨decide r.byLower,decide (r.byMix ∨ extra),by simp; grind,
+      decide (¬r.separate),?_⟩
+    simp [sub,row]
+    unfold obstructed at a
+    grind
+  · rintro ⟨l,p,k,t,h⟩
+    have a := (four_iff _).mp (maximal l p t).1
+    simp [row,sub] at h
+    unfold obstructed at a ⊢
+    simp [row] at a
+    grind
+
 theorem covered (r : Reading) :
     group r ↔ ∃ l p t, sub r (row l p t) := by
-  constructor
-  · rw [four_iff]
-    intro h
-    classical
-    refine ⟨decide r.byLower, decide r.byMix, decide (¬ r.separate), ?_⟩
-    simp [sub,row]
-    unfold obstructed at h
-    grind
-  · rintro ⟨l,p,t,h⟩
-    have a := (maximal l p t).1
-    rw [four_iff] at a ⊢
-    unfold obstructed at a ⊢
-    unfold sub at h
-    grind
+  simpa using envelope r False
 
 end Mixture
 
@@ -625,35 +635,39 @@ theorem greatest (y wet narrow : Region X) :
     (Included narrow y ∧ Included narrow wet) ↔ Included narrow (Intersect y wet) :=
   included_intersection.symm
 
+/-- 广称与兼湿取交后可实现整段区间。域外的兼湿判断只补已有肯定。 -/
+private theorem wet_projection (y : Region X) (e : Evidence X) (ok : Disjoint e.negative e.positive) :
+    ExactProjection (fun w => Included (Intersect y e.positive) w ∧
+      Included w (fun i => y i ∧ ¬e.negative i)) e.Fits (Intersect y) := by
+  apply Core.projection
+  · exact fun _ h => ⟨fun i k => ⟨k.1,h.1 i k.2⟩,fun i k =>
+      ⟨k.1,fun n => h.2 i n k.2⟩⟩
+  · rintro w ⟨lo,hi⟩
+    refine ⟨fun i => e.positive i ∨ w i,⟨fun _ => .inl,?_⟩,?_⟩
+    · exact fun i n p => p.elim (ok i n) (fun v => (hi i v).2 n)
+    · exact funext fun i => propext ⟨fun ⟨a,b⟩ => b.elim (fun p => lo i ⟨a,p⟩) id,
+        fun v => ⟨(hi i v).1,.inr v⟩⟩
+
 /-- 进一步试取上界。给定若干病例的整组窄义判断，恰在两界之间时可还原兼湿赋值。
     广称域外仍须符合原有肯否证据。 -/
 theorem projection (y narrow : Region X) (e : Evidence X) (ok : Disjoint e.negative e.positive) :
     (∃ wet, e.Fits wet ∧ ∀ i, narrow i ↔ y i ∧ wet i) ↔
     Included (Intersect y e.positive) narrow ∧
     Included narrow (fun i => y i ∧ ¬e.negative i) := by
-  constructor
-  · rintro ⟨wet,⟨p,n⟩,h⟩
-    exact ⟨fun i v => (h i).mpr ⟨v.1,p i v.2⟩,fun i k =>
-      ⟨((h i).mp k).1,fun t => n i t ((h i).mp k).2⟩⟩
-  · rintro ⟨lo,hi⟩
-    refine ⟨fun i => e.positive i ∨ narrow i,⟨fun _ => .inl,?_⟩,?_⟩
-    · exact fun i n p => p.elim (ok i n) (fun v => (hi i v).2 n)
-    · exact fun i => ⟨fun v => ⟨(hi i v).1,.inr v⟩,fun ⟨a,b⟩ =>
-        b.elim (fun p => lo i ⟨a,p⟩) id⟩
+  simpa only [funext_iff,eq_iff_iff,Intersect,iff_comm] using (wet_projection y e ok narrow).symm
 
 /-- 同一赋值要同时解释任意多笔。可能同指和在所有补全中都能同指的最大域。 -/
 theorem scopes (y r : Region X) (e : Evidence X) (ok : Disjoint e.negative e.positive) :
     ((∃ wet, e.Fits wet ∧ Included r (Intersect y wet)) ↔
       Included r (fun i => y i ∧ ¬e.negative i)) ∧
     ((∀ wet, e.Fits wet → Included r (Intersect y wet)) ↔ Included r (Intersect y e.positive)) := by
-  constructor
-  · constructor
-    · rintro ⟨wet,h,k⟩ i a
-      exact ⟨(k i a).1,fun n => h.2 i n (k i a).2⟩
-    · intro h
-      exact ⟨_,⟨fun i p n => ok i n p,fun _ n k => k n⟩,h⟩
-  · exact ⟨fun h => h _ ⟨fun _ => id,ok⟩,
-      fun h _ k i a => ⟨(h i a).1,k.1 i (h i a).2⟩⟩
+  have range := wet_projection y e ok
+  have lo : Included (Intersect y e.positive) (fun i => y i ∧ ¬e.negative i) :=
+    fun i v => ⟨v.1,fun n => ok i n v.2⟩
+  refine ⟨(projection_reachable range (Included r)).symm.trans ?_,
+    (Core.forall_iff range (Included r)).symm.trans ?_⟩
+  · exact ⟨fun ⟨_,k,h⟩ => included_trans h k.2,fun h => ⟨_,⟨lo,fun _ => id⟩,h⟩⟩
+  · exact ⟨fun h => h _ ⟨fun _ => id,lo⟩,fun h _ k => included_trans h k.1⟩
 
 /-- 一条明否足够排除所有要求广称全送入吴氏暑义且保留兼湿义的候选。
     不依赖是否把每个兼湿的广称都送入。 -/
@@ -718,20 +732,8 @@ theorem five_iff (r : Reading) :
 /-- C 不再有额外代价。四个极大组都开 C，由 E 和 G 各一位选出。 -/
 theorem five_covered (r : Reading) :
     enriched r ↔ ∃ l t, sub r (row l true t) := by
-  rw [five_iff,four_iff]
-  constructor
-  · rintro ⟨a,d,k⟩
-    classical
-    refine ⟨decide r.byLower,decide (¬r.separate),?_⟩
-    simp [sub,row]
-    unfold obstructed at a
-    grind
-  · rintro ⟨l,t,h⟩
-    have a := (maximal l true t).1
-    rw [four_iff] at a
-    simp [row,sub] at h
-    unfold obstructed at a ⊢
-    grind
+  rw [five_iff]
+  simpa using envelope r True
 
 theorem five_maximal (l t : Bool) :
     enriched (row l true t) ∧

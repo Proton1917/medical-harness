@@ -1,6 +1,7 @@
 """统一验收入口。用独立 JSON 解析器和原始底本复查 Lean 交付。"""
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import argparse
 import json
 import re
@@ -152,11 +153,18 @@ def run(write=False):
     if write:
         raw=invoke(generate)
         ensure(raw.startswith(legacy[:-2]+',\n"global":'),"原版本 3 投影有变化")
-        candidate=load_json(raw)
-        check(candidate,checked)
-        check_global(candidate,checked,kernel=False)
-        del raw,candidate
-        invoke(generate+["--write"])
+        # 安装的就是写前验证过的完整内容。再独立运行 --check 从原始资料逐字重算。
+        # 先在同一项目内暂存，避免长时间的重编译或中途写入打断正在查询的进程。
+        with TemporaryDirectory(dir=tmp) as work:
+            draft=Path(work)/OUTPUT.name
+            draft.write_text(raw,encoding="utf-8")
+            candidate=load_json(raw)
+            del raw
+            check(candidate,checked)
+            check_global(candidate,checked,kernel=False)
+            del candidate
+            OUTPUT.parent.mkdir(exist_ok=True)
+            draft.replace(OUTPUT)
     invoke(generate+["--check"])
     raw=OUTPUT.read_text(encoding="utf-8")
     ensure(raw.startswith(legacy[:-2]+',\n"global":'),"原版本 3 字段无法逐字复现")
@@ -176,3 +184,5 @@ if __name__=="__main__":
     if args.reports:
         from reports import reports
         reports(doc,checked,args.write)
+        from unified_registry import review
+        review(doc,args.write)

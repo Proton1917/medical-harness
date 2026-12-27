@@ -13,6 +13,8 @@ import MedicalHarness.Studies.LS10
 import MedicalHarness.Studies.LS47
 import MedicalHarness.Studies.LSMorePartG
 import MedicalHarness.Studies.Passages
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Irredundance
 
 /-! 脉的取法、部位和病候。每一组只对明列的查询给反向投影。
     表中无结论不作为否定。见证指文本模型，不给临床校准赋值。 -/
@@ -123,30 +125,13 @@ theorem all_minimal (s d a p : Prop) :
     Enough s d a p ↔ s ∧ ((d ∧ a) ∨ (d ∧ p) ∨ (a ∧ p)) := by
   constructor
   · intro e
-    have site : s := by
-      apply Classical.byContradiction
-      intro ns
-      exact (by decide : channel true 0 true ≠ channel false 0 true)
-        (e _ _ _ _ _ _ (fun x => (ns x).elim) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl))
-    have da : d ∨ a := by
-      apply Classical.byContradiction
-      intro neg
-      exact (by decide : channel true 0 false ≠ channel true 1 true)
-        (e _ _ _ _ _ _ (fun _ => rfl) (fun x => (neg (.inl x)).elim)
-          (fun x => (neg (.inr x)).elim) (fun _ => rfl))
-    have dp : d ∨ p := by
-      apply Classical.byContradiction
-      intro neg
-      exact (by decide : channel true 0 false ≠ channel true 1 false)
-        (e _ _ _ _ _ _ (fun _ => rfl) (fun x => (neg (.inl x)).elim)
-          (fun _ => rfl) (fun x => (neg (.inr x)).elim))
-    have ap : a ∨ p := by
-      apply Classical.byContradiction
-      intro neg
-      exact (by decide : channel true 0 false ≠ channel true 0 true)
-        (e _ _ _ _ _ _ (fun _ => rfl) (fun _ => rfl) (fun x => (neg (.inl x)).elim)
-          (fun x => (neg (.inr x)).elim))
-    grind
+    -- 以同一条足少阳作对照，另三列的差异恰有三种两项组合。
+    have site := e true 0 false false 0 false
+    have da := e true 0 false true 1 true
+    have dp := e true 0 false true 1 false
+    have ap := e true 0 false true 0 true
+    simp [distinguish.1, band] at site da dp ap
+    grind only
   · rintro ⟨hs,hab⟩ n g h n' g' h' sn dg ah pb
     apply (distinguish.1 ..).2
     refine ⟨sn hs,?_⟩
@@ -165,9 +150,10 @@ theorem bit_required {H : Type} (code : Bool → Grade → Bool → H)
     (decode : Bool → Grade → H → String)
     (exactly : ∀ n g h, decode n g (code n g h) = channel n g h) (n : Bool) (g : Grade) :
     code n g true ≠ code n g false := by
-  intro e
-  have eq := (exactly n g true).symm.trans ((congrArg (decode n g) e).trans (exactly n g false))
-  exact (by decide : true ≠ false) ((distinguish.1 ..).mp eq).2.2
+  have det := (Core.recover_iff (fun _ => True) (code n g) (channel n g)).mp
+    ⟨decode n g,fun h _ => exactly n g h⟩
+  exact fun e => Bool.noConfusion ((distinguish.1 ..).mp
+    (det true false trivial trivial e)).2.2
 
 theorem bit_attained :
     (∀ n g h, channel n g (decide (band g h = band g true)) = channel n g h) ∧
@@ -289,23 +275,24 @@ theorem exact_fibers :
       List.replicate 5 (none,some "消瘅") ∧
     (["心脉","小","微"],none,some "消瘅") ∈ representatives := by decide
 
+private theorem column {A : Type} (p : Pair → Option A) (k : Terms) (y : A) :
+    (k,y) ∈ joined.filterMap (fun r => (p r.2).map (r.1,·)) ↔
+    ∃ r ∈ joined, r.1 = k ∧ p r.2 = some y := by
+  rw [List.mem_filterMap]
+  apply exists_congr
+  intro r
+  cases p r.2 <;> simp [and_comm]
+
 theorem onto_left (k y : Terms) :
     (k,y) ∈ nan ↔ ∃ r ∈ joined, r.1 = k ∧ r.2.1 = some y := by
   have eq : (k,y) ∈ nan ↔ (k,y) ∈ left :=
     ⟨fun h => table_projection.2.2.2.2.2.1 h,fun h => table_projection.2.2.2.2.1 h⟩
-  rw [eq]
-  simp only [left,List.mem_filterMap]
-  apply exists_congr
-  rintro ⟨l,a,b⟩
-  cases a <;> simp [and_comm]
+  exact eq.trans (column Prod.fst k y)
 
 theorem onto_right (k : Terms) (y : String) :
     (k,y) ∈ ling ↔ ∃ r ∈ joined, r.1 = k ∧ r.2.2 = some y := by
   rw [← table_projection.2.2.2.2.2.2.1]
-  simp only [right,List.mem_filterMap]
-  apply exists_congr
-  rintro ⟨l,a,b⟩
-  cases b <;> simp [and_comm]
+  exact column Prod.snd k y
 
 /-- 任意压缩都得分开五十八个代表。达到界的表示仅在消瘅五键中略去脏名。 -/
 theorem necessary {H : Type} (code : Terms → H) (decode : H → Pair)
@@ -343,22 +330,16 @@ theorem weights :
 theorem all_boundaries (n : Nat) (ask : Nat → Prop) :
     (∀ x y : Nat, x ≤ n → y ≤ n → (∀ i, ask i → (x ≤ i ↔ y ≤ i)) → x = y) ↔
     ∀ i, i < n → ask i := by
-  constructor
-  · intro h i hi
-    apply Classical.byContradiction
-    intro na
-    have eq := h i (i+1) (by omega) hi fun j hj => by
-      have ne : j ≠ i := by rintro rfl; exact na hj
-      omega
+  have test := Core.least (Y := fun _ => Prop) (· ≤ n) (fun _ => ()) id
+    (fun i x => x ≤ i) (· < n) ask
+  simp only [eq_iff_iff, id_eq, true_implies, true_and] at test
+  apply test
+  · intro x y hx hy q
+    have a := q x
+    have b := q y
     omega
-  · intro h x y hx hy q
-    by_cases a : x < y
-    · have := (q x (h x (by omega))).mp (Nat.le_refl x)
-      omega
-    by_cases b : y < x
-    · have := (q y (h y (by omega))).mpr (Nat.le_refl y)
-      omega
-    omega
+  · intro i hi
+    exact ⟨i,i+1,by omega,hi,by omega,fun j ne => by omega⟩
 
 theorem adaptive :
     (∀ x : Fin 5,
@@ -370,15 +351,12 @@ theorem adaptive :
 /-- 两个二元回答，即使第二问取决于第一问，也不能逐个区分五档。 -/
 theorem two_inadequate (ask : Fin 5 → Bool × Bool) : ¬ Function.Injective ask := by
   intro h
-  have somePair : ∀ a b c d e : Bool × Bool,
-      a = b ∨ a = c ∨ a = d ∨ a = e ∨ b = c ∨ b = d ∨ b = e ∨ c = d ∨ c = e ∨ d = e := by
-    have finite : ∀ a b c d e f g h i j : Bool,
-        (a,b) = (c,d) ∨ (a,b) = (e,f) ∨ (a,b) = (g,h) ∨ (a,b) = (i,j) ∨
-        (c,d) = (e,f) ∨ (c,d) = (g,h) ∨ (c,d) = (i,j) ∨
-        (e,f) = (g,h) ∨ (e,f) = (i,j) ∨ (g,h) = (i,j) := by decide
-    exact fun a b c d e => finite a.1 a.2 b.1 b.2 c.1 c.2 d.1 d.2 e.1 e.2
-  have hit := somePair (ask 0) (ask 1) (ask 2) (ask 3) (ask 4)
-  rcases hit with he|he|he|he|he|he|he|he|he|he <;> have bad := h he <;> revert bad <;> decide
+  let replies := [(false,false),(false,true),(true,false),(true,true)]
+  have all (z : Bool × Bool) : z ∈ replies := by
+    obtain ⟨(_|_),(_|_)⟩ := z <;> decide
+  exact (by decide : ¬5 ≤ 4) (Irredundance.count (xs := [0,1,2,3,4]) (ys := replies)
+    (by decide) (fun i z => ask i = z) (fun i _ => ⟨_,all _,rfl⟩)
+    (fun _ _ _ _ _ a b => h (a.trans b.symm)))
 
 end Forms
 
@@ -691,9 +669,9 @@ theorem separate_skin {H : Type} (encode : Reading → H) (report : H → Readin
     (itch : ∀ x, (report (encode x)).1 = x.1)
     (block : ∀ x, (report (encode x)).2.1 = x.2.1)
     (numb : ∀ x, (report (encode x)).2.2 = x.2.2) : Function.Injective encode := by
-  have same : ∀ x, report (encode x) = x :=
-    fun x => Prod.ext (itch x) (Prod.ext (block x) (numb x))
-  exact fun x y eq => (same x).symm.trans ((congrArg report eq).trans (same y))
+  have det := (Core.recover_iff (fun _ => True) encode id).mp
+    ⟨report,fun x _ => Prod.ext (itch x) (Prod.ext (block x) (numb x))⟩
+  exact fun x y => det x y trivial trivial
 
 end Methods
 

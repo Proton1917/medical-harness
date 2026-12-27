@@ -279,6 +279,16 @@ def study_topics():
 
 # 新题按所研究的专章给出入口。章内具体的假设与适用范围仍按各条原题回查。
 CHAPTERS = {
+    "病传异读":"125", "病传分支与相乘":"125", "起病与相乘":"1345",
+    "补证与分类":"346", "分类与后续问题":"03457", "共同病史的逐诊更新":"035",
+    "分书的扩充与补证":"03467", "同一次下法的续诊":"356", "五味的共同分类":"1267",
+    "方名与复察的共同读数":"567", "隐项与医学判断":"0456", "同诊身份与兼脉的检验":"0356",
+    "医案能区分哪些读法":"3456", "五书医案的追加检验":"3456", "从病例相容到临床效应":"368",
+    "多层单后件律的联合下界":"0", "不可达前件与拒绝律":"0",
+    "固定显项与隐闭包": "0",
+    "多层规则的上下界": "0367", "多层规则的剩余问题": "0", "候选合读与原表": "0134567", "未决文字与可确定的采说": "0167",
+    "总论": "0", "证明导读": "0", "厥阴血气的原文与异读": "016", "三书共同观察与张量": "036",
+    "传本源流与外部书目": "0", "一份病历怎样求解": "34567",
     "三支可达性": "367", "五行机制的可逆与信息损失": "245", "例外与判断撤回": "6",
     "六经三焦与脏腑": "345", "内伤外感与八纲": "34", "分类的共同读数": "45",
     "卫气营血与三焦": "34", "卫气营血的病程": "45", "原说与转引": "02567",
@@ -304,6 +314,18 @@ CHAPTERS = {
 }
 # 同篇可收多个已审阅的模块。用明确登记的模块名纳入后续题目，不从题名猜测。
 MODULES = {
+    "LayerCosts":"0", "OnlineHistory":"035", "ClinicalBounds":"368",
+    "EvidenceComparison":"0346", "Supplement":"03467",
+    "Core": "0", "Interface": "36", "Tensor": "03", "TensorLower": "03",
+    "Coexistence": "45", "Elimination": "036", "LabelOrder": "34", "Residual": "046",
+    "Testimony": "06", "Typology": "18", "Rounds": "036", "Multiplicity": "34",
+    "Necessary": "045", "MaximalInputs": "036", "Grounded": "036", "PrescriptionSynthesis": "567",
+    "Safety": "78", "HerbAction": "7", "BodyFunction": "1", "Spirit": "1",
+    "Constellation": "036", "Prognosis": "5", "Reuse": "0367", "Compact": "05",
+    "SliceBound": "03", "PulseMonograph": "36", "LocalWires": "03", "Reporting": "358",
+    "InterpretationFamily": "0346", "Irredundance": "036", "TrialEvidence": "368",
+    "HistoryQuery": "3567", "InputVolume": "036", "ObservationalLanguage": "35",
+    "Dampness": "346", "CorpusBoundary": "03", "ClinicalHistory": "3567", "OrganModel": "14",
     "ActionSequence": "56", "Chronology": "25", "Expansion": "016", "ExternalCases": "356",
     "FormulaScale": "7", "FourExams": "34", "HistoryCertificate": "35", "Language": "056",
     "NormFree": "6", "OverlapTree": "0", "Projection": "0", "SharedParameters": "0",
@@ -779,6 +801,17 @@ def records(doc):
             add("校读书证", f"{k}/{n}", group, book, case["issue"], s["quote"], s["evidence"],
                 path, [k, *case["keys"]], f"{s['book']} · {s['section']} · {s['url']}", s)
 
+    from unified_bibliography import variants
+    covered = set()
+    for ident, path, row in variants():
+        k, book, speaker, phrase, url, where, limit = row
+        require(k in cases and k in table, ident)
+        covered.add(k)
+        add("校读补证", ident, table[k][2], table[k][3], book, phrase, speaker, path, [k],
+            book + " · " + url, dict(校读案=k, 书名与篇次=book, 话语身份=speaker, 原句=phrase,
+                                     书页=url, 摘录行=where, 所能判定与限制=limit))
+    require({k for k, c in cases.items() if c["decision"] == "未决"} <= covered, "未决案的对读缺项")
+
     for k, alternatives in g["parameters"].items():
         ref = g["citations"][k]
         for which, f in alternatives.items():
@@ -913,6 +946,7 @@ def details(doc, record, extra, rows, items):
     if kind == "新题":
         names = ["MedicalHarness.Unified." + detail["module"] + "." + p for p in detail["proofs"]]
         return {"新题": detail, "证明文件": f"formal/MedicalHarness/Unified/{detail['module']}.lean",
+                "声明所在文件": sorted({g["signatures"][p]["file"] for p in names if p in g["signatures"]}),
                 "公开定理": names, "正式导出已有声明": {p:g["signatures"][p] for p in names
                                                      if p in g["signatures"]}}
     return detail
@@ -967,7 +1001,7 @@ def main():
     parser.add_argument("--ref", help="反查关联栏中与所给标识完全相同的记录")
     parser.add_argument("--book", help="分书名或两字母代号")
     parser.add_argument("--area", choices=AREAS, help="研究计划问题域编号，另列 0 为文献与方法")
-    parser.add_argument("--kind", help="原题、算术校读、校读、校读书证、读法式、补证、现代对读、新题、专章、底本说明、正文书目、电子本、结构、分项")
+    parser.add_argument("--kind", help="原题、算术校读、校读、校读书证、校读补证、读法式、补证、现代对读、新题、专章、底本说明、正文书目、电子本、结构、分项")
     parser.add_argument("--find", help="在表内按原字检索")
     parser.add_argument("--source", help="在书证栏按原字检索")
     parser.add_argument("--edition", help="按中医笈成书页的完整目录名检索，保留 _1 等异本标记")

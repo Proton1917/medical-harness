@@ -1,6 +1,7 @@
 import MedicalHarness.Temporal
 import MedicalHarness.Studies.SH07B
 import MedicalHarness.Studies.SH08D
+import MedicalHarness.Unified.Core
 
 /-! 李杲的寒热时相、程国彭的表里寒热和张介宾的寒邪在表。
 时间沿用既有病程。以下均为限定问题，标签中未说的一侧不作明否。 -/
@@ -38,15 +39,18 @@ theorem same_words (x y : Sites) :
 theorem supplement_iff {A : Type} (q : Sites → A) :
     (∀ x ∈ eight, ∀ y ∈ eight, words x = words y → q x = q y → x = y) ↔
       q coldOutside ≠ q hotOutside := by
+  have split := Core.separates (Y := fun _ : Unit => A) (· ∈ eight) words id
+    (fun _ => q) (fun _ => True)
+  simp [Core.Determines, funext_iff, Subtype.forall, and_imp, -Prod.forall] at split
+  refine Iff.trans ?_ (split.trans ?_)
+  · exact ⟨fun h x y a b => h x a y b,fun h x a y b => h x y a b⟩
   constructor
-  · intro f e
-    exact (by decide : coldOutside ≠ hotOutside)
-      (f _ (by decide) _ (by decide) rfl e)
-  · intro ne x _ y _ w e
-    rcases (same_words x y).mp w with h | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact h
-    · exact (ne e).elim
-    · exact (ne e.symm).elim
+  · exact fun h => h coldOutside hotOutside (by decide) (by decide) rfl (by decide)
+  · intro ne a b _ _ same different
+    rcases (same_words a b).mp same with h | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact (different h).elim
+    · exact ne
+    · exact Ne.symm ne
 
 theorem surface_query :
     ∀ x ∈ eight, ∀ y ∈ eight, words x = words y →
@@ -164,12 +168,6 @@ theorem common_case :
   ⟨matched_margins.1, by decide, fun _ _ _ _ => rfl, fun _ => trivial,
     fun _ => ⟨trivial, id⟩⟩
 
-theorem shared_prediction {x : Sites} {cold : Prop} (j : Joint h p t True True x cold)
-    (f : h.fever p t) (c : h.chills p t) :
-    x.1 = some false ∧ h.bodyHeat p t ∧ ¬h.sweat p t := by
-  have label := j.2.1 trivial trivial f c
-  exact ⟨label, j.2.2.2 (j.2.2.1 label)⟩
-
 /-- 完整列出联合解释允许的程氏标签，反向直接构造寒邪在表的一个扩充。 -/
 theorem image_iff (initial headache : Prop) (x : Sites) :
     (∃ cold, Joint h p t initial headache x cold) ↔
@@ -180,6 +178,13 @@ theorem image_iff (initial headache : Prop) (x : Sites) :
     exact ⟨mem, ch, fun label => z (link label)⟩
   · rintro ⟨mem, ch, ok⟩
     exact ⟨x.1 = some false, mem, ch, id, ok⟩
+
+theorem shared_prediction {x : Sites} {cold : Prop} (j : Joint h p t True True x cold)
+    (f : h.fever p t) (c : h.chills p t) :
+    x.1 = some false ∧ h.bodyHeat p t ∧ ¬h.sweat p t := by
+  obtain ⟨_,ch,z⟩ := (image_iff h p t True True x).mp ⟨cold,j⟩
+  have label := ch trivial trivial f c
+  exact ⟨label,z label⟩
 
 /-- 只在同一时段、同一观察点取得齐作、发热桥和初客等证据，才沿本路径续接。 -/
 theorem combined {x : Sites} {cold : Prop}

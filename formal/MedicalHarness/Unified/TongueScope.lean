@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Interpretation.ActionDomains
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.VariantChecks
 import MedicalHarness.Studies.WB01B
 import MedicalHarness.Studies.WB02A
@@ -159,6 +160,7 @@ def both (c s n : Prop) : Region (Option Bool) :=
 theorem strongest_shared (see : Region Bool) (c s n : Prop) (p : Option Bool) :
     (∃ q, Stable (visible see) q ∧ Included q (both c s n) ∧ q p) ↔
       both c s n p ∧ see true := by
+  obtain ⟨stable,inside,greatest⟩ := interior_greatest (visible see) (both c s n)
   constructor
   · rintro ⟨q,h,k,v⟩
     have a := k p v
@@ -169,11 +171,9 @@ theorem strongest_shared (see : Region Bool) (c s n : Prop) (p : Option Bool) :
       intro i t
       have e := Option.some.inj (t.2.symm.trans a.2.1)
       exact (miss (e ▸ t.1)).elim
-    cases (k _ (h _ _ b v)).2.1
+    cases (greatest q h k p v _ b).2.1
   · rintro ⟨k,d⟩
-    refine ⟨both c s n,?_,fun _ => id,k⟩
-    intro x y r a
-    exact ⟨a.1,(r true ⟨d,a.2.1⟩).2,a.2.2⟩
+    exact ⟨_,stable,inside,fun _ r => ⟨k.1,(r true ⟨d,k.2.1⟩).2,k.2.2⟩⟩
 
 /-- 调用原脉数条与浮数条时，单称、明确久数有热和便硬分别给出。
     只比第257条的浮数分支，固定同次无表里证且发热七八日。
@@ -329,11 +329,13 @@ theorem return_iff (r : Bool) (w y f : Prop) (p : Return) :
 /-- 每个受检复诊用同一个版本。只要吴有性的“更下”没有被窄化成承气，
     它不再限缩第15、16条未知量的可行范围。 -/
 def Covers (D : Region Return) (r : Bool) (w y f : Prop) :=
-  ∀ p, D p → Possible (Fits r w y f p)
+  ∃ m : {p // D p} → Region Bool, ∀ p, Fits r w y f p.val (m p)
 
 theorem fixed_iff (D : Region Return) (r : Bool) (w y f : Prop) :
     Covers D r w y f ↔
       (w → ¬D ⟨r,true⟩) ∧ (y → f → ∀ p, D p → p.strong ∧ p.very ≠ r) := by
+  rw [Covers,Core.fixed (fun p : {p // D p} => Fits r w y f p.val)]
+  simp only [Subtype.forall]
   constructor
   · intro h
     refine ⟨fun a b => ((return_iff _ _ _ _ _).mp (h _ b)).1 ⟨a,rfl,rfl⟩,?_⟩

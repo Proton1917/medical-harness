@@ -153,6 +153,7 @@ def check_math():
     misses = Counter(names[n % 6] for n in range(60) if sides[names[n % 6]][n % 5 == 0] != sides[names[n % 6]][0])
     require(misses == Counter({k: 2 for k in names}), misses)
     # 用同一个两项表全枚举两种读法。分别重算最小交闭包和不同单选向量不能同支的下界。
+    counts = defaultdict(list)
     for both in (False, True):
         for n in range(1, 5):
             xs = range(1 << n)
@@ -169,6 +170,10 @@ def check_math():
                 require(all((a & c, b & d) in part for (a, b), (c, d) in combinations(part, 2)), "逐支取交")
                 cover |= part
             require(cover == either and len(cover) == (3 if both else 2)**n, "逐支覆盖")
+            reading = "至少一项" if both else "恰一项"
+            counts[n].append(f"{reading} {len(either)}→{len(meets)}")
+    for n, totals in counts.items():
+        print(f"青而滑润 {n} 次，单后件放宽前后联合答案数", "，".join(totals))
     return "".join(q + "司天左" + sides[q][0] + "右" + sides[q][1] + "也" for q in names[-1:] + names[:-1])
 
 

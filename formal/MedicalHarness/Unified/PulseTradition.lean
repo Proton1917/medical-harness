@@ -1,4 +1,5 @@
 import MedicalHarness.Global.PulseRegions
+import MedicalHarness.Unified.Core
 
 /-! 兼脉的两个独立来源及举按分层。沿用十一列和八项假设。
     每个点限定于同人、同诊、同位和同一套举按程序。不存在跨点取并的规则。 -/
@@ -80,17 +81,18 @@ theorem separated_witnesses (q : Split m) (h : Requests m True True) (sep : H3 m
 /-- 不要求 H4 或 H5。只要同特征必有同一个浮数判定或同一个浮紧判定，
     两来源的例子就迫使二名有交。 -/
 def FromThree (r : Reading Ω) (name : Region Ω) :=
-  ∀ x y, (r.floating x ↔ r.floating y) → (r.rapid x ↔ r.rapid y) →
-    (r.tight x ↔ r.tight y) → (name x ↔ name y)
+  Core.Determines (fun _ => True) (fun x => (r.floating x,r.rapid x,r.tight x)) name
 
 theorem any_decoder (q : Split m) (h : Requests m True True)
     (readable : FromThree m m.b ∨ FromThree m m.c) : Overlap m.b m.c := by
-  obtain ⟨⟨x,b,t⟩,⟨y,c,n⟩⟩ := h
-  have fxy := iff_of_true (q.1 x b).1 (q.2 y c).1
-  have nxy := iff_of_true (q.1 x b).2 (n trivial)
-  have txy := iff_of_true (t trivial) (q.2 y c).2
-  exact readable.elim (fun p => ⟨y,(p x y fxy nxy txy).mp b,c⟩)
-    (fun p => ⟨x,b,(p x y fxy nxy txy).mpr c⟩)
+  apply Classical.byContradiction
+  intro no
+  obtain ⟨x,y,_,f,n,t,b,nc,g,u,v,nb,c⟩ :=
+    separated_witnesses q h (disjoint_iff.mpr no)
+  have same : (m.floating x,m.rapid x,m.tight x) = (m.floating y,m.rapid y,m.tight y) :=
+    by simp [f,n,t,g,u,v]
+  exact readable.elim (fun r => nb ((r x y trivial trivial same).mp b))
+    (fun r => nc ((r x y trivial trivial same).mpr c))
 
 /-- 若允许重选浮的判据，保持独立给定的必取和可取范围。 -/
 def lower (r : Reading Ω) (must : Region Ω) : Region Ω :=
@@ -121,24 +123,30 @@ theorem common_possible (r : Reading Ω) (must may : Region Ω) :
   · rintro ⟨b,c,s⟩
     exact ⟨_,(common_interval r must may (lower r must)).mpr ⟨fun _ => id,s,b,c⟩⟩
 
+/- 一处交叉兼见就能在两条合取定义之间给出有向的差集见证。 -/
+private theorem crossing {a b g k n t : Region Ω} (sep : Disjoint a b)
+    (left : a = Intersect g n) (right : b = Intersect k t)
+    (joint : Overlap a t) : Outside g k := by
+  obtain ⟨x,ax,tx⟩ := joint
+  exact ⟨x,((congrFun left x).mp ax).1,fun h =>
+    sep x ax ((congrFun right x).mpr ⟨h,tx⟩)⟩
+
 /-- 若两例都取且原称互斥，分别为两名选择判据也必须彼此不可包含。
     此证不依赖两名先投到旧浮特征，更不要求两例可合为同一点。 -/
 theorem incomparable (h : Requests m True True) (sep : H3 m)
     {g k : Region Ω} (b : m.b = Intersect g m.rapid) (c : m.c = Intersect k m.tight) :
     Outside g k ∧ Outside k g := by
   obtain ⟨⟨x,bx,tx⟩,⟨y,cy,ny⟩⟩ := h
-  exact ⟨⟨x,((congrFun b x).mp bx).1,fun p =>
-      sep x bx ((congrFun c x).mpr ⟨p,tx trivial⟩)⟩,
-    ⟨y,((congrFun c y).mp cy).1,fun p =>
-      sep y ((congrFun b y).mpr ⟨p,ny trivial⟩) cy⟩⟩
+  exact ⟨crossing sep b c ⟨x,bx,tx trivial⟩,
+    crossing (fun i p q => sep i q p) c b ⟨y,cy,ny trivial⟩⟩
 
 /-- 单单一条反向交叉证据就足以排除任何共同判据。 -/
 theorem one_crossing (h : Overlap m.b m.tight ∨ Overlap m.c m.rapid) (sep : H3 m) :
     ¬∃ g, m.b = Intersect g m.rapid ∧ m.c = Intersect g m.tight := by
   rintro ⟨g,b,c⟩
-  rcases h with ⟨x,bx,tx⟩ | ⟨x,cx,nx⟩
-  · exact sep x bx ((congrFun c x).mpr ⟨((congrFun b x).mp bx).1,tx⟩)
-  · exact sep x ((congrFun b x).mpr ⟨((congrFun c x).mp cx).1,nx⟩) cx
+  have out : Outside g g :=
+    h.elim (crossing sep b c) (crossing (fun i p q => sep i q p) c b)
+  exact outside_iff.mp out (fun _ => id)
 
 /-- 第 51 条按原称或另加限制时，D 包含于 A。若又要求 D = F，
     在 A 必取或 A 等于任一兼名时，重选浮判据也不能放松任何一项逆向。 -/
@@ -208,18 +216,23 @@ theorem least_observation (f n t askN askT : Prop) :
       (askN → (a ↔ c)) → (askT → (b ↔ d)) →
       ((f ∧ a ↔ f ∧ c) ∧ (f ∧ b ↔ f ∧ d))) ↔
     (f → n → askN) ∧ (f → t → askT) := by
-  constructor
-  · intro h
-    constructor
-    · intro hf hn
-      have k := h n t (n ∧ askN) t id id And.left id (fun p => ⟨fun v => ⟨v,p⟩,And.left⟩)
-        (fun _ => Iff.rfl)
-      exact (k.1.mp ⟨hf,hn⟩).2.2
-    · intro hf ht
-      have k := h n t n (t ∧ askT) id id id And.left (fun _ => Iff.rfl)
-        (fun p => ⟨fun v => ⟨v,p⟩,And.left⟩)
-      exact (k.2.mp ⟨hf,ht⟩).2.2
-  · grind
+  let T (x : Prop × Prop) := (x.1 → n) ∧ (x.2 → t)
+  let q (x : Prop × Prop) := (f ∧ x.1,f ∧ x.2)
+  let o (i : Bool) (x : Prop × Prop) := if i then x.2 else x.1
+  let need (i : Bool) := f ∧ (if i then t else n)
+  let keep (i : Bool) := if i then askT else askN
+  have criterion := Core.least T (fun _ => ()) q (Y := fun _ => Prop) o need keep
+    (by
+      intro x y hx hy _ h
+      have a := h false
+      have b := h true
+      simp [T,need,o,q] at hx hy a b ⊢
+      grind)
+    (by
+      intro i h
+      refine ⟨(!i = true,i = true),(False,False),?_⟩
+      cases i <;> simp [need,T,q,o] at h ⊢ <;> grind)
+  simpa [T,q,o,need,keep,Prod.forall,Bool.forall_bool,and_imp] using criterion
 
 /-- 若两家分别把紧束、紧束且左右弹定为紧，统一判定在浮候上
     成立的充要条件。是否同义和有无区分实例均由独立证据决定。 -/
@@ -236,15 +249,7 @@ theorem rate_agreement (eligible : Region Ω) (beats : Ω → Nat) :
       Intersect eligible (fun x => 6 ≤ beats x) ↔
     ∀ x, eligible x → beats x < 5 ∨ beats x = 6 := by
   have ranges (k : Nat) : ((5 ≤ k ∧ k ≤ 6) ↔ 6 ≤ k) ↔ (k < 5 ∨ k = 6) := by
-    constructor
-    · intro e
-      by_cases h : 6 ≤ k
-      · have := e.mpr h
-        omega
-      · have f := mt e.mp h
-        omega
-    · intro h
-      constructor <;> intro p <;> omega
+    omega
   simp only [Intersect,funext_iff,← ranges]
   grind
 

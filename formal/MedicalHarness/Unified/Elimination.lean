@@ -1130,6 +1130,47 @@ theorem minimum_literals {p : Input} {c : Certificate} {pool : List Model}
     costOf id (extra c) ≤ costOf id ds :=
   minimum_cost ok cert wide id (fun _ _ h => h) ds desc
 
+
+/-- 已达到最小代价的一组附加子句中，若干条另有证据可以归入本书。
+    整体许可集合和可见词表均不变时，余下子句在新背景下也恰好最小。
+    归属本身必须另证，不能从减少了多少条反推。 -/
+theorem reassigned {p : Input} {c : Certificate} {pool : List Model}
+    (ok : check p c = true) (cert : minimal p c pool = true)
+    (wide : widths p c = true) (price : Nat → Nat)
+    (mono : ∀ i j, i ≤ j → price i ≤ price j)
+    (inside outside : Rows) (part : (inside ++ outside).Perm (extra c)) :
+    let fitsNew := fun ds : Rows =>
+      ∀ v, realizes p v ↔ (localModel p c v ∧ ∀ d ∈ inside.map clause, sat v d)
+        ∧ ∀ d ∈ ds.map clause, sat v d
+    fitsNew outside ∧ ∀ ds, fitsNew ds → costOf price outside ≤ costOf price ds := by
+  dsimp only
+  have cost (l r : Rows) : costOf price (l ++ r) = costOf price l + costOf price r := by
+    induction l with
+    | nil => simp [costOf]
+    | cons a l ih =>
+      unfold costOf at *
+      simp only [List.cons_append,List.map_cons,List.sum_cons,ih,Nat.add_assoc]
+  have same (l r : Rows) (h : l.Perm r) : costOf price l = costOf price r := by
+    induction h with
+    | nil => rfl
+    | cons _ _ h => simp only [costOf,List.map_cons,List.sum_cons] at *; omega
+    | swap => simp only [costOf,List.map_cons,List.sum_cons]; omega
+    | trans _ _ a b => exact a.trans b
+  constructor
+  · intro v
+    have h := (minimum_clauses ok cert).1 v
+    rw [h,and_assoc]
+    apply and_congr_right
+    intro _
+    rw [←List.forall_mem_append,←List.map_append]
+    exact forall_congr' fun _ => imp_congr_left (part.map clause).mem_iff.symm
+  · intro ds desc
+    have d : describes p c ((inside ++ ds).map clause) := by
+      intro v
+      rw [desc v,List.map_append,List.forall_mem_append,and_assoc]
+    have lower := minimum_cost ok cert wide price mono _ d
+    rw [←same _ _ part,cost,cost] at lower
+    exact Nat.le_of_add_le_add_left lower
+
+
 end MedicalHarness.Unified.Elimination
-
-

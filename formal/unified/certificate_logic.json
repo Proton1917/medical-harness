@@ -4,59 +4,194 @@
     "chapter": "消元的有限证书.md",
     "question": "怎样只访问本步涉及的行，仍能精确求出分书赋值的全部可扩充范围？",
     "status": "已证明",
-    "assumptions": ["源子句无恒真行，消元次序无重复，键分割完整", "明否和肯定使用不同的键，原包保留相斥、真析取和先后条件", "隐去的方本和病日测试键不能由正文字强制，同组启用键共用一个值"],
+    "assumptions": [
+      "源子句无恒真行，消元次序无重复，键分割完整",
+      "明否和肯定使用不同的键，原包保留相斥、真析取和先后条件",
+      "隐去的方本和病日测试键不能由正文字强制，同组启用键共用一个值"
+    ],
     "result": "按最早触及键分桶，余表与抽象投影相等。任意可见赋值满足余表和可见结构条件，当且仅当有保留全部可见值的整表扩充。逆序填键给出实际构造。七种配置的七书及共同观察与七个读法变动合计 63 份均通过 Lean 执行回放。",
-    "proofs": ["run_sound", "run_total", "remove_bucket", "accepts_iff", "safe_iff", "computed_total", "extension_iff", "extension_computes"],
-    "local": ["SW17.39", "LS08.8", "NJ42.9", "SH06A.45", "SH15.14", "SH20.16", "SH20.35", "WB02A.4"],
+    "proofs": [
+      "run_sound",
+      "run_total",
+      "remove_bucket",
+      "accepts_iff",
+      "safe_iff",
+      "computed_total",
+      "extension_iff",
+      "extension_computes"
+    ],
+    "local": [
+      "SW17.39",
+      "LS08.8",
+      "NJ42.9",
+      "SH06A.45",
+      "SH15.14",
+      "SH20.16",
+      "SH20.35",
+      "WB02A.4"
+    ],
     "sources": [],
-    "limits": ["在已有分书编译、单次绑定及所列模型语义上成立。具体大表由执行已证明的函数核查，未把底本到整数表的编译逐项内核化。", "若隐去的同值测试键可由新律强制，需要另证结构条件。"]
+    "limits": [
+      "在已有分书编译、单次绑定及所列模型语义上成立。具体大表由执行已证明的函数核查，未把底本到整数表的编译逐项内核化。",
+      "若隐去的同值测试键可由新律强制，需要另证结构条件。"
+    ]
   },
   {
     "module": "Elimination",
     "chapter": "消元的有限证书.md",
     "question": "有据联合能否原样保留《难经》允许的每一份完整赋值？",
     "status": "已反驳",
-    "assumptions": ["平人和病的对应沿用有据联合，同一绑定使用原共同参数", "只要求单向律满足，完整赋值中每个带号键的有无均须保持"],
+    "assumptions": [
+      "平人和病的对应沿用有据联合，同一绑定使用原共同参数",
+      "只要求单向律满足，完整赋值中每个带号键的有无均须保持"
+    ],
     "result": "《难经》原 3476 行允许只取平人 3330 和日再至圊 32903。整表投影另须由平人得不病的明否 −25157，故这份赋值不能原样扩充。只撤平人或只补该明否各有扩充模型。附加一行、两个文字可达且最少。",
-    "proofs": ["certificate_iff", "nonempty", "drop_one", "loss_iff", "individual_width", "minimum_literals"],
-    "local": ["SW17.39@5", "LS08.8@21", "NJ42.9@3"],
+    "proofs": [
+      "certificate_iff",
+      "nonempty",
+      "drop_one",
+      "loss_iff",
+      "individual_width",
+      "minimum_literals"
+    ],
+    "local": [
+      "SW17.39@5",
+      "LS08.8@21",
+      "NJ42.9@3"
+    ],
     "sources": [],
-    "limits": ["若输入为可补充的部分记录，给平人仍允许补入不病。未定古籍中所有平人、病的指称与时点。"]
+    "limits": [
+      "若输入为可补充的部分记录，给平人仍允许补入不病。未定古籍中所有平人、病的指称与时点。"
+    ]
   },
   {
     "module": "Elimination",
     "chapter": "消元的有限证书.md",
     "question": "允许重写所有附加子句，各书单独达到可扩充范围最少要几行、多少文字？",
     "status": "已证明",
-    "assumptions": ["固定各书原表、同值限制及已用证据键，直接添加析取行，不另引可选择的辅助键", "每两份逐撤反模型的一致位都有扩充见证，每份反模型另有按行长给足、修改键集两两不交的扩充见证"],
+    "assumptions": [
+      "固定各书原表、同值限制及已用证据键，直接添加析取行，不另引可选择的辅助键",
+      "每两份逐撤反模型的一致位都有扩充见证，每份反模型另有按行长给足、修改键集两两不交的扩充见证"
+    ],
     "result": "有据联合七书投影合计新增 118 个位置，9 个由本书已能推出，109 个单独有排除力，其中 2 个可再删。最少附加行依次为 28、4、1、18、30、24、2，共 107 行。最少文字出现数依次为 63、10、2、52、110、80、4，共 321。两种下界及任意非减自然数行长计价的下界同时达到。",
-    "proofs": ["same_signature", "refuted_sound", "justified_iff", "certificate_iff", "irredundant", "loss_iff", "split_clause", "minimum_clauses", "cost_bound", "individual_width", "minimum_cost", "minimum_literals"],
-    "local": ["SW17.39", "LS08.8", "NJ42.9", "SH06A.45", "SH15.14", "SH20.35", "WB02A.4"],
-    "sources": ["OpenAI, Arithmetic tensor geometry, 2026-12-11, Appendix A, Theorem A.1, Gaussian cut formula, proof on the supports of rows. 只借用检查可接续列集的方法，本题不满足阿贝尔子群条件。"],
-    "limits": ["按七份分书分别计数，不能直接作为整表内部需添加的规则总数。未证明最优写法唯一。", "不覆盖另加辅助变量、改变分书背景或允许新谓词的表达。"]
+    "proofs": [
+      "same_signature",
+      "refuted_sound",
+      "justified_iff",
+      "certificate_iff",
+      "irredundant",
+      "loss_iff",
+      "split_clause",
+      "minimum_clauses",
+      "cost_bound",
+      "individual_width",
+      "minimum_cost",
+      "minimum_literals"
+    ],
+    "local": [
+      "SW17.39",
+      "LS08.8",
+      "NJ42.9",
+      "SH06A.45",
+      "SH15.14",
+      "SH20.35",
+      "WB02A.4"
+    ],
+    "sources": [
+      "OpenAI, Arithmetic tensor geometry, 2026-12-11, Appendix A, Theorem A.1, Gaussian cut formula, proof on the supports of rows. 只借用检查可接续列集的方法，本题不满足阿贝尔子群条件。"
+    ],
+    "limits": [
+      "按七份分书分别计数，不能直接作为整表内部需添加的规则总数。未证明最优写法唯一。",
+      "不覆盖另加辅助变量、改变分书背景或允许新谓词的表达。"
+    ]
   },
   {
     "module": "Elimination",
     "chapter": "消元的有限证书.md",
     "question": "如果原余表每一行都不能单独删除，能否认定它已用最少的行？",
     "status": "已反驳",
-    "assumptions": ["单列强统一的生效律，试加湿温同指、温病跨书归入和《难经》两分称互斥", "固定原分书语言，分别检验逐删和允许等价重写两个问题"],
+    "assumptions": [
+      "单列强统一的生效律，试加湿温同指、温病跨书归入和《难经》两分称互斥",
+      "固定原分书语言，分别检验逐删和允许等价重写两个问题"
+    ],
     "result": "《难经》多出的三行逐撤各有反模型。湿温推出温病与湿温温病不能并取可合写为不取湿温。保留平人一行后最少仅用二行三个文字。整个单列强统一七书由 144 行 444 个文字降至最少 143 行 432 个文字。",
-    "proofs": ["refuted_sound", "justified_iff", "drop_one", "irredundant", "minimum_clauses", "minimum_literals"],
-    "local": ["NJ57.6", "WB01A.3", "SW17.39", "LS08.8", "NJ42.9"],
+    "proofs": [
+      "refuted_sound",
+      "justified_iff",
+      "drop_one",
+      "irredundant",
+      "minimum_clauses",
+      "minimum_literals"
+    ],
+    "local": [
+      "NJ57.6",
+      "WB01A.3",
+      "SW17.39",
+      "LS08.8",
+      "NJ42.9"
+    ],
     "sources": [],
-    "limits": ["仅为指定试设下的一份绑定。未加全体必须有例要求，不改变强统一整体不相容的结论。原文并列不独自推出互斥。"]
+    "limits": [
+      "仅为指定试设下的一份绑定。未加全体必须有例要求，不改变强统一整体不相容的结论。原文并列不独自推出互斥。"
+    ]
   },
   {
     "module": "Elimination",
     "chapter": "消元的有限证书.md",
     "question": "三书共同的 22 项观察在固定受诊者后能否用更少、更短的子句说明全部排除条件？",
     "status": "已证明",
-    "assumptions": ["肯定、明否和未记分开，固定受诊者 2503，沿用三书直接前件的共同观察列", "基准按同次许可与禁止、当下与禁下相斥，两项禁下分别试收窄，汗法许可另试一般指征"],
+    "assumptions": [
+      "肯定、明否和未记分开，固定受诊者 2503，沿用三书直接前件的共同观察列",
+      "基准按同次许可与禁止、当下与禁下相斥，两项禁下分别试收窄，汗法许可另试一般指征"
+    ],
     "result": "有据联合同参表加入受诊者共 125179 行，隐去 143190 个键后，除 22 条肯否限制，至少再需三行九个文字。腹满腹痛兼脉浮、腹满腹痛兼脉数、脉浮兼咳与小便利三组达到下界。八种试读启用 k 组时均以 k 行、3k 次文字出现为最少。",
-    "proofs": ["run_sound", "extension_iff", "certificate_iff", "drop_one", "minimum_clauses", "minimum_cost", "minimum_literals"],
-    "local": ["SH06A.45@2", "SH15.14@1", "SH20.16@4", "SH20.35@2", "WB02A.3", "WB02A.4@29"],
+    "proofs": [
+      "run_sound",
+      "extension_iff",
+      "certificate_iff",
+      "drop_one",
+      "minimum_clauses",
+      "minimum_cost",
+      "minimum_literals"
+    ],
+    "local": [
+      "SH06A.45@2",
+      "SH15.14@1",
+      "SH20.16@4",
+      "SH20.35@2",
+      "WB02A.3",
+      "WB02A.4@29"
+    ],
     "sources": [],
-    "limits": ["只对所列 22 项及八种读法试验成立。没有核定唯一古义，也不据此判断临床疗效或安全性。"]
+    "limits": [
+      "只对所列 22 项及八种读法试验成立。没有核定唯一古义，也不据此判断临床疗效或安全性。"
+    ]
+  },
+  {
+    "module": "Elimination",
+    "chapter": "候选合读与原表.md",
+    "question": "把有独立书证的四项释读及启用的吴氏两项移回本家，七书还要补多少句？",
+    "status": "已证明",
+    "assumptions": [
+      "局部可见签名与全表不变，移回的行逐条在同一套最短附加表中。"
+    ],
+    "result": "按三限、不加三限只给指征、不加三限取最终许可，分别最少98、100、103句与299、306、313次文字。只有难经恰好补全全部缺口。",
+    "proofs": [
+      "reassigned",
+      "minimum_clauses",
+      "minimum_cost",
+      "minimum_literals"
+    ],
+    "local": [
+      "LS74.6@13",
+      "NJ42.9@3",
+      "SH01.33@5",
+      "WB02A.3@1",
+      "WB02A.3@2"
+    ],
+    "sources": [],
+    "limits": [
+      "任意新增解释不一定可用这种减法。归属的数学代价不决定医义。"
+    ]
   }
 ]

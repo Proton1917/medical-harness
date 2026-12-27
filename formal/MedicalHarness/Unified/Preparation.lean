@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Global.Interpretation.Objects
 import MedicalHarness.Studies.WBMoreRecipes1
 
@@ -19,18 +20,18 @@ theorem ordered_restore (xs : List (S × V)) :
 
 theorem ordered_unique (xs ys : List (S × V)) (order : xs.map Prod.fst = ys.map Prod.fst)
     (values : xs.map Prod.snd = ys.map Prod.snd) : xs = ys := by
-  calc
-    xs = _ := (ordered_restore xs).symm
-    _ = ys := by rw [order, values, ordered_restore]
+  let p (r : List (S × V)) := (r.map Prod.fst,r.map Prod.snd)
+  exact (Core.recover_iff (fun _ => True) p id).mp
+    ⟨fun t => t.1.zip t.2,fun r _ => ordered_restore r⟩ xs ys trivial trivial
+    (Prod.ext order values)
 
 /-- 两项译值确有差别时，允许解码者使用任意附加资料，充要条件是两项可区分。 -/
 theorem pair_decoder (a b : K) (u v : V) (ne : u ≠ v) :
     (∃ f : K → V, f a = u ∧ f b = v) ↔ a ≠ b := by
-  classical
-  constructor
-  · rintro ⟨f,hu,hv⟩ e
-    exact ne (hu.symm.trans ((congrArg f e).trans hv))
-  · exact fun h => ⟨fun x => if x = a then u else v, if_pos rfl, if_neg (Ne.symm h)⟩
+  letI : Nonempty V := ⟨u⟩
+  simpa [Core.Determines,ne,Ne.symm ne,eq_comm (a := b)] using
+    (Core.recover_iff (fun _ : Bool => True) (fun i => if i then b else a)
+      (fun i => if i then v else u))
 
 /-- 核同一药位上确有两处所据原文。简体释义的切分另由分项对读检验。 -/
 theorem four_wordings :
@@ -74,13 +75,9 @@ theorem expansion_iff (base : Theory (I → A → Prop)) (e : S → Entry K V A)
 
 theorem exact_projection (base : Theory (I → A → Prop)) (e : S → Entry K V A)
     (included : ∀ m, base m → ∀ i s, obey (m i) (e s).rule) :
-    ExactProjection base (Expanded base e) Prod.fst := by
-  intro m
-  constructor
-  · intro h
-    exact ⟨(m,_),(expansion_iff base e m _).mpr ⟨h,included m h,rfl⟩,rfl⟩
-  · rintro ⟨⟨x,r⟩,h,rfl⟩
-    exact h.1
+    ExactProjection base (Expanded base e) Prod.fst :=
+  Core.projection _ _ _ (fun _ h => h.1) fun m h =>
+    ⟨(m,_),(expansion_iff base e m _).mpr ⟨h,included m h,rfl⟩,rfl⟩
 
 end Expansion
 
@@ -97,6 +94,28 @@ def Missing (m : I → A → Prop) (e : S → Entry K V A) (i : I) (s : S) (a : 
 def Needed (m : I → A → Prop) (e : S → Entry K V A) (a : A) :=
   ∃ i s, m i (e s).result ∧ Missing m e i s a
 
+/-- 已见结论时，复核必须在每个非空缺项集中查到至少一项。 -/
+theorem recheck_iff (m : I → A → Prop) (e : S → Entry K V A)
+    (ok : ∀ i s, obey (m i) (e s).rule) (keep : A → Prop) :
+    Recovers m e keep ↔ ∀ i s, m i (e s).result → (∃ a, Missing m e i s a) →
+      ∃ b, Missing m e i s b ∧ keep b := by
+  constructor
+  · rintro read i s head ⟨a,ha,no⟩
+    apply Classical.byContradiction
+    intro miss
+    exact no ((read i s).mp ⟨head,fun b hb k =>
+      Classical.byContradiction (fun t => miss ⟨b,⟨hb,t⟩,k⟩)⟩ a ha)
+  · intro hits i s
+    constructor
+    · rintro ⟨head,checks⟩ a ha
+      apply Classical.byContradiction
+      intro bad
+      obtain ⟨b,⟨hb,no⟩,k⟩ := hits i s head ⟨a,ha,bad⟩
+      exact no (checks b hb k)
+    · intro u
+      obtain ⟨a,eq,ha⟩ := ok i s u
+      exact ⟨(Option.some.inj eq).symm ▸ ha,fun a h _ => u a h⟩
+
 /-- 若任何原结论所在的列对该来源至多缺一个前件，则所有缺项的并集
 是唯一最小复核集。每个缺项都由同一列提供撤除它会误读的见证。 -/
 theorem least_recheck (m : I → A → Prop) (e : S → Entry K V A)
@@ -104,21 +123,13 @@ theorem least_recheck (m : I → A → Prop) (e : S → Entry K V A)
     (one : ∀ i s, m i (e s).result →
       ∀ a b, Missing m e i s a → Missing m e i s b → a = b) (keep : A → Prop) :
     Recovers m e keep ↔ ∀ a, Needed m e a → keep a := by
+  rw [recheck_iff m e ok]
   constructor
-  · rintro recover a ⟨i,s,head,ha⟩
-    apply Classical.byContradiction
-    intro drop
-    have checked : ∀ b ∈ (e s).requires, keep b → m i b := by
-      intro b hb test
-      exact Classical.byContradiction fun bad => drop (one i s head a b ha ⟨hb,bad⟩ ▸ test)
-    exact ha.2 (((recover i s).mp ⟨head,checked⟩) a ha.1)
-  · intro all i s
-    constructor
-    · rintro ⟨head,test⟩ a ha
-      exact Classical.byContradiction fun no => no (test a ha (all a ⟨i,s,head,ha,no⟩))
-    · intro req
-      obtain ⟨a,eq,ha⟩ := ok i s req
-      exact ⟨(Option.some.inj eq).symm ▸ ha, fun b hb _ => req b hb⟩
+  · rintro hits a ⟨i,s,head,ha⟩
+    obtain ⟨b,hb,k⟩ := hits i s head ⟨a,ha⟩
+    exact one i s head b a hb ha ▸ k
+  · rintro all i s head ⟨a,ha⟩
+    exact ⟨a,ha,all a ⟨i,s,head,ha⟩⟩
 
 end Recovery
 
@@ -144,14 +155,10 @@ theorem rhubarb_witness :
 /-- 两列都已选此方，见相同头。在这两列上，能辨出末项恰须复核末次醋熬后的标志。 -/
 theorem time_required (keep : Nat → Prop) :
     Recovers exampleColumn rhubarb keep ↔ keep 52829 := by
-  constructor
-  · intro h
-    apply Classical.byContradiction
-    intro absent
-    have wrong := (h false true).mp
-      ⟨Or.inr (Or.inl rfl),by simp [rhubarb,exampleColumn,absent]⟩
-    exact Bool.noConfusion ((rhubarb_witness.2.2 false).mp wrong)
-  · intro yes i s
-    cases s <;> simp [contains,rhubarb,exampleColumn,yes]
+  have gap (i s : Bool) (a : Nat) :
+      Missing exampleColumn rhubarb i s a ↔ i = false ∧ s = true ∧ a = 52829 := by
+    cases i <;> cases s <;> simp [Missing,exampleColumn,rhubarb] <;> omega
+  rw [least_recheck _ _ rhubarb_witness.1 (by simp only [gap]; grind)]
+  simp [Needed,gap,exampleColumn,rhubarb]
 
 end MedicalHarness.Unified.Preparation

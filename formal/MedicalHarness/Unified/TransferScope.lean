@@ -10,7 +10,7 @@ variable {K I J : Type}
 /-- 两端各只见一种编码。按“有一对代表可接”允许传递。
     把取值相同误作所指相同，可能多出联系。 -/
 def pooled (r : K → K → Prop) (s : K → I) (t : K → J) (a b : K) :=
-  ∃ x y, s x = s a ∧ t y = t b ∧ r x y
+  Core.image (Function.uncurry r) (Prod.map s t) (s a,t b)
 
 def merge (d : Data K) (s : K → I) (t : K → J) :=
   {d with translate := pooled d.translate s t}
@@ -20,7 +20,7 @@ theorem retained (d : Data K) (s : K → I) (t : K → J) (b : K) :
   rintro (h|⟨c,h|⟨a,r,e⟩⟩)
   · exact .inl h
   · exact .inr ⟨c,.inl h⟩
-  · exact .inr ⟨c,.inr ⟨a,⟨a,b,rfl,rfl,r⟩,e⟩⟩
+  · exact .inr ⟨c,.inr ⟨a,⟨(a,b),r,rfl⟩,e⟩⟩
 
 /-- 限这个单向片段，精确刻画多出来的一项必然判断。
     任何一个真正可用的来源、本地证据或独立结论都足以阻止误报“新收窄”。 -/
@@ -29,41 +29,27 @@ theorem false_gain_iff (d : Data K) (s : K → I) (t : K → J) (b : K) :
     d.context b ∧ ¬d.independent b ∧ ¬d.own b ∧ ¬d.shared b ∧
     ∃ a x y, d.source a ∧ s x = s a ∧ t y = t b ∧ d.translate x y := by
   rw [gain_iff,Data.open_iff,Data.exact_forced]
-  constructor
-  · rintro ⟨n,h⟩
-    rcases h with h|⟨c,h|⟨a,⟨x,y,i,j,r⟩,ha⟩⟩
-    · exact (n (.inl h)).elim
-    · exact (n (.inr ⟨c,.inl h⟩)).elim
-    exact ⟨c,fun h => n (.inl h),fun h => n (.inr ⟨c,.inl h⟩),
-      fun h => n (.inr ⟨c,.inr h⟩),a,x,y,ha,i,j,r⟩
-  · rintro ⟨c,n,m,l,a,x,y,ha,i,j,r⟩
-    refine ⟨?_,.inr ⟨c,.inr ⟨a,⟨x,y,i,j,r⟩,ha⟩⟩⟩
-    rintro (h|⟨_,h|h⟩)
-    · exact n h
-    · exact m h
-    · exact l h
+  have paths : (merge d s t).shared b ↔
+      ∃ a x y, d.source a ∧ s x = s a ∧ t y = t b ∧ d.translate x y :=
+    ⟨fun ⟨a,⟨⟨x,y⟩,r,e⟩,h⟩ => ⟨a,x,y,h,(Prod.mk.inj e).1,(Prod.mk.inj e).2,r⟩,
+      fun ⟨a,x,y,h,i,j,r⟩ => ⟨a,⟨(x,y),r,Prod.ext i j⟩,h⟩⟩
+  simp only [Data.need,paths]
+  dsimp only [merge]
+  grind
 
 /-- 原来合法、合并后消失的联合回答。允许答案依赖，直接比较整个函数。 -/
 theorem lost_iff (d : Data K) (s : K → I) (t : K → J) :
     (∃ ans, (∃ m, d.Fits m ∧ m.target = ans) ∧
       ¬∃ m, (merge d s t).Fits m ∧ m.target = ans) ↔
     ∃ b, Gain d.Fits (merge d s t).Fits (fun m => m.target b) (fun m => m.target b) := by
+  simp only [Data.exact_projection,gain_iff,Data.open_iff,Data.exact_forced]
   constructor
   · rintro ⟨ans,h,n⟩
-    have covers := (d.exact_projection ans).mp h
-    apply Classical.byContradiction
-    intro no
-    apply n
-    apply ((merge d s t).exact_projection ans).mpr
-    intro b hb
-    apply covers b
-    exact Classical.byContradiction fun miss =>
-      no ⟨b,(gain_iff _ _ _ _).mpr ⟨(d.open_iff b).mpr miss,
-        ((merge d s t).exact_forced b).mpr hb⟩⟩
-  · rintro ⟨b,g⟩
-    rw [gain_iff,Data.open_iff,Data.exact_forced] at g
-    exact ⟨d.need,⟨_,d.inhabited,rfl⟩,
-      fun h => g.1 (((merge d s t).exact_projection _).mp h b g.2)⟩
+    simp [Joint.Within] at n
+    obtain ⟨b,forced,missing⟩ := n
+    exact ⟨b,fun old => missing (h b old),forced⟩
+  · rintro ⟨b,n,g⟩
+    exact ⟨d.need,fun _ => id,fun sub => n (sub b g)⟩
 
 /-- 在允许单一来源、逐个接收方单独查问的域上，要求一套固定的编码。 -/
 def Preserves (r : K → K → Prop) (s : K → I) (t : K → J) :=
@@ -78,30 +64,30 @@ theorem preserves_iff (r : K → K → Prop) (s : K → I) (t : K → J) :
     (∀ y b, t y = t b → (fun x => r x y) = (fun x => r x b)) := by
   constructor
   · intro ok
-    have reflect (x y a b : K) (i : s x = s a) (j : t y = t b) (e : r x y) : r a b := by
+    -- 解码器只查两端编码。单一来源、单一接收项的试验检验它会否误接。
+    have test (a b : K) : pooled r s t a b ↔ r a b := by
+      refine ⟨fun pair => ?_,fun edge => ⟨(a,b),edge,rfl⟩⟩
       let d : Data K := ⟨(· = a),r,fun _ => False,(· = b),fun _ => False⟩
       have h := (ok d rfl d.need).mp ⟨_,d.inhabited,rfl⟩
-      have forced : (merge d s t).need b :=
-        .inr ⟨rfl,.inr ⟨a,⟨x,y,i,j,e⟩,rfl⟩⟩
+      have forced : (merge d s t).need b := .inr ⟨rfl,.inr ⟨a,pair,rfl⟩⟩
       have present := ((merge d s t).exact_projection _).mp h b forced
-      rcases present with h|⟨_,h|⟨k,edge,hk⟩⟩
-      · exact h.elim
-      · exact h.elim
-      exact (show k = a from hk) ▸ (show r k b from edge)
-    exact ⟨fun x a e => funext fun b => propext
-      ⟨reflect x b a b e rfl,reflect a b x b e.symm rfl⟩,
-      fun y b e => funext fun x => propext
-        ⟨reflect x y x b rfl e,reflect x b x y rfl e.symm⟩⟩
+      simpa [d,Data.need,Data.shared] using present
+    have det := (Core.predicate (fun _ => True) (Prod.map s t) (Function.uncurry r)).mp
+      ⟨Core.image (Function.uncurry r) (Prod.map s t),fun z _ => test z.1 z.2⟩
+    exact ⟨fun x a e => funext fun b => propext (det (x,b) (a,b) trivial trivial (Prod.ext e rfl)),
+      fun y b e => funext fun x => propext (det (x,y) (x,b) trivial trivial (Prod.ext rfl e))⟩
   · rintro ⟨rows,cols⟩ d rfl ans
     have e : merge d s t = d := by
       have same : pooled d.translate s t = d.translate := by
         funext a b
         apply propext
         constructor
-        · rintro ⟨x,y,i,j,h⟩
+        · rintro ⟨⟨x,y⟩,h,e⟩
+          obtain ⟨i,j⟩ := Prod.mk.inj e
+          change d.translate x y at h
           rw [rows x a i] at h
           exact (congrFun (cols y b j) a) ▸ h
-        · exact fun h => ⟨a,b,rfl,rfl,h⟩
+        · exact fun h => ⟨(a,b),h,rfl⟩
       simp [merge,same]
     rw [e]
 
@@ -156,38 +142,25 @@ theorem parallel_evidence (d e : Data K)
     (other : e.independent = d.independent) (ans : K → Prop) :
     (∃ m, d.Fits m ∧ m.target = ans) ↔ ∃ m, e.Fits m ∧ m.target = ans := by
   rw [Data.exact_projection,Data.exact_projection]
-  have eq : d.need = e.need := by
-    funext b
-    simp only [Data.need,given,ctx,other]
-    apply propext
-    constructor
-    · rintro (h|⟨c,h|⟨a,r,i⟩⟩)
-      · exact .inl h
-      · exact .inr ⟨c,.inl h⟩
-      exact .inr ⟨c,.inr ⟨a,same.symm ▸ r,more a i⟩⟩
-    · rintro (h|⟨c,h|⟨a,r,i⟩⟩)
-      · exact .inl h
-      · exact .inr ⟨c,.inl h⟩
-      exact .inr ⟨c,covers _ _ i r⟩
-  rw [eq]
+  have shared (b) : d.own b ∨ e.shared b ↔ d.own b ∨ d.shared b := by
+    refine ⟨fun h => h.elim Or.inl ?_,fun h => h.imp_right ?_⟩
+    · exact fun ⟨a,r,i⟩ => covers a b i r
+    · exact fun ⟨a,r,i⟩ => ⟨a,same.symm ▸ r,more a i⟩
+  simp only [Joint.Within,Data.need,given,ctx,other,shared]
 
 /-- 把相反的两项事实要求施于同一所指。无其他约束的片段中给出相容的充要条件。
     反向取最小的肯定事实集合，允许同行的其他信息未定。 -/
 theorem opposite_iff (yes no : K → Prop) :
     (∃ holds : K → Prop, (∀ a, yes a → holds a) ∧ (∀ b, no b → ¬holds b)) ↔
     ¬∃ a, yes a ∧ no a := by
-  constructor
-  · exact fun ⟨_,p,n⟩ ⟨a,h,k⟩ => n a k (p a h)
-  · exact fun n => ⟨yes,fun _ => id,fun a h k => n ⟨a,k,h⟩⟩
+  simpa using Core.signed yes no id
 
 /-- 两次观察在试设下分别要求肯定与否定。撤一项或分开时点，各给一个补全。 -/
 theorem opposite_pair (a b : K) (positive negative : Prop) :
     (∃ holds : K → Prop, (positive → holds a) ∧ (negative → ¬holds b)) ↔
     ¬ (positive ∧ negative ∧ a = b) := by
-  constructor
-  · exact fun ⟨_,p,n⟩ ⟨i,j,e⟩ => n j (e ▸ p i)
-  · exact fun n => ⟨fun x => positive ∧ a = x,fun h => ⟨h,rfl⟩,
-      fun j h => n ⟨h.1,j,h.2⟩⟩
+  simpa [and_assoc, and_left_comm, and_comm] using
+    opposite_iff (fun x => x = a ∧ positive) (fun x => x = b ∧ negative)
 
 section Switches
 variable {A M : Type}
@@ -240,12 +213,15 @@ theorem one_support (base : M → Prop) (test : A → M → Prop) (q : M → Pro
     (yes : ∀ m, On base test (· = a) m → q m)
     (no : ∃ m, On base test (· ≠ a) m ∧ ¬q m) (v : A → Prop) :
     Forced (On base test v) q ↔ v a := by
+  -- 在同一背景试加目标的反面，单项强制就化成单项冲突。
   obtain ⟨m,hm⟩ := all
-  obtain ⟨p,hp,n⟩ := no
-  exact ⟨fun f => Classical.byContradiction fun miss =>
-    n (f.2 p (restrict (fun i e (z : i = a) => miss (z ▸ e)) hp)),
-    fun h => ⟨⟨m,restrict (fun _ _ => trivial) hm⟩,
-      fun _ ok => yes _ (restrict (fun i (e : i = a) => e.symm ▸ h) ok)⟩⟩
+  have live : Possible (On base test v) := ⟨m,restrict (fun _ _ => trivial) hm⟩
+  obtain ⟨p,⟨b,h⟩,n⟩ := no
+  have counter := one_conflict (fun x => base x ∧ ¬q x) test a
+    (fun ⟨x,⟨f,d⟩,g⟩ => d (yes x ⟨f,g⟩)) ⟨p,⟨b,n⟩,h⟩ v
+  classical
+  rw [Forced,and_iff_right live,← Decidable.not_iff_not]
+  simpa [On, and_assoc, and_left_comm, and_comm] using counter
 
 end Switches
 end MedicalHarness.Unified.TransferScope

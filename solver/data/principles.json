@@ -1,0 +1,3193 @@
+{
+  "rules": [
+    {
+      "id": "small.sign",
+      "needs": [
+        "小脉"
+      ],
+      "kind": "病机",
+      "title": "血气皆少，阴阳形气俱不足",
+      "sources": [
+        "LS04.8@5",
+        "LS04.8@21"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "small.avoid",
+      "needs": [
+        "小脉"
+      ],
+      "kind": "治法",
+      "title": "勿取以针",
+      "sources": [
+        "LS04.8@22"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "small.method",
+      "needs": [
+        "小脉"
+      ],
+      "kind": "治法",
+      "title": "甘药调之",
+      "sources": [
+        "LS04.8@23"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "small.sweet",
+      "needs": [
+        "@small.method"
+      ],
+      "kind": "要求",
+      "title": "药味甘",
+      "sources": [
+        "LS04.8@23"
+      ],
+      "assumptions": [],
+      "target": {
+        "flavour": [
+          "甘"
+        ]
+      }
+    },
+    {
+      "id": "strain.ls",
+      "needs": [
+        "形苦",
+        "志苦"
+      ],
+      "kind": "病机",
+      "title": "《灵枢》病生于咽喝",
+      "sources": [
+        "LS78.6@10"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "strain.treat",
+      "needs": [
+        "形苦",
+        "志苦",
+        "@strain.ls"
+      ],
+      "kind": "治法",
+      "title": "《灵枢》治以甘药",
+      "sources": [
+        "LS78.6@11"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "strain.sweet",
+      "needs": [
+        "@strain.treat"
+      ],
+      "kind": "要求",
+      "title": "药味甘",
+      "sources": [
+        "LS78.6@11"
+      ],
+      "assumptions": [],
+      "target": {
+        "flavour": [
+          "甘"
+        ]
+      }
+    },
+    {
+      "id": "strain.sw",
+      "needs": [
+        "形苦",
+        "志苦"
+      ],
+      "kind": "病机",
+      "title": "《素问》病生于咽嗌",
+      "sources": [
+        "SW21.53@7"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "strain.other",
+      "needs": [
+        "形苦",
+        "志苦"
+      ],
+      "kind": "治法",
+      "title": "《素问》治以百药",
+      "sources": [
+        "SW21.53@8"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.1",
+      "needs": [
+        "风掉胘"
+      ],
+      "kind": "病机",
+      "title": "属肝",
+      "sources": [
+        "SW74D.2@1"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.2",
+      "needs": [
+        "寒收引"
+      ],
+      "kind": "病机",
+      "title": "属肾",
+      "sources": [
+        "SW74D.2@2"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.3",
+      "needs": [
+        "气膹郁"
+      ],
+      "kind": "病机",
+      "title": "属肺",
+      "sources": [
+        "SW74D.2@3"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.4",
+      "needs": [
+        "湿肿满"
+      ],
+      "kind": "病机",
+      "title": "属脾",
+      "sources": [
+        "SW74D.2@4"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.5",
+      "needs": [
+        "热瞀瘛"
+      ],
+      "kind": "病机",
+      "title": "属火",
+      "sources": [
+        "SW74D.2@5"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.6",
+      "needs": [
+        "痛痒疮"
+      ],
+      "kind": "病机",
+      "title": "属心",
+      "sources": [
+        "SW74D.2@6"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.7",
+      "needs": [
+        "厥固泄"
+      ],
+      "kind": "病机",
+      "title": "属下",
+      "sources": [
+        "SW74D.2@7"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.8",
+      "needs": [
+        "痿喘呕"
+      ],
+      "kind": "病机",
+      "title": "属上",
+      "sources": [
+        "SW74D.2@8"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.9",
+      "needs": [
+        "禁鼓栗",
+        "如丧神守"
+      ],
+      "kind": "病机",
+      "title": "属火",
+      "sources": [
+        "SW74D.3@1"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.10",
+      "needs": [
+        "痉",
+        "项强"
+      ],
+      "kind": "病机",
+      "title": "属湿",
+      "sources": [
+        "SW74D.3@2"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.11",
+      "needs": [
+        "逆冲上"
+      ],
+      "kind": "病机",
+      "title": "属火",
+      "sources": [
+        "SW74D.3@3"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.12",
+      "needs": [
+        "胀腹大"
+      ],
+      "kind": "病机",
+      "title": "属热",
+      "sources": [
+        "SW74D.3@4"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.13",
+      "needs": [
+        "躁狂越"
+      ],
+      "kind": "病机",
+      "title": "属火",
+      "sources": [
+        "SW74D.3@5"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.14",
+      "needs": [
+        "暴强直"
+      ],
+      "kind": "病机",
+      "title": "属风",
+      "sources": [
+        "SW74D.3@6"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.15",
+      "needs": [
+        "病有声",
+        "鼓之如鼓"
+      ],
+      "kind": "病机",
+      "title": "属热",
+      "sources": [
+        "SW74D.3@7"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.16",
+      "needs": [
+        "胕肿疼酸",
+        "惊骇"
+      ],
+      "kind": "病机",
+      "title": "属火",
+      "sources": [
+        "SW74D.3@8"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.17",
+      "needs": [
+        "转反戾",
+        "水液浑浊"
+      ],
+      "kind": "病机",
+      "title": "属热",
+      "sources": [
+        "SW74D.4@1"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.18",
+      "needs": [
+        "水液澄澈清冷"
+      ],
+      "kind": "病机",
+      "title": "属寒",
+      "sources": [
+        "SW74D.4@2"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.19",
+      "needs": [
+        "呕吐酸",
+        "暴注下迫"
+      ],
+      "kind": "病机",
+      "title": "属热",
+      "sources": [
+        "SW74D.4@3"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "vessel.8",
+      "needs": [
+        "络脉青"
+      ],
+      "kind": "辨证",
+      "title": "络脉所候为寒且痛",
+      "sources": [
+        "LS10.25@8"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "vessel.9",
+      "needs": [
+        "络脉赤"
+      ],
+      "kind": "辨证",
+      "title": "络脉所候为热",
+      "sources": [
+        "LS10.25@9"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "mild",
+      "needs": [
+        "病势微"
+      ],
+      "kind": "治法",
+      "title": "逆之，正治",
+      "sources": [
+        "SW74D.10@11",
+        "SW74D.12@1"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "severe",
+      "needs": [
+        "病势甚"
+      ],
+      "kind": "治法",
+      "title": "从之，反治，另审所主与所因",
+      "sources": [
+        "SW74D.10@12",
+        "SW74D.12@2",
+        "SW74D.14@5",
+        "SW74D.14@6"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "attribution.12.method",
+      "needs": [
+        "@attribution.12",
+        "@mild"
+      ],
+      "kind": "治法",
+      "title": "热者寒之",
+      "sources": [
+        "SW74D.3@4",
+        "SW74D.10@10",
+        "SW74D.4@7",
+        "SW74D.4@8"
+      ],
+      "assumptions": [
+        "所属作所治"
+      ]
+    },
+    {
+      "id": "attribution.12.nature",
+      "needs": [
+        "@attribution.12.method"
+      ],
+      "kind": "要求",
+      "title": "药性寒",
+      "sources": [
+        "SW74D.10@10",
+        "BC000.13@2",
+        "BC000.13@9"
+      ],
+      "assumptions": [
+        "药类对读药性"
+      ],
+      "target": {
+        "nature": [
+          "寒"
+        ]
+      }
+    },
+    {
+      "id": "attribution.15.method",
+      "needs": [
+        "@attribution.15",
+        "@mild"
+      ],
+      "kind": "治法",
+      "title": "热者寒之",
+      "sources": [
+        "SW74D.3@7",
+        "SW74D.10@10",
+        "SW74D.4@7",
+        "SW74D.4@8"
+      ],
+      "assumptions": [
+        "所属作所治"
+      ]
+    },
+    {
+      "id": "attribution.15.nature",
+      "needs": [
+        "@attribution.15.method"
+      ],
+      "kind": "要求",
+      "title": "药性寒",
+      "sources": [
+        "SW74D.10@10",
+        "BC000.13@2",
+        "BC000.13@9"
+      ],
+      "assumptions": [
+        "药类对读药性"
+      ],
+      "target": {
+        "nature": [
+          "寒"
+        ]
+      }
+    },
+    {
+      "id": "attribution.17.method",
+      "needs": [
+        "@attribution.17",
+        "@mild"
+      ],
+      "kind": "治法",
+      "title": "热者寒之",
+      "sources": [
+        "SW74D.4@1",
+        "SW74D.10@10",
+        "SW74D.4@7",
+        "SW74D.4@8"
+      ],
+      "assumptions": [
+        "所属作所治"
+      ]
+    },
+    {
+      "id": "attribution.17.nature",
+      "needs": [
+        "@attribution.17.method"
+      ],
+      "kind": "要求",
+      "title": "药性寒",
+      "sources": [
+        "SW74D.10@10",
+        "BC000.13@2",
+        "BC000.13@9"
+      ],
+      "assumptions": [
+        "药类对读药性"
+      ],
+      "target": {
+        "nature": [
+          "寒"
+        ]
+      }
+    },
+    {
+      "id": "attribution.18.method",
+      "needs": [
+        "@attribution.18",
+        "@mild"
+      ],
+      "kind": "治法",
+      "title": "寒者热之",
+      "sources": [
+        "SW74D.4@2",
+        "SW74D.10@9",
+        "SW74D.4@7",
+        "SW74D.4@8"
+      ],
+      "assumptions": [
+        "所属作所治"
+      ]
+    },
+    {
+      "id": "attribution.18.nature",
+      "needs": [
+        "@attribution.18.method"
+      ],
+      "kind": "要求",
+      "title": "药性热",
+      "sources": [
+        "SW74D.10@9",
+        "BC000.13@1",
+        "BC000.13@9"
+      ],
+      "assumptions": [
+        "药类对读药性"
+      ],
+      "target": {
+        "nature": [
+          "热"
+        ]
+      }
+    },
+    {
+      "id": "attribution.19.method",
+      "needs": [
+        "@attribution.19",
+        "@mild"
+      ],
+      "kind": "治法",
+      "title": "热者寒之",
+      "sources": [
+        "SW74D.4@3",
+        "SW74D.10@10",
+        "SW74D.4@7",
+        "SW74D.4@8"
+      ],
+      "assumptions": [
+        "所属作所治"
+      ]
+    },
+    {
+      "id": "attribution.19.nature",
+      "needs": [
+        "@attribution.19.method"
+      ],
+      "kind": "要求",
+      "title": "药性寒",
+      "sources": [
+        "SW74D.10@10",
+        "BC000.13@2",
+        "BC000.13@9"
+      ],
+      "assumptions": [
+        "药类对读药性"
+      ],
+      "target": {
+        "nature": [
+          "寒"
+        ]
+      }
+    },
+    {
+      "id": "vessel.8.method",
+      "needs": [
+        "@vessel.8",
+        "@mild"
+      ],
+      "kind": "治法",
+      "title": "寒者热之",
+      "sources": [
+        "LS10.25@8",
+        "SW74D.10@9",
+        "SW74D.4@7",
+        "SW74D.4@8"
+      ],
+      "assumptions": [
+        "所候作所治"
+      ]
+    },
+    {
+      "id": "vessel.8.nature",
+      "needs": [
+        "@vessel.8.method"
+      ],
+      "kind": "要求",
+      "title": "药性热",
+      "sources": [
+        "SW74D.10@9",
+        "BC000.13@1",
+        "BC000.13@9"
+      ],
+      "assumptions": [
+        "药类对读药性"
+      ],
+      "target": {
+        "nature": [
+          "热"
+        ]
+      }
+    },
+    {
+      "id": "vessel.9.method",
+      "needs": [
+        "@vessel.9",
+        "@mild"
+      ],
+      "kind": "治法",
+      "title": "热者寒之",
+      "sources": [
+        "LS10.25@9",
+        "SW74D.10@10",
+        "SW74D.4@7",
+        "SW74D.4@8"
+      ],
+      "assumptions": [
+        "所候作所治"
+      ]
+    },
+    {
+      "id": "vessel.9.nature",
+      "needs": [
+        "@vessel.9.method"
+      ],
+      "kind": "要求",
+      "title": "药性寒",
+      "sources": [
+        "SW74D.10@10",
+        "BC000.13@2",
+        "BC000.13@9"
+      ],
+      "assumptions": [
+        "药类对读药性"
+      ],
+      "target": {
+        "nature": [
+          "寒"
+        ]
+      }
+    },
+    {
+      "id": "pain.search",
+      "needs": [
+        "@vessel.8"
+      ],
+      "kind": "要求",
+      "title": "兼查止痛功效",
+      "sources": [
+        "LS10.25@8",
+        "BC011.12@7"
+      ],
+      "assumptions": [
+        "兼查止痛"
+      ],
+      "target": {
+        "effect": [
+          "止痛"
+        ]
+      }
+    },
+    {
+      "id": "abdomen.search",
+      "needs": [
+        "@attribution.12",
+        "腹痛"
+      ],
+      "kind": "要求",
+      "title": "兼查腹痛主治",
+      "sources": [
+        "SW74D.3@4",
+        "BC064.24@7",
+        "BC161.20@11",
+        "BC216.8@10",
+        "BC346.38@8"
+      ],
+      "assumptions": [
+        "兼查腹痛主治"
+      ],
+      "target": {
+        "indication": [
+          "腹痛"
+        ]
+      }
+    },
+    {
+      "id": "colour.23",
+      "needs": [
+        "黄色"
+      ],
+      "kind": "治法",
+      "title": "黄色宜甘",
+      "sources": [
+        "LS56.4@23"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "colour.23.taste",
+      "needs": [
+        "@colour.23"
+      ],
+      "kind": "要求",
+      "title": "按食味查甘味",
+      "sources": [
+        "LS56.4@23"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "甘"
+        ]
+      }
+    },
+    {
+      "id": "colour.24",
+      "needs": [
+        "青色"
+      ],
+      "kind": "治法",
+      "title": "青色宜酸",
+      "sources": [
+        "LS56.4@24"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "colour.24.taste",
+      "needs": [
+        "@colour.24"
+      ],
+      "kind": "要求",
+      "title": "按食味查酸味",
+      "sources": [
+        "LS56.4@24"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "酸"
+        ]
+      }
+    },
+    {
+      "id": "colour.25",
+      "needs": [
+        "黑色"
+      ],
+      "kind": "治法",
+      "title": "黑色宜咸",
+      "sources": [
+        "LS56.4@25"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "colour.25.taste",
+      "needs": [
+        "@colour.25"
+      ],
+      "kind": "要求",
+      "title": "按食味查咸味",
+      "sources": [
+        "LS56.4@25"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "咸"
+        ]
+      }
+    },
+    {
+      "id": "colour.26",
+      "needs": [
+        "赤色"
+      ],
+      "kind": "治法",
+      "title": "赤色宜苦",
+      "sources": [
+        "LS56.4@26"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "colour.26.taste",
+      "needs": [
+        "@colour.26"
+      ],
+      "kind": "要求",
+      "title": "按食味查苦味",
+      "sources": [
+        "LS56.4@26"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "苦"
+        ]
+      }
+    },
+    {
+      "id": "colour.27",
+      "needs": [
+        "白色"
+      ],
+      "kind": "治法",
+      "title": "白色宜辛",
+      "sources": [
+        "LS56.4@27"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "colour.27.taste",
+      "needs": [
+        "@colour.27"
+      ],
+      "kind": "要求",
+      "title": "按食味查辛味",
+      "sources": [
+        "LS56.4@27"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "辛"
+        ]
+      }
+    },
+    {
+      "id": "organ.1.colour",
+      "needs": [
+        "肝色青"
+      ],
+      "kind": "治法",
+      "title": "肝色青宜食甘",
+      "sources": [
+        "SW21.34@1",
+        "LS56.5@28"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.1.colour.taste",
+      "needs": [
+        "@organ.1.colour"
+      ],
+      "kind": "要求",
+      "title": "按食味查甘味",
+      "sources": [
+        "SW21.34@1",
+        "LS56.5@28"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "甘"
+        ]
+      }
+    },
+    {
+      "id": "organ.1.desire",
+      "needs": [
+        "肝欲散"
+      ],
+      "kind": "治法",
+      "title": "急食辛以散之",
+      "sources": [
+        "SW21.23@13"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.1.desire.taste",
+      "needs": [
+        "@organ.1.desire"
+      ],
+      "kind": "要求",
+      "title": "按食味查辛味",
+      "sources": [
+        "SW21.23@13"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "辛"
+        ]
+      }
+    },
+    {
+      "id": "organ.1.distress",
+      "needs": [
+        "肝苦急"
+      ],
+      "kind": "治法",
+      "title": "肝所苦用甘缓",
+      "sources": [
+        "SW21.20@4"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.1.distress.taste",
+      "needs": [
+        "@organ.1.distress"
+      ],
+      "kind": "要求",
+      "title": "按食味查甘味",
+      "sources": [
+        "SW21.20@4"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "甘"
+        ]
+      }
+    },
+    {
+      "id": "organ.1.avoid",
+      "needs": [
+        "肝病"
+      ],
+      "kind": "治法",
+      "title": "肝病禁食辛",
+      "sources": [
+        "LS56.5@22"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.2.colour",
+      "needs": [
+        "心色赤"
+      ],
+      "kind": "治法",
+      "title": "心色赤宜食酸",
+      "sources": [
+        "SW21.34@6",
+        "LS56.5@34"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.2.colour.taste",
+      "needs": [
+        "@organ.2.colour"
+      ],
+      "kind": "要求",
+      "title": "按食味查酸味",
+      "sources": [
+        "SW21.34@6",
+        "LS56.5@34"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "酸"
+        ]
+      }
+    },
+    {
+      "id": "organ.2.desire",
+      "needs": [
+        "心欲耎"
+      ],
+      "kind": "治法",
+      "title": "急食咸以耎之",
+      "sources": [
+        "SW21.24@14"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.2.desire.taste",
+      "needs": [
+        "@organ.2.desire"
+      ],
+      "kind": "要求",
+      "title": "按食味查咸味",
+      "sources": [
+        "SW21.24@14"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "咸"
+        ]
+      }
+    },
+    {
+      "id": "organ.2.distress",
+      "needs": [
+        "心苦缓"
+      ],
+      "kind": "治法",
+      "title": "心所苦用酸收",
+      "sources": [
+        "SW21.21@4"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.2.distress.taste",
+      "needs": [
+        "@organ.2.distress"
+      ],
+      "kind": "要求",
+      "title": "按食味查酸味",
+      "sources": [
+        "SW21.21@4"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "酸"
+        ]
+      }
+    },
+    {
+      "id": "organ.2.avoid",
+      "needs": [
+        "心病"
+      ],
+      "kind": "治法",
+      "title": "心病禁食咸",
+      "sources": [
+        "LS56.5@23"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.3.colour",
+      "needs": [
+        "脾色黄"
+      ],
+      "kind": "治法",
+      "title": "脾色黄宜食咸",
+      "sources": [
+        "SW21.34@16",
+        "LS56.5@40"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.3.colour.taste",
+      "needs": [
+        "@organ.3.colour"
+      ],
+      "kind": "要求",
+      "title": "按食味查咸味",
+      "sources": [
+        "SW21.34@16",
+        "LS56.5@40"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "咸"
+        ]
+      }
+    },
+    {
+      "id": "organ.3.desire",
+      "needs": [
+        "脾欲缓"
+      ],
+      "kind": "治法",
+      "title": "急食甘以缓之",
+      "sources": [
+        "SW21.25@16"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.3.desire.taste",
+      "needs": [
+        "@organ.3.desire"
+      ],
+      "kind": "要求",
+      "title": "按食味查甘味",
+      "sources": [
+        "SW21.25@16"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "甘"
+        ]
+      }
+    },
+    {
+      "id": "organ.3.distress",
+      "needs": [
+        "脾苦湿"
+      ],
+      "kind": "治法",
+      "title": "脾所苦用苦燥",
+      "sources": [
+        "SW21.21@8"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.3.distress.taste",
+      "needs": [
+        "@organ.3.distress"
+      ],
+      "kind": "要求",
+      "title": "按食味查苦味",
+      "sources": [
+        "SW21.21@8"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "苦"
+        ]
+      }
+    },
+    {
+      "id": "organ.3.avoid",
+      "needs": [
+        "脾病"
+      ],
+      "kind": "治法",
+      "title": "脾病禁食酸",
+      "sources": [
+        "LS56.5@24"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.4.colour",
+      "needs": [
+        "肺色白"
+      ],
+      "kind": "治法",
+      "title": "肺色白宜食苦",
+      "sources": [
+        "SW21.34@11",
+        "LS56.5@46"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.4.colour.taste",
+      "needs": [
+        "@organ.4.colour"
+      ],
+      "kind": "要求",
+      "title": "按食味查苦味",
+      "sources": [
+        "SW21.34@11",
+        "LS56.5@46"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "苦"
+        ]
+      }
+    },
+    {
+      "id": "organ.4.desire",
+      "needs": [
+        "肺欲收"
+      ],
+      "kind": "治法",
+      "title": "急食酸以收之",
+      "sources": [
+        "SW21.26@14"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.4.desire.taste",
+      "needs": [
+        "@organ.4.desire"
+      ],
+      "kind": "要求",
+      "title": "按食味查酸味",
+      "sources": [
+        "SW21.26@14"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "酸"
+        ]
+      }
+    },
+    {
+      "id": "organ.4.distress",
+      "needs": [
+        "肺苦气上逆"
+      ],
+      "kind": "治法",
+      "title": "肺所苦用苦泄",
+      "sources": [
+        "SW21.22@4"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.4.distress.taste",
+      "needs": [
+        "@organ.4.distress"
+      ],
+      "kind": "要求",
+      "title": "按食味查苦味",
+      "sources": [
+        "SW21.22@4"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "苦"
+        ]
+      }
+    },
+    {
+      "id": "organ.4.avoid",
+      "needs": [
+        "肺病"
+      ],
+      "kind": "治法",
+      "title": "肺病禁食苦",
+      "sources": [
+        "LS56.5@26"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.5.colour",
+      "needs": [
+        "肾色黑"
+      ],
+      "kind": "治法",
+      "title": "肾色黑宜食辛",
+      "sources": [
+        "SW21.34@21",
+        "LS56.5@52"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.5.colour.taste",
+      "needs": [
+        "@organ.5.colour"
+      ],
+      "kind": "要求",
+      "title": "按食味查辛味",
+      "sources": [
+        "SW21.34@21",
+        "LS56.5@52"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "辛"
+        ]
+      }
+    },
+    {
+      "id": "organ.5.desire",
+      "needs": [
+        "肾欲坚"
+      ],
+      "kind": "治法",
+      "title": "急食苦以坚之",
+      "sources": [
+        "SW21.27@14"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.5.desire.taste",
+      "needs": [
+        "@organ.5.desire"
+      ],
+      "kind": "要求",
+      "title": "按食味查苦味",
+      "sources": [
+        "SW21.27@14"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "苦"
+        ]
+      }
+    },
+    {
+      "id": "organ.5.distress",
+      "needs": [
+        "肾苦燥"
+      ],
+      "kind": "治法",
+      "title": "肾所苦用辛润",
+      "sources": [
+        "SW21.22@8"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "organ.5.distress.taste",
+      "needs": [
+        "@organ.5.distress"
+      ],
+      "kind": "要求",
+      "title": "按食味查辛味",
+      "sources": [
+        "SW21.22@8"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "辛"
+        ]
+      }
+    },
+    {
+      "id": "organ.5.avoid",
+      "needs": [
+        "肾病"
+      ],
+      "kind": "治法",
+      "title": "肾病禁食甘",
+      "sources": [
+        "LS56.5@25"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "spleen.damp",
+      "needs": [
+        "@attribution.4"
+      ],
+      "kind": "辨证",
+      "title": "试认本次脾苦湿",
+      "sources": [
+        "SW74D.2@4",
+        "SW21.21@8"
+      ],
+      "assumptions": [
+        "脾属湿转脾苦湿"
+      ]
+    },
+    {
+      "id": "spleen.dry",
+      "needs": [
+        "@spleen.damp"
+      ],
+      "kind": "治法",
+      "title": "急食苦以燥之",
+      "sources": [
+        "SW21.21@8"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "spleen.dry.taste",
+      "needs": [
+        "@spleen.dry"
+      ],
+      "kind": "要求",
+      "title": "按食味查苦味",
+      "sources": [
+        "SW21.21@8"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "苦"
+        ]
+      }
+    },
+    {
+      "id": "lung.read",
+      "needs": [
+        "喘咳",
+        "逆气",
+        "肩背痛",
+        "汗出",
+        "尻阴股膝髀腨胻足痛"
+      ],
+      "kind": "辨证",
+      "title": "肺病候选",
+      "sources": [
+        "SW21.32@1",
+        "SW21.32@2",
+        "SW21.32@3",
+        "SW21.32@4",
+        "SW21.32@5"
+      ],
+      "assumptions": [
+        "肺候整组逆读"
+      ]
+    },
+    {
+      "id": "lung.limit",
+      "needs": [
+        "@lung.read"
+      ],
+      "kind": "治法",
+      "title": "《灵枢》肺病禁食苦",
+      "sources": [
+        "LS56.5@26"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "lung.up",
+      "needs": [
+        "@lung.read",
+        "逆气"
+      ],
+      "kind": "病机",
+      "title": "试认肺苦气上逆",
+      "sources": [
+        "SW21.32@2",
+        "SW21.22@4"
+      ],
+      "assumptions": [
+        "肺病逆气作肺苦气上逆"
+      ]
+    },
+    {
+      "id": "lung.discharge",
+      "needs": [
+        "@lung.up"
+      ],
+      "kind": "治法",
+      "title": "《素问》急食苦以泄之",
+      "sources": [
+        "SW21.22@4"
+      ],
+      "assumptions": []
+    },
+    {
+      "id": "lung.discharge.taste",
+      "needs": [
+        "@lung.discharge"
+      ],
+      "kind": "要求",
+      "title": "按食味查苦味",
+      "sources": [
+        "SW21.22@4"
+      ],
+      "assumptions": [
+        "食味对读药味"
+      ],
+      "target": {
+        "flavour": [
+          "苦"
+        ]
+      }
+    }
+  ],
+  "assumptions": {
+    "食味对读药味": "只把所宜食味作同字药味的检索条件。食物和药物不互相替代，食味所述功用不随检索转入。",
+    "所候作所治": "本次络脉所候与本次寒热治法的对象同一。复色、部位另指或病程已变时不能据此接通。",
+    "所属作所治": "本条所属寒热就是本次所治之寒热，已另审虚实和五胜。仅有归属不能保证此项。",
+    "药类对读药性": "本次正治取药物途径，并试按本草序录的治寒、治热药类，检索同字的性。热不自动含大热，寒不含微寒、小寒。",
+    "脾属湿转脾苦湿": "仅就湿肿满所归之脾，另认湿为本次脾所苦。没有把所有属脾者都判为脾苦湿。",
+    "肺候整组逆读": "同一时段具足肺病本句五项表现，暂列肺病为可比读法。原句本从肺病说到各表现，没有保证逆向成立。",
+    "肺病逆气作肺苦气上逆": "本次逆气确为气上逆且为肺所苦。与肺病禁苦的食法对象和适用情形仍须分别核对。",
+    "兼查止痛": "以所候之痛另立止痛目标，限本草功效栏的完整原分项。不把痛的部位、性质和病因补成同一。",
+    "兼查腹痛主治": "本诊另有腹痛，要求同一主体的主治栏还明记腹痛。胀腹大本身没有给出痛，主治也不补作作用。"
+  },
+  "default": [
+    "食味对读药味",
+    "所候作所治",
+    "所属作所治",
+    "药类对读药性"
+  ],
+  "sources": {
+    "LS04.8@5": {
+      "book": "灵枢",
+      "chapter": "邪气藏府病形第四",
+      "clause": null,
+      "line": 2180,
+      "readings": [],
+      "id": "LS04.8@5",
+      "subject": "小脉",
+      "relation": "表现",
+      "object": "血气皆少",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "小者血氣皆少，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2180",
+      "text": "黃帝曰：病之六變者，刺之奈何。歧伯答曰：諸急者多寒，緩者多熱，大者多氣少血，小者血氣皆少，滑者陽氣盛，微有熱，濇者多血少氣，微有寒。是故刺急者，深內而久留之。刺緩者，淺內而疾發鍼，以去其熱。刺大者，微寫其氣，無出其血。刺滑者，疾發鍼而淺內之以寫其陽氣而去其熱。刺濇者，必中其脈，隨其逆順而久留之，必先按而循之，已發鍼，疾按其痏，無令其血出，以和其脈。諸小者，陰陽形氣俱不足，勿取以鍼，而調以甘藥也。"
+    },
+    "LS04.8@21": {
+      "book": "灵枢",
+      "chapter": "邪气藏府病形第四",
+      "clause": null,
+      "line": 2180,
+      "readings": [],
+      "id": "LS04.8@21",
+      "subject": "小脉",
+      "relation": "表现",
+      "object": "阴阳形气俱不足",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸小者，陰陽形氣俱不足，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2180",
+      "text": "黃帝曰：病之六變者，刺之奈何。歧伯答曰：諸急者多寒，緩者多熱，大者多氣少血，小者血氣皆少，滑者陽氣盛，微有熱，濇者多血少氣，微有寒。是故刺急者，深內而久留之。刺緩者，淺內而疾發鍼，以去其熱。刺大者，微寫其氣，無出其血。刺滑者，疾發鍼而淺內之以寫其陽氣而去其熱。刺濇者，必中其脈，隨其逆順而久留之，必先按而循之，已發鍼，疾按其痏，無令其血出，以和其脈。諸小者，陰陽形氣俱不足，勿取以鍼，而調以甘藥也。"
+    },
+    "LS04.8@22": {
+      "book": "灵枢",
+      "chapter": "邪气藏府病形第四",
+      "clause": null,
+      "line": 2180,
+      "readings": [],
+      "id": "LS04.8@22",
+      "subject": "小脉",
+      "relation": "处置",
+      "object": "取以针",
+      "mode": "禁",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "勿取以鍼，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2180",
+      "text": "黃帝曰：病之六變者，刺之奈何。歧伯答曰：諸急者多寒，緩者多熱，大者多氣少血，小者血氣皆少，滑者陽氣盛，微有熱，濇者多血少氣，微有寒。是故刺急者，深內而久留之。刺緩者，淺內而疾發鍼，以去其熱。刺大者，微寫其氣，無出其血。刺滑者，疾發鍼而淺內之以寫其陽氣而去其熱。刺濇者，必中其脈，隨其逆順而久留之，必先按而循之，已發鍼，疾按其痏，無令其血出，以和其脈。諸小者，陰陽形氣俱不足，勿取以鍼，而調以甘藥也。"
+    },
+    "LS04.8@23": {
+      "book": "灵枢",
+      "chapter": "邪气藏府病形第四",
+      "clause": null,
+      "line": 2180,
+      "readings": [],
+      "id": "LS04.8@23",
+      "subject": "小脉",
+      "relation": "处置",
+      "object": "甘药调之",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "而調以甘藥也。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2180",
+      "text": "黃帝曰：病之六變者，刺之奈何。歧伯答曰：諸急者多寒，緩者多熱，大者多氣少血，小者血氣皆少，滑者陽氣盛，微有熱，濇者多血少氣，微有寒。是故刺急者，深內而久留之。刺緩者，淺內而疾發鍼，以去其熱。刺大者，微寫其氣，無出其血。刺滑者，疾發鍼而淺內之以寫其陽氣而去其熱。刺濇者，必中其脈，隨其逆順而久留之，必先按而循之，已發鍼，疾按其痏，無令其血出，以和其脈。諸小者，陰陽形氣俱不足，勿取以鍼，而調以甘藥也。"
+    },
+    "LS78.6@10": {
+      "book": "灵枢",
+      "chapter": "九针论第七十八",
+      "clause": null,
+      "line": 2847,
+      "readings": [
+        "LSC.2847.1"
+      ],
+      "id": "LS78.6@10",
+      "subject": "病",
+      "relation": "生于",
+      "object": "咽喝",
+      "mode": "陈述",
+      "conditions": [
+        "形苦",
+        "志苦"
+      ],
+      "exceptions": [],
+      "quote": "形苦志苦，病生於咽喝，治之以甘藥。",
+      "speaker": "歧伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2847",
+      "text": "形樂志苦，病生於脈，治之以灸刺。形苦志樂，病生於筋，治之以熨引。形樂志樂，病生於肉，治之以鍼石。形苦志苦，病生於咽喝，治之以甘藥。形數驚恐，筋脈不通，病生於不仁，治之以按摩醪藥。是謂形。"
+    },
+    "LS78.6@11": {
+      "book": "灵枢",
+      "chapter": "九针论第七十八",
+      "clause": null,
+      "line": 2847,
+      "readings": [
+        "LSC.2847.1"
+      ],
+      "id": "LS78.6@11",
+      "subject": "病",
+      "relation": "治法",
+      "object": "甘药",
+      "mode": "宜",
+      "conditions": [
+        "形苦",
+        "志苦",
+        "病生于咽喝"
+      ],
+      "exceptions": [],
+      "quote": "形苦志苦，病生於咽喝，治之以甘藥。",
+      "speaker": "歧伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2847",
+      "text": "形樂志苦，病生於脈，治之以灸刺。形苦志樂，病生於筋，治之以熨引。形樂志樂，病生於肉，治之以鍼石。形苦志苦，病生於咽喝，治之以甘藥。形數驚恐，筋脈不通，病生於不仁，治之以按摩醪藥。是謂形。"
+    },
+    "SW21.53@7": {
+      "book": "素问",
+      "chapter": "血气形志篇第二十四",
+      "clause": null,
+      "line": 520,
+      "readings": [],
+      "id": "SW21.53@7",
+      "subject": "形苦志苦",
+      "relation": "病位",
+      "object": "咽嗌",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "形苦志苦，病生於咽嗌，治之以百藥。",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L520",
+      "text": "形樂志苦，病生於脈，治之以灸刺。形樂志樂，病生於肉，治之以鍼石。形苦志樂，病生於筋，治之以熨引。形苦志苦，病生於咽嗌，治之以百藥。形數驚恐，經絡不通，病生於不仁，治之以按摩醪藥。是謂五形志也。"
+    },
+    "SW21.53@8": {
+      "book": "素问",
+      "chapter": "血气形志篇第二十四",
+      "clause": null,
+      "line": 520,
+      "readings": [],
+      "id": "SW21.53@8",
+      "subject": "形苦志苦",
+      "relation": "治法",
+      "object": "百药",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "形苦志苦，病生於咽嗌，治之以百藥。",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L520",
+      "text": "形樂志苦，病生於脈，治之以灸刺。形樂志樂，病生於肉，治之以鍼石。形苦志樂，病生於筋，治之以熨引。形苦志苦，病生於咽嗌，治之以百藥。形數驚恐，經絡不通，病生於不仁，治之以按摩醪藥。是謂五形志也。"
+    },
+    "SW74D.2@1": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@1",
+      "subject": "诸风掉眩",
+      "relation": "皆属",
+      "object": "肝",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "歧伯曰：「諸風掉胘，皆屬於肝。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.2@2": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@2",
+      "subject": "诸寒收引",
+      "relation": "皆属",
+      "object": "肾",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸寒收引，皆屬於腎。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.2@3": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@3",
+      "subject": "诸气膹郁",
+      "relation": "皆属",
+      "object": "肺",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸氣膹鬱，皆屬於肺。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.2@4": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@4",
+      "subject": "诸湿肿满",
+      "relation": "皆属",
+      "object": "脾",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸濕腫滿，皆屬於脾。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.2@5": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@5",
+      "subject": "诸热瞀瘛",
+      "relation": "皆属",
+      "object": "火",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸熱瞀瘛，皆屬於火。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.2@6": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@6",
+      "subject": "诸痛痒疮",
+      "relation": "皆属",
+      "object": "心",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸痛癢瘡，皆屬於心。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.2@7": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@7",
+      "subject": "诸厥固泄",
+      "relation": "皆属",
+      "object": "下",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸厥固泄，皆屬於下。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.2@8": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1959,
+      "readings": [
+        "SWB.1959.a"
+      ],
+      "id": "SW74D.2@8",
+      "subject": "诸痿喘呕",
+      "relation": "皆属",
+      "object": "上",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸痿喘嘔，皆屬於上。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1959",
+      "text": "歧伯曰：「諸風掉胘，皆屬於肝。諸寒收引，皆屬於腎。諸氣膹鬱，皆屬於肺。諸濕腫滿，皆屬於脾。諸熱瞀瘛，皆屬於火。諸痛癢瘡，皆屬於心。諸厥固泄，皆屬於下。諸痿喘嘔，皆屬於上。"
+    },
+    "SW74D.3@1": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@1",
+      "subject": "诸禁鼓栗、如丧神守",
+      "relation": "皆属",
+      "object": "火",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸禁鼓慄，如喪神守，皆屬於火。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.3@2": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@2",
+      "subject": "诸痉项强",
+      "relation": "皆属",
+      "object": "湿",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸痙項強，皆屬於濕。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.3@3": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@3",
+      "subject": "诸逆冲上",
+      "relation": "皆属",
+      "object": "火",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸逆衝上，皆屬於火。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.3@4": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@4",
+      "subject": "诸胀腹大",
+      "relation": "皆属",
+      "object": "热",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸脹腹大，皆屬於熱。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.3@5": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@5",
+      "subject": "诸躁狂越",
+      "relation": "皆属",
+      "object": "火",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸躁狂越，皆屬於火。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.3@6": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@6",
+      "subject": "诸暴强直",
+      "relation": "皆属",
+      "object": "风",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸暴強直，皆屬於風。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.3@7": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@7",
+      "subject": "诸病有声、鼓之如鼓",
+      "relation": "皆属",
+      "object": "热",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸病有聲，鼓之如鼓，皆屬於熱。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.3@8": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1960,
+      "readings": [],
+      "id": "SW74D.3@8",
+      "subject": "诸病胕肿疼酸、惊骇",
+      "relation": "皆属",
+      "object": "火",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸病胕腫疼酸，驚駭，皆屬於火。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1960",
+      "text": "諸禁鼓慄，如喪神守，皆屬於火。諸痙項強，皆屬於濕。諸逆衝上，皆屬於火。諸脹腹大，皆屬於熱。諸躁狂越，皆屬於火。諸暴強直，皆屬於風。諸病有聲，鼓之如鼓，皆屬於熱。諸病胕腫疼酸，驚駭，皆屬於火。"
+    },
+    "SW74D.4@1": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1961,
+      "readings": [],
+      "id": "SW74D.4@1",
+      "subject": "诸转反戾、水液浑浊",
+      "relation": "皆属",
+      "object": "热",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸轉反戾，水液渾濁，皆屬於熱。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1961",
+      "text": "諸轉反戾，水液渾濁，皆屬於熱。諸病水液澄澈清冷，皆屬於寒。諸嘔吐酸，暴注下迫，皆屬於熱。故〈大要〉曰：「謹守病機，各司其屬，有者求之，無者求之，盛者責之，虛者責之，必先五勝，疎其血氣，令其調達而致和平。」此之謂也。」"
+    },
+    "SW74D.4@2": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1961,
+      "readings": [],
+      "id": "SW74D.4@2",
+      "subject": "诸病水液澄澈清冷",
+      "relation": "皆属",
+      "object": "寒",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸病水液澄澈清冷，皆屬於寒。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1961",
+      "text": "諸轉反戾，水液渾濁，皆屬於熱。諸病水液澄澈清冷，皆屬於寒。諸嘔吐酸，暴注下迫，皆屬於熱。故〈大要〉曰：「謹守病機，各司其屬，有者求之，無者求之，盛者責之，虛者責之，必先五勝，疎其血氣，令其調達而致和平。」此之謂也。」"
+    },
+    "SW74D.4@3": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1961,
+      "readings": [],
+      "id": "SW74D.4@3",
+      "subject": "诸呕吐酸、暴注下迫",
+      "relation": "皆属",
+      "object": "热",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "諸嘔吐酸，暴注下迫，皆屬於熱。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1961",
+      "text": "諸轉反戾，水液渾濁，皆屬於熱。諸病水液澄澈清冷，皆屬於寒。諸嘔吐酸，暴注下迫，皆屬於熱。故〈大要〉曰：「謹守病機，各司其屬，有者求之，無者求之，盛者責之，虛者責之，必先五勝，疎其血氣，令其調達而致和平。」此之謂也。」"
+    },
+    "LS10.25@8": {
+      "book": "灵枢",
+      "chapter": "经脉第十",
+      "clause": null,
+      "line": 2258,
+      "readings": [],
+      "id": "LS10.25@8",
+      "subject": "络脉青",
+      "relation": "所候",
+      "object": "寒且痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "凡診絡脈，脈色青則寒且痛，",
+      "speaker": "黄帝",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2258",
+      "text": "黃帝曰：諸絡脈皆不能經大節之間，必行絕道而出入，復合於皮中，其會皆見於外。故諸刺絡脈者，必刺其結上，甚血者雖無結，急取之以寫其邪，而出其血，留之發為痹也。凡診絡脈，脈色青則寒且痛，赤則有熱。胃中寒，手魚之絡多青矣。胃中有熱，魚際絡赤。其暴黑者，留久痹也。其有赤有黑有青者，寒熱氣也。其青短者，少氣也。凡刺寒熱者，皆多血絡，必間日而一取之，血盡乃止，乃調其虛實，其小而短者少氣，甚者寫之則悶，悶甚則仆不得言，悶則急坐之也。"
+    },
+    "LS10.25@9": {
+      "book": "灵枢",
+      "chapter": "经脉第十",
+      "clause": null,
+      "line": 2258,
+      "readings": [],
+      "id": "LS10.25@9",
+      "subject": "络脉赤",
+      "relation": "所候",
+      "object": "热",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "赤則有熱。",
+      "speaker": "黄帝",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2258",
+      "text": "黃帝曰：諸絡脈皆不能經大節之間，必行絕道而出入，復合於皮中，其會皆見於外。故諸刺絡脈者，必刺其結上，甚血者雖無結，急取之以寫其邪，而出其血，留之發為痹也。凡診絡脈，脈色青則寒且痛，赤則有熱。胃中寒，手魚之絡多青矣。胃中有熱，魚際絡赤。其暴黑者，留久痹也。其有赤有黑有青者，寒熱氣也。其青短者，少氣也。凡刺寒熱者，皆多血絡，必間日而一取之，血盡乃止，乃調其虛實，其小而短者少氣，甚者寫之則悶，悶甚則仆不得言，悶則急坐之也。"
+    },
+    "SW74D.10@11": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1967,
+      "readings": [],
+      "id": "SW74D.10@11",
+      "subject": "微者",
+      "relation": "治法",
+      "object": "逆之",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "微者逆之，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1967",
+      "text": "歧伯曰：「君一臣二，制之小也。君一臣三佐五，制之中也。君一臣三佐九，制之大也。寒者熱之，熱者寒之，微者逆之，甚者從之。堅者削之，客者除之，勞者溫之，結者散之，留者攻之，燥者濡之，急者緩之，散者收之，損者溫之，逸者行之，驚者平之，上之下之，摩之浴之，薄之劫之，開之發之，適事為故。」"
+    },
+    "SW74D.12@1": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1969,
+      "readings": [],
+      "id": "SW74D.12@1",
+      "subject": "逆",
+      "relation": "称为",
+      "object": "正治",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "歧伯曰：「逆者正治，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1969",
+      "text": "歧伯曰：「逆者正治，從者反治，從少從多，觀其事也。」"
+    },
+    "SW74D.10@12": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1967,
+      "readings": [],
+      "id": "SW74D.10@12",
+      "subject": "甚者",
+      "relation": "治法",
+      "object": "从之",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "甚者從之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1967",
+      "text": "歧伯曰：「君一臣二，制之小也。君一臣三佐五，制之中也。君一臣三佐九，制之大也。寒者熱之，熱者寒之，微者逆之，甚者從之。堅者削之，客者除之，勞者溫之，結者散之，留者攻之，燥者濡之，急者緩之，散者收之，損者溫之，逸者行之，驚者平之，上之下之，摩之浴之，薄之劫之，開之發之，適事為故。」"
+    },
+    "SW74D.12@2": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1969,
+      "readings": [],
+      "id": "SW74D.12@2",
+      "subject": "从",
+      "relation": "称为",
+      "object": "反治",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "從者反治，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1969",
+      "text": "歧伯曰：「逆者正治，從者反治，從少從多，觀其事也。」"
+    },
+    "SW74D.14@5": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1971,
+      "readings": [],
+      "id": "SW74D.14@5",
+      "subject": "反治",
+      "relation": "要求",
+      "object": "伏其所主",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "必伏其所主而先其所因，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1971",
+      "text": "歧伯曰：「熱因寒用，寒因熱用，塞因塞用，通因通用，必伏其所主而先其所因，其始則同，其終則異，可使破積，可使潰堅，可使氣和，可使必已。」"
+    },
+    "SW74D.14@6": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1971,
+      "readings": [],
+      "id": "SW74D.14@6",
+      "subject": "反治",
+      "relation": "要求",
+      "object": "先其所因",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "必伏其所主而先其所因，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1971",
+      "text": "歧伯曰：「熱因寒用，寒因熱用，塞因塞用，通因通用，必伏其所主而先其所因，其始則同，其終則異，可使破積，可使潰堅，可使氣和，可使必已。」"
+    },
+    "SW74D.10@10": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1967,
+      "readings": [],
+      "id": "SW74D.10@10",
+      "subject": "热者",
+      "relation": "治法",
+      "object": "寒之",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "熱者寒之，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1967",
+      "text": "歧伯曰：「君一臣二，制之小也。君一臣三佐五，制之中也。君一臣三佐九，制之大也。寒者熱之，熱者寒之，微者逆之，甚者從之。堅者削之，客者除之，勞者溫之，結者散之，留者攻之，燥者濡之，急者緩之，散者收之，損者溫之，逸者行之，驚者平之，上之下之，摩之浴之，薄之劫之，開之發之，適事為故。」"
+    },
+    "BC000.13@2": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷一序录",
+      "clause": null,
+      "line": 15,
+      "readings": [],
+      "id": "BC000.13@2",
+      "subject": "序录治则",
+      "relation": "所列药类",
+      "object": "寒药",
+      "mode": "宜",
+      "conditions": [
+        "热"
+      ],
+      "exceptions": [],
+      "quote": "治熱以寒藥",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L15",
+      "text": "治寒以熱藥，治熱以寒藥，飲食不消以吐下藥，鬼疰、蠱毒以毒藥，癰腫、瘡瘤以瘡藥，風濕以風濕藥，各隨其所宜。"
+    },
+    "SW74D.4@7": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1961,
+      "readings": [],
+      "id": "SW74D.4@7",
+      "subject": "察病机",
+      "relation": "治法",
+      "object": "盛虚皆责",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "盛者責之，虛者責之，",
+      "speaker": "岐伯引大要",
+      "layer": "引文",
+      "location": "corpus/黄帝内经.txt#L1961",
+      "text": "諸轉反戾，水液渾濁，皆屬於熱。諸病水液澄澈清冷，皆屬於寒。諸嘔吐酸，暴注下迫，皆屬於熱。故〈大要〉曰：「謹守病機，各司其屬，有者求之，無者求之，盛者責之，虛者責之，必先五勝，疎其血氣，令其調達而致和平。」此之謂也。」"
+    },
+    "SW74D.4@8": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1961,
+      "readings": [],
+      "id": "SW74D.4@8",
+      "subject": "察病机",
+      "relation": "治法",
+      "object": "先五胜",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "必先五勝，",
+      "speaker": "岐伯引大要",
+      "layer": "引文",
+      "location": "corpus/黄帝内经.txt#L1961",
+      "text": "諸轉反戾，水液渾濁，皆屬於熱。諸病水液澄澈清冷，皆屬於寒。諸嘔吐酸，暴注下迫，皆屬於熱。故〈大要〉曰：「謹守病機，各司其屬，有者求之，無者求之，盛者責之，虛者責之，必先五勝，疎其血氣，令其調達而致和平。」此之謂也。」"
+    },
+    "BC000.13@9": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷一序录",
+      "clause": null,
+      "line": 15,
+      "readings": [],
+      "id": "BC000.13@9",
+      "subject": "序录治则",
+      "relation": "限定",
+      "object": "各随其宜",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "各隨其所宜",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L15",
+      "text": "治寒以熱藥，治熱以寒藥，飲食不消以吐下藥，鬼疰、蠱毒以毒藥，癰腫、瘡瘤以瘡藥，風濕以風濕藥，各隨其所宜。"
+    },
+    "SW74D.10@9": {
+      "book": "素问",
+      "chapter": "至真要大论篇第七十四",
+      "clause": null,
+      "line": 1967,
+      "readings": [],
+      "id": "SW74D.10@9",
+      "subject": "寒者",
+      "relation": "治法",
+      "object": "热之",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "寒者熱之，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L1967",
+      "text": "歧伯曰：「君一臣二，制之小也。君一臣三佐五，制之中也。君一臣三佐九，制之大也。寒者熱之，熱者寒之，微者逆之，甚者從之。堅者削之，客者除之，勞者溫之，結者散之，留者攻之，燥者濡之，急者緩之，散者收之，損者溫之，逸者行之，驚者平之，上之下之，摩之浴之，薄之劫之，開之發之，適事為故。」"
+    },
+    "BC000.13@1": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷一序录",
+      "clause": null,
+      "line": 15,
+      "readings": [],
+      "id": "BC000.13@1",
+      "subject": "序录治则",
+      "relation": "所列药类",
+      "object": "热药",
+      "mode": "宜",
+      "conditions": [
+        "寒"
+      ],
+      "exceptions": [],
+      "quote": "治寒以熱藥",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L15",
+      "text": "治寒以熱藥，治熱以寒藥，飲食不消以吐下藥，鬼疰、蠱毒以毒藥，癰腫、瘡瘤以瘡藥，風濕以風濕藥，各隨其所宜。"
+    },
+    "BC011.12@7": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷二上药（上品）",
+      "clause": "16",
+      "line": 88,
+      "readings": [],
+      "id": "BC011.12@7",
+      "subject": "车前子",
+      "relation": "功效",
+      "object": "止痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "止痛，",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L88",
+      "text": "車前子　一名當道。味甘，寒，無毒。治氣癃，止痛，利水道小便，除濕痹。久服輕身，耐老。生平澤、丘陵、阪道中。"
+    },
+    "BC064.24@7": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷二上药（上品）",
+      "clause": "75",
+      "line": 265,
+      "readings": [],
+      "id": "BC064.24@7",
+      "subject": "五加皮",
+      "relation": "主治",
+      "object": "腹痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "腹痛，",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L265",
+      "text": "五加皮　一名犲漆。味辛，溫，無毒。治心腹疝氣，腹痛，益氣，治躄，小兒不能行，疽瘡，陰蝕。"
+    },
+    "BC161.20@11": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷三中药（中品）",
+      "clause": "170",
+      "line": 552,
+      "readings": [],
+      "id": "BC161.20@11",
+      "subject": "黄连",
+      "relation": "主治",
+      "object": "腹痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "腹痛，",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L552",
+      "text": "黃連　一名王連。味苦，寒，無毒。治熱氣，目痛，眥傷泣出，明目，腸澼，腹痛，下利，婦人陰中腫痛。久服令人不忘。生川谷。"
+    },
+    "BC216.8@10": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷三中药（中品）",
+      "clause": "219",
+      "line": 699,
+      "readings": [],
+      "id": "BC216.8@10",
+      "subject": "阳起石",
+      "relation": "主治",
+      "object": "腹痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "腹痛，",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L699",
+      "text": "陽起石　一名白石。味鹹，微溫，無毒。治崩中漏下，破子臟中血，癓瘕結氣，寒熱，腹痛，無子，陰痿不起，補不足。生山谷。"
+    },
+    "BC346.38@8": {
+      "book": "神农本草经",
+      "chapter": "神农本草经卷四下药（下品）",
+      "clause": "364",
+      "line": 1136,
+      "readings": [
+        "BC.364.word1"
+      ],
+      "id": "BC346.38@8",
+      "subject": "贝子",
+      "relation": "主治",
+      "object": "腹痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "腹痛，",
+      "speaker": "经文",
+      "layer": "正文",
+      "location": "corpus/神农本草经.txt#L1136",
+      "text": "貝子　一名貝齒。味鹹，平，有毒。治目瞖，鬼疰，腹痛，下血，五癃，利水道。生東海池澤。"
+    },
+    "LS56.4@23": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2654,
+      "readings": [],
+      "id": "LS56.4@23",
+      "subject": "黄色",
+      "relation": "宜味",
+      "object": "甘",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2654",
+      "text": "黃帝曰：穀之五味，可得聞乎。伯高曰：請盡言之。五穀，秔米甘，麻酸，大豆鹹，麥苦，黃黍辛。五果，棗甘，李酸，栗鹹，杏苦，桃辛。五畜，牛甘，犬酸，豬鹹，羊苦，雞辛。五菜，葵甘，韭酸，藿鹹，薤苦，蔥辛。五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。凡此五者，各有所宜。"
+    },
+    "LS56.4@24": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2654,
+      "readings": [],
+      "id": "LS56.4@24",
+      "subject": "青色",
+      "relation": "宜味",
+      "object": "酸",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2654",
+      "text": "黃帝曰：穀之五味，可得聞乎。伯高曰：請盡言之。五穀，秔米甘，麻酸，大豆鹹，麥苦，黃黍辛。五果，棗甘，李酸，栗鹹，杏苦，桃辛。五畜，牛甘，犬酸，豬鹹，羊苦，雞辛。五菜，葵甘，韭酸，藿鹹，薤苦，蔥辛。五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。凡此五者，各有所宜。"
+    },
+    "LS56.4@25": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2654,
+      "readings": [],
+      "id": "LS56.4@25",
+      "subject": "黑色",
+      "relation": "宜味",
+      "object": "咸",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2654",
+      "text": "黃帝曰：穀之五味，可得聞乎。伯高曰：請盡言之。五穀，秔米甘，麻酸，大豆鹹，麥苦，黃黍辛。五果，棗甘，李酸，栗鹹，杏苦，桃辛。五畜，牛甘，犬酸，豬鹹，羊苦，雞辛。五菜，葵甘，韭酸，藿鹹，薤苦，蔥辛。五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。凡此五者，各有所宜。"
+    },
+    "LS56.4@26": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2654,
+      "readings": [],
+      "id": "LS56.4@26",
+      "subject": "赤色",
+      "relation": "宜味",
+      "object": "苦",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2654",
+      "text": "黃帝曰：穀之五味，可得聞乎。伯高曰：請盡言之。五穀，秔米甘，麻酸，大豆鹹，麥苦，黃黍辛。五果，棗甘，李酸，栗鹹，杏苦，桃辛。五畜，牛甘，犬酸，豬鹹，羊苦，雞辛。五菜，葵甘，韭酸，藿鹹，薤苦，蔥辛。五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。凡此五者，各有所宜。"
+    },
+    "LS56.4@27": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2654,
+      "readings": [],
+      "id": "LS56.4@27",
+      "subject": "白色",
+      "relation": "宜味",
+      "object": "辛",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2654",
+      "text": "黃帝曰：穀之五味，可得聞乎。伯高曰：請盡言之。五穀，秔米甘，麻酸，大豆鹹，麥苦，黃黍辛。五果，棗甘，李酸，栗鹹，杏苦，桃辛。五畜，牛甘，犬酸，豬鹹，羊苦，雞辛。五菜，葵甘，韭酸，藿鹹，薤苦，蔥辛。五色，黃色宜甘，青色宜酸，黑色宜鹹，赤色宜苦，白色宜辛。凡此五者，各有所宜。"
+    },
+    "SW21.34@1": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 497,
+      "readings": [],
+      "id": "SW21.34@1",
+      "subject": "肝",
+      "relation": "食味",
+      "object": "甘",
+      "mode": "宜",
+      "conditions": [
+        "色青"
+      ],
+      "exceptions": [],
+      "quote": "肝色青，宜食甘，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L497",
+      "text": "肝色青，宜食甘，粳米、牛肉、棗、葵皆甘。心色赤，宜食酸，小豆、犬肉、李、韭皆酸。肺色白，宜食苦，麥、羊肉、杏、薤皆苦。脾色黃，宜食鹹，大豆、豕肉、栗、藿皆鹹。腎色黑，宜食辛，黃黍、雞肉、桃、葱皆辛。辛散，酸收、甘緩、苦堅、鹹耎。"
+    },
+    "LS56.5@28": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@28",
+      "subject": "肝色青",
+      "relation": "宜食",
+      "object": "甘",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "肝色青，宜食甘，秔米飯牛肉棗葵皆甘。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.23@13": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 486,
+      "readings": [],
+      "id": "SW21.23@13",
+      "subject": "肝",
+      "relation": "治法",
+      "object": "急食辛以散之",
+      "mode": "宜",
+      "conditions": [
+        "欲散"
+      ],
+      "exceptions": [],
+      "quote": "肝欲散，急食辛以散之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L486",
+      "text": "病在肝，愈於夏，夏不愈，甚於秋，秋不死，持於冬，起於春。禁當風。肝病者，愈在丙丁，丙丁不愈，加於庚辛，庚辛不死，持於壬癸，起於甲乙。肝病者，平旦慧，下晡甚，夜半靜。肝欲散，急食辛以散之。用辛補之，酸寫之。"
+    },
+    "SW21.20@4": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 483,
+      "readings": [],
+      "id": "SW21.20@4",
+      "subject": "肝",
+      "relation": "治法",
+      "object": "甘缓",
+      "mode": "宜",
+      "conditions": [
+        "苦急"
+      ],
+      "exceptions": [],
+      "quote": "肝苦急，急食甘以緩之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L483",
+      "text": "歧伯曰：「肝主春。足厥陰少陽主治。其日甲乙。肝苦急，急食甘以緩之。"
+    },
+    "LS56.5@22": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@22",
+      "subject": "肝病",
+      "relation": "食",
+      "object": "辛",
+      "mode": "禁",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.34@6": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 497,
+      "readings": [],
+      "id": "SW21.34@6",
+      "subject": "心",
+      "relation": "食味",
+      "object": "酸",
+      "mode": "宜",
+      "conditions": [
+        "色赤"
+      ],
+      "exceptions": [],
+      "quote": "心色赤，宜食酸，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L497",
+      "text": "肝色青，宜食甘，粳米、牛肉、棗、葵皆甘。心色赤，宜食酸，小豆、犬肉、李、韭皆酸。肺色白，宜食苦，麥、羊肉、杏、薤皆苦。脾色黃，宜食鹹，大豆、豕肉、栗、藿皆鹹。腎色黑，宜食辛，黃黍、雞肉、桃、葱皆辛。辛散，酸收、甘緩、苦堅、鹹耎。"
+    },
+    "LS56.5@34": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@34",
+      "subject": "心色赤",
+      "relation": "宜食",
+      "object": "酸",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "心色赤，宜食酸，犬肉麻李韭皆酸。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.24@14": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 487,
+      "readings": [],
+      "id": "SW21.24@14",
+      "subject": "心",
+      "relation": "治法",
+      "object": "急食咸以耎之",
+      "mode": "宜",
+      "conditions": [
+        "欲耎"
+      ],
+      "exceptions": [],
+      "quote": "心欲耎，急食鹹以耎之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L487",
+      "text": "病在心，愈在長夏，長夏不愈，甚於冬，冬不死，持於春，起於夏。禁溫食，熱衣。心病者，愈在戊己，戊己不愈，加於壬癸，壬癸不死，持於甲乙，起於丙丁。心病者，日中慧，夜半甚，平旦靜。心欲耎，急食鹹以耎之。用鹹補之，甘寫之。"
+    },
+    "SW21.21@4": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 484,
+      "readings": [],
+      "id": "SW21.21@4",
+      "subject": "心",
+      "relation": "治法",
+      "object": "酸收",
+      "mode": "宜",
+      "conditions": [
+        "苦缓"
+      ],
+      "exceptions": [],
+      "quote": "心苦緩，急食酸以收之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L484",
+      "text": "心主夏，手少陰太陽主治，其日丙丁。心苦緩，急食酸以收之。脾主長夏，足太陰陽明主治，其日戊己。脾苦濕，急食苦以燥之。"
+    },
+    "LS56.5@23": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@23",
+      "subject": "心病",
+      "relation": "食",
+      "object": "咸",
+      "mode": "禁",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.34@16": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 497,
+      "readings": [],
+      "id": "SW21.34@16",
+      "subject": "脾",
+      "relation": "食味",
+      "object": "咸",
+      "mode": "宜",
+      "conditions": [
+        "色黄"
+      ],
+      "exceptions": [],
+      "quote": "脾色黃，宜食鹹，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L497",
+      "text": "肝色青，宜食甘，粳米、牛肉、棗、葵皆甘。心色赤，宜食酸，小豆、犬肉、李、韭皆酸。肺色白，宜食苦，麥、羊肉、杏、薤皆苦。脾色黃，宜食鹹，大豆、豕肉、栗、藿皆鹹。腎色黑，宜食辛，黃黍、雞肉、桃、葱皆辛。辛散，酸收、甘緩、苦堅、鹹耎。"
+    },
+    "LS56.5@40": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@40",
+      "subject": "脾色黄",
+      "relation": "宜食",
+      "object": "咸",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.25@16": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 488,
+      "readings": [],
+      "id": "SW21.25@16",
+      "subject": "脾",
+      "relation": "治法",
+      "object": "急食甘以缓之",
+      "mode": "宜",
+      "conditions": [
+        "欲缓"
+      ],
+      "exceptions": [],
+      "quote": "脾欲緩，急食甘以緩之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L488",
+      "text": "病在脾，愈在秋，秋不愈，甚於春，春不死，持於夏，起於長夏，禁溫食，飽食，濕地，濡衣。脾病者，愈在庚辛，庚辛不愈，加於甲乙，甲乙不死，持於丙丁，起於戊己。脾病者，日昳慧，日出甚，下晡靜。脾欲緩，急食甘以緩之。用苦寫之，甘補之。"
+    },
+    "SW21.21@8": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 484,
+      "readings": [],
+      "id": "SW21.21@8",
+      "subject": "脾",
+      "relation": "治法",
+      "object": "苦燥",
+      "mode": "宜",
+      "conditions": [
+        "苦湿"
+      ],
+      "exceptions": [],
+      "quote": "脾苦濕，急食苦以燥之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L484",
+      "text": "心主夏，手少陰太陽主治，其日丙丁。心苦緩，急食酸以收之。脾主長夏，足太陰陽明主治，其日戊己。脾苦濕，急食苦以燥之。"
+    },
+    "LS56.5@24": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@24",
+      "subject": "脾病",
+      "relation": "食",
+      "object": "酸",
+      "mode": "禁",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.34@11": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 497,
+      "readings": [],
+      "id": "SW21.34@11",
+      "subject": "肺",
+      "relation": "食味",
+      "object": "苦",
+      "mode": "宜",
+      "conditions": [
+        "色白"
+      ],
+      "exceptions": [],
+      "quote": "肺色白，宜食苦，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L497",
+      "text": "肝色青，宜食甘，粳米、牛肉、棗、葵皆甘。心色赤，宜食酸，小豆、犬肉、李、韭皆酸。肺色白，宜食苦，麥、羊肉、杏、薤皆苦。脾色黃，宜食鹹，大豆、豕肉、栗、藿皆鹹。腎色黑，宜食辛，黃黍、雞肉、桃、葱皆辛。辛散，酸收、甘緩、苦堅、鹹耎。"
+    },
+    "LS56.5@46": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@46",
+      "subject": "肺色白",
+      "relation": "宜食",
+      "object": "苦",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "肺色白，宜食苦，麥羊肉杏薤皆苦。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.26@14": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 489,
+      "readings": [
+        "SWA.490a"
+      ],
+      "id": "SW21.26@14",
+      "subject": "肺",
+      "relation": "治法",
+      "object": "急食酸以收之",
+      "mode": "宜",
+      "conditions": [
+        "欲收"
+      ],
+      "exceptions": [],
+      "quote": "肺欲收，急食酸以收之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L489",
+      "text": "病在肺，愈在冬，冬不愈，甚於夏，夏不死，持於長夏，起於秋。禁寒飲食，寒衣。肺病者，愈在壬癸，壬癸不愈，加於丙丁，丙丁不死，持於戊已，起於庚辛。肺病者，下晡慧，日中甚，夜半靜。肺欲收，急食酸以收之。用酸補之，辛寫之。"
+    },
+    "SW21.22@4": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 485,
+      "readings": [],
+      "id": "SW21.22@4",
+      "subject": "肺",
+      "relation": "治法",
+      "object": "苦泄",
+      "mode": "宜",
+      "conditions": [
+        "苦气上逆"
+      ],
+      "exceptions": [],
+      "quote": "肺苦氣上逆，急食苦以泄之。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L485",
+      "text": "肺主秋，手太陰陽明主治，其日庚辛。肺苦氣上逆，急食苦以泄之。腎主冬，足少陰太陽主治，其日壬癸。腎苦燥，急食辛以潤之，開腠理，致津液，通氣也。"
+    },
+    "LS56.5@26": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@26",
+      "subject": "肺病",
+      "relation": "食",
+      "object": "苦",
+      "mode": "禁",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.34@21": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 497,
+      "readings": [],
+      "id": "SW21.34@21",
+      "subject": "肾",
+      "relation": "食味",
+      "object": "辛",
+      "mode": "宜",
+      "conditions": [
+        "色黑"
+      ],
+      "exceptions": [],
+      "quote": "腎色黑，宜食辛，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L497",
+      "text": "肝色青，宜食甘，粳米、牛肉、棗、葵皆甘。心色赤，宜食酸，小豆、犬肉、李、韭皆酸。肺色白，宜食苦，麥、羊肉、杏、薤皆苦。脾色黃，宜食鹹，大豆、豕肉、栗、藿皆鹹。腎色黑，宜食辛，黃黍、雞肉、桃、葱皆辛。辛散，酸收、甘緩、苦堅、鹹耎。"
+    },
+    "LS56.5@52": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@52",
+      "subject": "肾色黑",
+      "relation": "宜食",
+      "object": "辛",
+      "mode": "宜",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.27@14": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 490,
+      "readings": [
+        "SWA.490a",
+        "SWA.490b"
+      ],
+      "id": "SW21.27@14",
+      "subject": "肾",
+      "relation": "治法",
+      "object": "急食苦以坚之",
+      "mode": "宜",
+      "conditions": [
+        "欲坚"
+      ],
+      "exceptions": [],
+      "quote": "腎欲堅，急食苦以堅之，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L490",
+      "text": "病在腎，愈在春，春不愈，甚於長夏，長夏不死，持於秋，起於冬。禁犯焠㶼熱食，溫炙衣。腎病者，愈在甲乙，甲乙不愈，甚於戊已，戊已不死，持於庚辛，起於壬癸。腎病者，夜半慧，四季甚，下晡靜。腎欲堅，急食苦以堅之，用苦補之，鹹寫之。"
+    },
+    "SW21.22@8": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 485,
+      "readings": [],
+      "id": "SW21.22@8",
+      "subject": "肾",
+      "relation": "治法",
+      "object": "辛润",
+      "mode": "宜",
+      "conditions": [
+        "苦燥"
+      ],
+      "exceptions": [],
+      "quote": "腎苦燥，急食辛以潤之，",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L485",
+      "text": "肺主秋，手太陰陽明主治，其日庚辛。肺苦氣上逆，急食苦以泄之。腎主冬，足少陰太陽主治，其日壬癸。腎苦燥，急食辛以潤之，開腠理，致津液，通氣也。"
+    },
+    "LS56.5@25": {
+      "book": "灵枢",
+      "chapter": "五味第五十六",
+      "clause": null,
+      "line": 2655,
+      "readings": [],
+      "id": "LS56.5@25",
+      "subject": "肾病",
+      "relation": "食",
+      "object": "甘",
+      "mode": "禁",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。",
+      "speaker": "伯高",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L2655",
+      "text": "所謂五色者，脾病者，宜食秔米飯牛肉棗葵。心病者，宜食麥羊肉杏薤。腎病者。宜食大豆黃卷豬肉栗藿。肝病者，宜食麻犬肉李韭。肺病者，宜食黃黍雞肉桃蔥。五禁，肝病禁辛，心病禁鹹，脾病禁酸，腎病禁甘，肺病禁苦。肝色青，宜食甘，秔米飯牛肉棗葵皆甘。心色赤，宜食酸，犬肉麻李韭皆酸。脾色黃，宜食鹹，大豆豕肉栗藿皆鹹。肺色白，宜食苦，麥羊肉杏薤皆苦。腎色黑，宜食辛，黃黍雞肉桃蔥皆辛。"
+    },
+    "SW21.32@1": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 495,
+      "readings": [],
+      "id": "SW21.32@1",
+      "subject": "肺病",
+      "relation": "表现",
+      "object": "喘咳",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L495",
+      "text": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。虛則少氣不能報息，耳聾，嗌乾。取其經，太陰足太陽之外厥陰內血者。"
+    },
+    "SW21.32@2": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 495,
+      "readings": [],
+      "id": "SW21.32@2",
+      "subject": "肺病",
+      "relation": "表现",
+      "object": "逆气",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L495",
+      "text": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。虛則少氣不能報息，耳聾，嗌乾。取其經，太陰足太陽之外厥陰內血者。"
+    },
+    "SW21.32@3": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 495,
+      "readings": [],
+      "id": "SW21.32@3",
+      "subject": "肺病",
+      "relation": "表现",
+      "object": "肩背痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L495",
+      "text": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。虛則少氣不能報息，耳聾，嗌乾。取其經，太陰足太陽之外厥陰內血者。"
+    },
+    "SW21.32@4": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 495,
+      "readings": [],
+      "id": "SW21.32@4",
+      "subject": "肺病",
+      "relation": "表现",
+      "object": "汗出",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L495",
+      "text": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。虛則少氣不能報息，耳聾，嗌乾。取其經，太陰足太陽之外厥陰內血者。"
+    },
+    "SW21.32@5": {
+      "book": "素问",
+      "chapter": "藏气法时论篇第二十二",
+      "clause": null,
+      "line": 495,
+      "readings": [],
+      "id": "SW21.32@5",
+      "subject": "肺病",
+      "relation": "表现",
+      "object": "尻阴股膝髀腨胻足痛",
+      "mode": "陈述",
+      "conditions": [],
+      "exceptions": [],
+      "quote": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。",
+      "speaker": "岐伯",
+      "layer": "正文",
+      "location": "corpus/黄帝内经.txt#L495",
+      "text": "肺病者，喘欬，逆氣，肩背痛，汗出，尻陰股膝髀腨胻足皆痛。虛則少氣不能報息，耳聾，嗌乾。取其經，太陰足太陽之外厥陰內血者。"
+    }
+  }
+}

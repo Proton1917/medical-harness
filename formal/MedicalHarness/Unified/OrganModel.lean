@@ -219,7 +219,9 @@ theorem all_questions (f : Map5) (law : agreesWith NJ53.overcomes f)
     (q : Ledger → Prop) :
     (∀ l, Aligned l → q l) ↔ ∀ x, q (project f x) := by
   obtain ⟨a,b⟩ := joint_exact f law
-  exact ⟨fun h x => h _ (a x).1,fun h l e => (b l).mp e ▸ h (focus l)⟩
+  have rows := Core.projection Aligned (fun _ => True) (project f)
+    (fun x _ => (a x).1) (fun l h => ⟨focus l,trivial,((b l).mp h).symm⟩)
+  simpa only [true_implies] using Core.forall_iff rows q
 
 /-- 对任何局部问题，只需逐一解出其投影原像。这个判据亦适用于带多项条件的问题。 -/
 theorem conservative {A : Type} (f : Map5) (law : agreesWith NJ53.overcomes f)
@@ -227,8 +229,9 @@ theorem conservative {A : Type} (f : Map5) (law : agreesWith NJ53.overcomes f)
     (onto : ∀ a, localSet a ↔ ∃ x, view (project f x) = a) (q : A → Prop) :
     (∀ l, Aligned l → q (view l)) ↔ ∀ a, localSet a → q a := by
   rw [all_questions f law]
-  exact ⟨fun h a e => by obtain ⟨x,rfl⟩ := (onto a).mp e; exact h x,
-    fun h x => h _ ((onto _).mpr ⟨x,rfl⟩)⟩
+  have columns : Global.ExactProjection localSet (fun _ => True) (view ∘ project f) := by
+    simpa only [Global.ExactProjection,true_and,Function.comp_apply] using onto
+  simpa only [true_implies,Function.comp_apply] using (Core.forall_iff columns q).symm
 
 /-- 形体、功能、假例、五条阴经及五个位址均可取遍。味和目标各自可连同方向恢复。
     四项相对位的投影也保留全部五值，受与舍没有颠倒。 -/
@@ -735,17 +738,12 @@ theorem examples :
 theorem nonempty_iff (r : Reading) (D : Terms → Prop) (use : Prop) :
     (∃ S P, possibleJoint r D use S P) ↔
       BodyFunction.hasModel r D ∧ ¬(use ∧ r.pairing.each = true ∧ r.pairing.bridge = true) := by
-  constructor
-  · rintro ⟨S,P,e⟩
-    obtain ⟨⟨X,m,h,s,p⟩,k⟩ := (exact ..).mp e
-    exact ⟨⟨X,m,h⟩,fun ⟨u,j,t⟩ => k ⟨u,j,p.mp (h.belong t _ (h.join j))⟩⟩
-  · rintro ⟨⟨X,m,h⟩,k⟩
-    obtain ⟨a,b⟩ := BodyFunction.restrictions h
-    let P := r.pairing.each = true ∧ r.pairing.bridge = true
-    refine ⟨_,P,(exact ..).mpr ⟨(BodyFunction.answers_exact ..).mpr ⟨a,?_,?_⟩,?_⟩⟩
-    · exact fun x y ⟨j,t⟩ => b.1 x y (b.2 j t trivial)
-    · exact fun x y _ => ⟨x,y⟩
-    · exact fun ⟨u,_,p⟩ => k ⟨u,p⟩
+  have shape := BodyFunction.interval_exists r.same r.shape (BodyFunction.triggered D) False
+  have pairing := BodyFunction.interval_exists r.same r.pairing True
+    (use ∧ r.pairing.each = true)
+  simp only [false_and,not_false_eq_true,and_true,and_assoc,and_self_left] at shape pairing
+  simp only [exact,BodyFunction.answers_exact,BodyFunction.consistency_iff,and_assoc,
+    exists_and_left,exists_and_right,shape,pairing]
 
 end Extension
 
@@ -805,16 +803,12 @@ def covers (f : Map5) := ∀ t, ∃ r, f t = desired r t
 /-- 任意数量的要求只在同味不同目的两项上发生极小冲突。 -/
 theorem local_iff (k : Mask) :
     feasible k ↔ ∀ r s t, k r t → k s t → desired r t = desired s t := by
-  constructor
-  · rintro ⟨f,h⟩ r s t a b
-    exact (h r t a).symm.trans (h s t b)
-  · intro h
-    classical
-    let choose (t : Site) := if e : ∃ r, k r t then Classical.choose e else 0
-    refine ⟨fun t => desired (choose t) t,?_⟩
-    intro r t a
-    have e : ∃ s, k s t := ⟨r,a⟩
-    exact h _ _ _ (by simpa [choose,e] using Classical.choose_spec e) a
+  have criterion := Core.recover_iff (fun z : Kind × Site => k z.1 z.2)
+    Prod.snd (fun z => desired z.1 z.2)
+  simp only [Core.Determines,Prod.forall] at criterion
+  unfold feasible FitsMask
+  rw [criterion]
+  exact ⟨fun h r s t a b => h r t s t a b rfl,by rintro h r _ s t a b rfl; exact h r s _ a b⟩
 
 theorem maximal_iff (k : Mask) :
     maximal k ↔ ∃ f, covers f ∧ k = graph f := by
@@ -826,18 +820,16 @@ theorem maximal_iff (k : Mask) :
     intro t
     apply Classical.byContradiction
     intro no
-    let g : Map5 := fun u => if u = t then desired 0 t else f u
-    have incl : contains (graph g) k := by
-      intro r u a
-      have n : u ≠ t := fun e => no ⟨r,e ▸ h r u a⟩
-      simp [graph,g,n,h r u a]
-    have added : graph g 0 t := by simp [graph,g]
-    exact no ⟨0,h 0 t (m _ ⟨g,fun _ _ a => a⟩ incl _ _ added)⟩
+    have empty : ∀ r, ¬k r t := fun r a => no ⟨r,h r t a⟩
+    let l : Mask := fun r u => k r u ∨ (r = 0 ∧ u = t)
+    have valid := (local_iff _).mp (show feasible k from ⟨f,h⟩)
+    have extra : feasible l := (local_iff l).mpr (by unfold l; grind)
+    exact empty 0 (m l extra (fun _ _ => Or.inl) 0 t (.inr ⟨rfl,rfl⟩))
   · rintro ⟨f,c,rfl⟩
     refine ⟨⟨f,fun _ _ a => a⟩,?_⟩
-    rintro l ⟨g,h⟩ u r t a
+    intro l ok u r t a
     obtain ⟨s,b⟩ := c t
-    exact b.trans ((h s t (u s t b)).symm.trans (h r t a))
+    exact b.trans ((local_iff l).mp ok s r t (u s t b) a)
 
 theorem unique_graph (f g : Map5) (h : covers f) :
     graph f = graph g ↔ f = g := by
@@ -942,15 +934,14 @@ theorem sharp_interface {A : Type} (left : A → Grade × Site → Prop)
     (right : A → String × String → Prop)
     (correct : ∀ a b, jointly a b ↔ ∃ k, left k a ∧ right k b) :
     ∃ f : Index → A, Function.Injective f := by
-  have h (z : Index) := (correct (answers z) (secondView z)).mp ⟨z,rfl,rfl⟩
-  let f := fun z => Classical.choose (h z)
-  refine ⟨f,?_⟩
-  intro z w e
-  have l : left (f z) (answers z) := (Classical.choose_spec (h z)).1
-  have r : right (f w) (secondView w) := (Classical.choose_spec (h w)).2
-  rw [e] at l
-  obtain ⟨y,u,v⟩ := (correct _ _).mpr ⟨_,l,r⟩
-  exact ((signs_unique y z).mp u).symm.trans ((other_unique y w).mp v)
+  let R := fun z k => left k (answers z) ∧ right k (secondView z)
+  have live (z : Index) : ∃ k, R z k := (correct _ _).mp ⟨z,rfl,rfl⟩
+  have unique : ∀ z w k, R z k → R w k → z = w := by
+    intro z w k a b
+    obtain ⟨y,u,v⟩ := (correct _ _).mpr ⟨k,a.1,b.2⟩
+    exact ((signs_unique y z).mp u).symm.trans ((other_unique y w).mp v)
+  obtain ⟨f,h,_⟩ := Core.matching R live unique
+  exact ⟨f,h⟩
 
 theorem interface_attained :
     (∀ a b, jointly a b ↔ ∃ k : Index, answers k = a ∧ secondView k = b) ∧

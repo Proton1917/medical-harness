@@ -1,0 +1,40 @@
+{
+  "topics": ["variants", "paired", "concurrent"],
+  "adapt": true,
+  "match": {
+    "ratio": [1, 2],
+    "context": ["经前","经期","经后","经前或经期","经期或经后","妊娠早期","屡孕屡堕","妊娠数月","产后","哺乳期","婚久不孕","女子 16 岁尚未初潮","婴儿啼哭不安","产后遍身酸痛","产后遍身疼痛"],
+    "criterion": "共同表现不少于两边相异项之和，且明列的人群、时相条件齐备。"
+  },
+  "anchor": "保留原列至少一位",
+  "carry": "假定原案未明反的适用条件可另行核实，保留原治法和原药位，另求本诊新增要求所需的改动。未补写缺少的病史或适用证。",
+  "transfer": ["同句湿蕴"],
+  "primary_links": ["同篇同条同方名"],
+  "consult_names": ["text"],
+  "inspect_only": ["ban","negative"],
+  "kinds": ["病类","病位","病机","辨证","治法","禁令","方后","变方","鉴别"],
+  "display": {"near": 6, "groups": 8, "examples": 4},
+  "project": [
+    ["无汗","!汗出"],["不恶寒","!恶寒"],["不渴","!口渴"],["不呕","!呕"]
+  ],
+  "inference": {
+    "use_defaults": true,
+    "juxtapose": "把同诊分别成立的用方要求同时列为目标，检查原列能否共用。只有合方条文另有明文者才有原文合用依据。",
+    "same_therapy": "以同名治法词在所给整案中的共同药位反查。逐案特有药位另列。",
+    "operands": "连用要求各自需要同诊证据。同一底方及其有明确父方的加减支不重复计算。",
+    "foreign": "本诊未逐项判定的表现保留原词，不参与本条推断。"
+  },
+  "interpret_names": {"guizhi":"桂枝汤"},
+  "negative_modes":{"necessity":"不必"},
+  "joint": "joint",
+  "conditions": {
+    "trigger": ["往来寒热","胸胁苦满","默默不欲饮食","心烦喜呕","有柴胡证","服柴胡汤已","柴胡汤病证"],
+    "options": {"scope":"shared","mode":"stack","roster":"seven"}
+  },
+  "liquid": {
+    "scope": ["疟","疟病"],
+    "heat": ["但热不寒","微寒多热"],
+    "observations": {"dry":"舌干","thirst":"口渴","aversion":"不甚喜凉"},
+    "affirm":"是","deny":"否","trigger":"欲"
+  }
+}

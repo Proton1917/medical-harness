@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Interpretation.TemporalDomains
 import MedicalHarness.Global.Solver.Derivations
+import MedicalHarness.Unified.Core
 
 /-! 已审定同指后才能共用顶点。日位差和日内先后分开，任意诊次可以相距不等。
     沿用全局时间域的下界边、路径与满足关系。 -/
@@ -128,9 +129,7 @@ theorem extension_iff (edges : List (Edge V)) (pins : List V) (value : V → Int
         · have := range _ mem
           omega
       · exact ⟨a,0,.zero _,.inl (by omega)⟩
-    let time := fun a => Classical.choose (hasMax a)
-    have spec (a : V) : reach a (time a) ∧ ∀ n, reach a n → n ≤ time a :=
-      Classical.choose_spec (hasMax a)
+    obtain ⟨time,spec⟩ := (Core.fixed (fun a m => reach a m ∧ ∀ n, reach a n → n ≤ m)).mpr hasMax
     refine ⟨time,?_,?_⟩
     · intro e he
       obtain ⟨u,i,p,choice⟩ := (spec e.source).1
@@ -337,25 +336,25 @@ theorem glue {I : Type v} (parts : I → List (Edge V)) (pins : I → List V)
     (shared : ∀ i j x, i ≠ j → Uses (parts i) x → Uses (parts j) x → x ∈ pins i) :
     (∃ t, ∀ i, Fits (parts i) t ∧ ∀ a ∈ pins i, t a = value a) ↔
     ∀ i, Consistent (parts i) ∧ Compatible (parts i) (pins i) value := by
-  classical
   constructor
   · rintro ⟨t,h⟩ i
     exact (extension_iff _ _ _).mp ⟨t,h i⟩
   · intro ok
-    have ex (i : I) := (extension_iff _ _ _).mpr (ok i)
-    let localTime := fun i => Classical.choose (ex i)
-    have spec (i : I) : Fits (parts i) (localTime i) ∧ ∀ a ∈ pins i, localTime i a = value a :=
-      Classical.choose_spec (ex i)
-    let t (a : V) := if h : ∃ i, Uses (parts i) a then localTime (Classical.choose h) a else value a
-    have agree (i : I) (a : V) (used : Uses (parts i) a) : t a = localTime i a := by
-      have h : ∃ j, Uses (parts j) a := ⟨i,used⟩
-      unfold t
-      rw [dif_pos h]
-      by_cases eq : Classical.choose h = i
-      · rw [eq]
-      · have other := Classical.choose_spec h
-        exact ((spec _).2 _ (shared _ _ _ eq other used)).trans
-          ((spec _).2 _ (shared _ _ _ (Ne.symm eq) used other)).symm
+    obtain ⟨localTime,spec⟩ := (Core.fixed (fun i t => Fits (parts i) t ∧
+      ∀ a ∈ pins i, t a = value a)).mpr fun i => (extension_iff _ _ _).mpr (ok i)
+    -- 从“时表、事件”中删去时表编号。只有同一事件在各处取值一致才有共同日位。
+    have unique : Core.Determines (fun z : I × V => Uses (parts z.1) z.2)
+        Prod.snd (fun z => localTime z.1 z.2) := by
+      rintro ⟨i,a⟩ ⟨j,b⟩ hi hj e
+      change a = b at e
+      subst b
+      by_cases eq : i = j
+      · subst j; rfl
+      exact ((spec i).2 a (shared i j a eq hi hj)).trans
+        ((spec j).2 a (shared j i a (Ne.symm eq) hj hi)).symm
+    obtain ⟨t,read⟩ := (Core.recover_iff _ _ _).mpr unique
+    have agree (i : I) (a : V) (used : Uses (parts i) a) : t a = localTime i a :=
+      read (i,a) used
     refine ⟨t,?_⟩
     intro i
     constructor
@@ -420,6 +419,32 @@ theorem within_day {day slot : V → Int} {a b : V}
 
 open MedicalHarness.Global.Joint MedicalHarness.Global.Solver
 
+/-- 裁减有号记录时保留必得项与指定的额外项。每个可用的析取见证都保留。
+    若一条已触发的律用到额外项，它的后件也须保留，否则所有前件都能独立推出。 -/
+theorem trim_model {rules : List (Law Int)} {choices : List Options.Choice}
+    {given m : Int → Prop} (old : Derivations.Model rules choices given m)
+    (extra : Int → Prop) (sub : ∀ a, extra a → m a)
+    (closed : ∀ r ∈ rules, ∀ a, r.gives = some a → m a → contains m r.needs →
+      ∀ b ∈ r.needs, extra b → extra a)
+    (keep : ∀ o ∈ choices, ∀ p ∈ o.members, m p.1 → ¬m p.2 → extra p.1) :
+    let v a := Derived (· ∈ rules) given a ∨ extra a
+    Derivations.Model rules choices given v ∧ ∀ a, v a → m a := by
+  let v a := Derived (· ∈ rules) given a ∨ extra a
+  have part : ∀ a, v a → m a := fun a h => h.elim (least old.1) (sub a)
+  refine ⟨⟨⟨fun a h => Or.inl (.input a h),?_⟩,?_,?_⟩,part⟩
+  · intro r hr body
+    have ready : contains m r.needs := fun b hb => part b (body b hb)
+    obtain ⟨a,e,h⟩ := old.1.2 r hr ready
+    refine ⟨a,e,?_⟩
+    by_cases left : extra a
+    · exact Or.inr left
+    exact Or.inl (.step r a hr e fun b hb => (body b hb).resolve_right
+      (mt (closed r hr a e h ready b hb) left))
+  · exact fun a h k => old.2.1 a (part a h) (part (-a) k)
+  · intro o ho trigger
+    obtain ⟨p,hp,y,n⟩ := old.2.2 o ho (part _ trigger)
+    exact ⟨p,hp,Or.inr (keep o ho p hp y n),mt (part _) n⟩
+
 /-- 对给定时标冲突表反向找齐前件。若这些位置不含真析取的可选成员，
     就可从任何原模型中删去该范围内未被强制的额外取值，同时保留原输入。
     公共取值须作为给证固定，或在该范围外。 -/
@@ -431,19 +456,11 @@ theorem time_projection (rules : List (Law Int)) (choices : List Options.Choice)
     ∃ v, Derivations.Model rules choices given v ∧
       (∀ a, relevant a → (v a ↔ Derived (· ∈ rules) given a)) ∧
       ∀ a, ¬relevant a → (v a ↔ m a) := by
-  let v := fun a => m a ∧ (relevant a → Derived (· ∈ rules) given a)
-  refine ⟨v,⟨⟨?_,?_⟩,?_,?_⟩,?_,?_⟩
-  · exact fun a h => ⟨old.1.1 a h,fun _ => .input a h⟩
-  · intro r hr body
-    obtain ⟨a,eq,y⟩ := old.1.2 r hr (fun b hb => (body b hb).1)
-    exact ⟨a,eq,y,fun rel => .step r a hr eq
-      (fun b hb => (body b hb).2 (closed r hr a eq rel b hb))⟩
-  · exact fun a h k => old.2.1 a h.1 k.1
-  · intro o mem active
-    obtain ⟨p,hp,y,n⟩ := old.2.2 o mem active.1
-    exact ⟨p,hp,⟨y,fun h => False.elim (outside o mem p hp h)⟩,fun h => n h.1⟩
-  · exact fun a h => ⟨fun q => q.2 h,fun proof => ⟨least old.1 proof,fun _ => proof⟩⟩
-  · exact fun a n => ⟨fun q => q.1,fun q => ⟨q,fun h => False.elim (n h)⟩⟩
+  have cut := trim_model old (fun a => m a ∧ ¬relevant a) (fun _ => And.left)
+    (fun r hr a e h _ b hb k => ⟨h,fun rel => k.2 (closed r hr a e rel b hb)⟩)
+    (fun o ho p hp y _ => ⟨y,outside o ho p hp⟩)
+  exact ⟨_,cut.1,fun _ h => ⟨fun q => q.resolve_right (fun k => k.2 h),Or.inl⟩,
+    fun a n => ⟨cut.2 a,fun q => .inr ⟨q,n⟩⟩⟩
 
 /-- 任一旧输入可延拓且避开每对冲突，当且仅当旧表有解且没有整对都可推导。
     这不是逐对各选一个模型；反方向构造同一个满足全部条件的模型。 -/
@@ -472,21 +489,20 @@ theorem three_stages (upper middle lower : Prop) :
     (∃ u m n l s e : Int, u < m ∧ n < l ∧ s < e ∧
       (upper → e = u) ∧ (middle → m ≤ n) ∧ (lower → l = s)) ↔
     ¬(upper ∧ middle ∧ lower) := by
+  classical
+  rw [← triangle_minimal]
   constructor
-  · rintro ⟨u,m,n,l,s,e,p,q,r,f,g,h⟩ ⟨a,b,c⟩
-    have := f a
-    have := g b
-    have := h c
-    omega
-  · intro no
-    by_cases a : upper
-    · by_cases b : middle
-      · exact ⟨1,2,3,4,0,1,by decide,by decide,by decide,fun _ => rfl,
-          fun _ => by decide,fun c => False.elim (no ⟨a,b,c⟩)⟩
-      · exact ⟨2,3,0,1,1,2,by decide,by decide,by decide,fun _ => rfl,
-          fun h => False.elim (b h),fun _ => rfl⟩
-    · exact ⟨0,1,2,3,3,4,by decide,by decide,by decide,fun h => False.elim (a h),
-        fun _ => by decide,fun _ => rfl⟩
+  · rintro ⟨u,m,n,l,s,e,p,q,r,f,g,h⟩
+    exact ⟨s,u,n,fun a => f a ▸ r,fun b => Int.lt_of_lt_of_le p (g b),fun c => h c ▸ q⟩
+  · rintro ⟨s,u,n,f,g,h⟩
+    refine ⟨u,u+1,n,if lower then s else n+1,s,if upper then u else s+1,
+      by omega,?_,?_,fun a => if_pos a,fun b => g b,fun c => if_pos c⟩
+    · split
+      · exact h ‹lower›
+      · omega
+    · split
+      · exact f ‹upper›
+      · omega
 
 /-- 七八日间、未周岁不过七日，若另限不晚于结痂，必须两者都在第七日。
     是否共用病日原点、是否须赶在结痂之前，是两项独立释读。 -/

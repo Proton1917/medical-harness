@@ -116,10 +116,8 @@ theorem extend {c n b} (h : Image c n b) : Valid c n (lift c n b) := by
 
 theorem image_iff (c : Choice) (n : File) (b : Process) :
     (∃ p, Valid c n p ∧ p.base = b) ↔ Image c n b := by
-  constructor
-  · rintro ⟨p,h,rfl⟩
-    exact project h
-  · exact fun h => ⟨_,extend h,rfl⟩
+  exact (Core.projection (Image c n) (Valid c n) Course.base (fun _ => project)
+    (fun _ h => ⟨_,extend h,rfl⟩) b).symm
 
 /-- 旧模型本身已要求吴氏卷二第1条命中时在中焦。相对此域检验是否保守。 -/
 def Old (n : File) (b : Process) :=
@@ -148,19 +146,19 @@ structure Conservative (c : Choice) (n : File) : Prop where
 
 theorem full_iff (c : Choice) (n : File) (start : ¬yangming (n 0)) :
     (∀ b, Old n b → ∃ p, Valid c n p ∧ p.base = b) ↔ Conservative c n := by
+  simp only [image_iff]
   constructor
   · intro always
     let m : Times := fun t => yangming (n t)
     have small : Image c n (sparse m (fun _ => False)) :=
-      (image_iff _ _ _).mp (always _ ⟨sparse_ok start id,fun _ => id⟩)
+      always _ ⟨sparse_ok start id,fun _ => id⟩
     have large : Image c n (sparse (0 < ·) (fun _ => False)) :=
-      (image_iff _ _ _).mp (always _ ⟨sparse_ok (Nat.lt_irrefl _) id,
-        fun t y => Nat.pos_of_ne_zero (fun e => start (e ▸ y))⟩)
+      always _ ⟨sparse_ok (Nat.lt_irrefl _) id,
+        fun t y => Nat.pos_of_ne_zero (fun e => start (e ▸ y))⟩
     exact ⟨small.time,small.pulse,small.localSite,fun t g k =>
         Nat.eq_zero_of_not_pos (large.before t g k),
       small.reached,small.inward⟩
   · intro a b h
-    apply (image_iff _ _ _).mpr
     exact ⟨h.1,a.time,a.pulse,a.localSite,h.2,fun t g k m =>
       Nat.ne_of_gt (h.1.entry t m) (a.before t g k),
       fun t g s => h.2 t (a.reached t g s),fun t g k => (a.inward t g k).elim⟩
@@ -176,9 +174,13 @@ structure Feasible (c : Choice) (n : File) : Prop where
   middle : ∀ t, c.stomachBridge → notYet (n t) → ¬yangming (n t)
 
 theorem possible_iff (c : Choice) (n : File) : (∃ p, Valid c n p) ↔ Feasible c n := by
+  have projected : Global.ExactProjection (Image c n) (Valid c n) Course.base :=
+    fun b => (image_iff c n b).symm
+  have existsImage := Global.projection_reachable projected (fun _ => True)
+  simp only [Global.Reachable,Function.comp_apply,and_true] at existsImage
+  rw [← existsImage]
   constructor
-  · rintro ⟨p,h⟩
-    have a := project h
+  · rintro ⟨_,a⟩
     exact ⟨a.time,fun y => Nat.lt_irrefl _ (a.common.entry 0 (a.inherited 0 y)),
       fun g s => Nat.lt_irrefl _ (a.common.entry 0 (a.reached 0 g s)),
       fun g s => Nat.lt_irrefl _ (a.common.inward 0 (a.inward 0 g s)),
@@ -189,9 +191,9 @@ theorem possible_iff (c : Choice) (n : File) : (∃ p, Valid c n p) ↔ Feasible
     have base : Common (sparse m s) :=
       sparse_ok (fun h => h.elim a.start (fun e => a.sandStart e.1 e.2))
         (fun h => a.inwardStart h.1 h.2)
-    exact ⟨_,extend ⟨base,a.time,a.pulse,a.localSite,fun _ y => .inl y,
+    exact ⟨_,base,a.time,a.pulse,a.localSite,fun _ y => .inl y,
       fun t g i h => h.elim (a.middle t g i) (fun e => a.localSite _ i e.2),
-      fun _ g d => .inr ⟨g,d⟩,fun _ g d => ⟨g,d⟩⟩⟩
+      fun _ g d => .inr ⟨g,d⟩,fun _ g d => ⟨g,d⟩⟩
 
 def firstSigns : Note :=
   { dayTwoThree := true, firstColdThenHot := true, feverDayNight := true,

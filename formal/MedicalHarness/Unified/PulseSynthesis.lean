@@ -22,13 +22,15 @@ theorem joint_frames (k : Pulse.Context) (s : Pulse.Signs) (read : W → Pulse.C
       answer (Pulse.support (Pulse.restore (read ∘ f))) (f ∘ a)) ↔
     ∃ t g, Pulse.feasible (Pulse.project k read need) s t ∧
       (∀ i, t (read (g i))) ∧ link g ∧ answer t g := by
+  have proj := Pulse.table_projection k s read need
   constructor
   · rintro ⟨X,f,a,h,n,_,l,q⟩
     let t := Pulse.support (Pulse.restore (read ∘ f))
-    obtain ⟨_,p,rfl'⟩ := (Pulse.joint_lift k s read need (· = t)).mp ⟨X,f,h,n,rfl⟩
-    exact ⟨t,f ∘ a,rfl' ▸ p,fun i => ⟨a i,Pulse.point_restore _ _⟩,l,q⟩
+    exact ⟨t,f ∘ a,(proj t).mpr ⟨⟨X,f⟩,⟨h,n⟩,rfl⟩,
+      fun i => ⟨a i,Pulse.point_restore _ _⟩,l,q⟩
   · rintro ⟨t,g,p,base,l,q⟩
-    obtain ⟨X,f,h,n,e⟩ := (Pulse.joint_lift k s read need (· = t)).mpr ⟨t,p,rfl⟩
+    obtain ⟨⟨X,f⟩,⟨h,n⟩,e⟩ := (proj t).mp p
+    change Pulse.support (Pulse.restore (read ∘ f)) = t at e
     let f' : X ⊕ R → W := Sum.elim f g
     have image : Pulse.support (Pulse.restore (read ∘ f')) = t := by
       funext z
@@ -57,7 +59,7 @@ def ConstantOn (key : Ω → K) (p : Region Ω) :=
   ∀ x y, key x = key y → (p x ↔ p y)
 
 def spread (key : Ω → K) (r : Region Ω) : Region Ω :=
-  fun y => ∃ x, key x = key y ∧ r x
+  Core.image r key ∘ key
 
 /-- 所有可行许可构成同键饱和集合中的区间。s 可合并第 51、52 条
     按读法转成的最终许可与第 276 条等其它来源，x 包含所有同法禁令。 -/
@@ -66,21 +68,22 @@ theorem interval (key : Ω → K) (s x p : Region Ω) (h : ConstantOn key p) :
     Included (spread key s) p ∧ Disjoint (spread key x) p := by
   constructor
   · rintro ⟨a,b⟩
-    exact ⟨fun y ⟨i,e,k⟩ => (h i y e).mp (a i k),
-      fun y ⟨i,e,k⟩ w => b i k ((h i y e).mpr w)⟩
+    exact ⟨fun y ⟨i,k,e⟩ => (h i y e).mp (a i k),
+      fun y ⟨i,k,e⟩ w => b i k ((h i y e).mpr w)⟩
   · rintro ⟨a,b⟩
-    exact ⟨fun y k => a y ⟨y,rfl,k⟩,fun y k => b y ⟨y,rfl,k⟩⟩
+    exact ⟨fun y k => a y ⟨y,k,rfl⟩,fun y k => b y ⟨y,k,rfl⟩⟩
 
 theorem decision_iff (key : Ω → K) (s x : Region Ω) :
     (∃ p, ConstantOn key p ∧ Included s p ∧ Disjoint x p) ↔
     ¬∃ i j, key i = key j ∧ s i ∧ x j := by
+  simp only [not_exists,not_and]
+  rw [← Core.signed]
   constructor
-  · rintro ⟨p,h,a,b⟩ ⟨i,j,e,k,m⟩
-    exact b j m ((h i j e).mp (a i k))
-  · intro ok
-    exact ⟨spread key s,fun _ _ e =>
-      ⟨fun ⟨i,l,k⟩ => ⟨i,l.trans e,k⟩, fun ⟨i,l,k⟩ => ⟨i,l.trans e.symm,k⟩⟩,
-      fun i h => ⟨i,rfl,h⟩,fun j h ⟨i,e,k⟩ => ok ⟨i,j,e,k,h⟩⟩
+  · rintro ⟨p,h,a,b⟩
+    obtain ⟨d,hd⟩ := (Core.predicate (fun _ => True) key p).mpr (fun i j _ _ => h i j)
+    exact ⟨d,fun i k => (hd i trivial).mpr (a i k),
+      fun i k w => b i k ((hd i trivial).mp w)⟩
+  · exact fun ⟨d,h⟩ => ⟨d ∘ key,fun i j e => iff_of_eq (congrArg d e),h⟩
 
 /-- 任一额外同指选择的代价。各诊位都有自己的完整局部行，许可
     必须来自同一个允许列，不得分别找三个标签再拼。 -/
@@ -94,15 +97,9 @@ theorem simultaneous (m : PulseTensor.Mode) (key : Ω → K)
       (∀ i, (PulseTensor.decoder m).middle (h i) (features i)) ∧
       (∀ i, (PulseTensor.decoder m).right (h i) (out i) ∧
         ((out i).2.2.2.1 = true ↔ scope (key i))) := by
-  constructor
-  · rintro ⟨a,b⟩
-    have v i := (PulseTensor.decode m _ _ _).mp (a i)
-    exact ⟨fun i => Classical.choose (v i),fun i => (Classical.choose_spec (v i)).1,
-      fun i => (Classical.choose_spec (v i)).2.1,
-      fun i => ⟨(Classical.choose_spec (v i)).2.2,b i⟩⟩
-  · rintro ⟨h,a,b,c⟩
-    exact ⟨fun i => (PulseTensor.decode m _ _ _).mpr ⟨h i,a i,b i,(c i).1⟩,
-      fun i => (c i).2⟩
+  change (PulseTensor.Copies (PulseTensor.pulse m) Ω names features out ∧ _) ↔ _
+  rw [PulseTensor.rows (PulseTensor.decode m),← exists_and_right]
+  simp only [forall_and,and_assoc]
 
 /-- 冻结一个任意支持集。正面材料只指明各项在何槽应见，
     没有精确次数、互异读数或相邻槽相关性等附加要求时，判断全组的充要条件。
@@ -111,13 +108,12 @@ theorem site_assignments (t : Pulse.Zone) (slot : J → R)
     (tests : J → Pulse.Zone) (mark : Pulse.Cell → K → Prop) :
     (∃ (d : K) (f : R → Pulse.Cell), (∀ i : R, t (f i) ∧ mark (f i) d) ∧ (∀ j, tests j (f (slot j)))) ↔
     ∃ d, ∀ i : R, ∃ z, t z ∧ mark z d ∧ ∀ j, slot j = i → tests j z := by
-  constructor
-  · rintro ⟨d,f,h,q⟩
-    exact ⟨d,fun i => ⟨f i,(h i).1,(h i).2,fun j e => e ▸ q j⟩⟩
-  · rintro ⟨d,h⟩
-    exact ⟨d,fun i => Classical.choose (h i),
-      fun i => ⟨(Classical.choose_spec (h i)).1,(Classical.choose_spec (h i)).2.1⟩,
-      fun j => (Classical.choose_spec (h (slot j))).2.2 j rfl⟩
+  have localize (f : R → Pulse.Cell) :
+      (∀ i j, slot j = i → tests j (f i)) ↔ ∀ j, tests j (f (slot j)) :=
+    ⟨fun h j => h _ j rfl, fun h i j e => e ▸ h j⟩
+  simpa only [true_and,forall_and,localize,and_assoc] using
+    join_iff (X := fun _ : R => Pulse.Cell) (fun _ : K => True)
+      (fun i d z => t z ∧ mark z d ∧ ∀ j, slot j = i → tests j z)
 
 /-- 固定一个解释而非按各组重选。若七种非三见型都能在这个模型
     中实现，那么增加任意多组计数记录只需另查三见型是否可用。 -/
@@ -132,43 +128,36 @@ theorem counted_groups (m : Reading Ω) (l a b c k : J → Nat)
       ExternalCases.Represents m (xs j)) ↔
     (∀ j, ExternalCases.Bounds (l j) (a j) (b j) (c j) (k j)) ∧
       ((∃ j, 0 < k j) → Reproduces m (true,true,true)) := by
-  constructor
-  · rintro ⟨xs,h⟩
-    refine ⟨fun j => (ExternalCases.exact_counts _ _ _ _ _).mp ⟨_,(h j).1⟩,?_⟩
-    rintro ⟨j,p⟩
-    apply Classical.byContradiction
-    intro no
-    have z := (ExternalCases.zero_iff (xs j)).mpr (by
-      intro v hv bits
-      obtain ⟨x,f,n,t⟩ := (h j).2 v hv
-      exact no ⟨x,iff_of_true rfl (f.mp bits.1),iff_of_true rfl (n.mp bits.2.1),
-        iff_of_true rfl (t.mp bits.2.2)⟩)
-    exact Nat.ne_of_gt p ((h j).1.2.2.2.2.symm.trans z)
-  · rintro ⟨bounds,all⟩
-    have w j := (ExternalCases.exact_counts _ _ _ _ _).mpr (bounds j)
-    let xs j := Classical.choose (w j)
-    have good j : ExternalCases.Counts (xs j) _ _ _ _ _ := Classical.choose_spec (w j)
-    refine ⟨xs,fun j => ⟨good j,?_⟩⟩
-    intro v hv
+  have seen (xs : List ExternalCases.Row) :
+      0 < ExternalCases.tally ExternalCases.joint xs ↔ (true,true,true) ∈ xs := by
+    rw [Nat.pos_iff_ne_zero,ne_eq,ExternalCases.zero_iff]
+    simp [Prod.forall,Bool.forall_bool]
+  have available (xs : List ExternalCases.Row) : ExternalCases.Represents m xs ↔
+      (0 < ExternalCases.tally ExternalCases.joint xs → Reproduces m (true,true,true)) := by
+    rw [seen]
+    refine ⟨fun h hv => h _ hv,fun h v hv => ?_⟩
     cases e : ExternalCases.joint v with
     | false => exact rich v e
     | true =>
       rcases v with ⟨f,n,t⟩
       simp [ExternalCases.joint] at e
       obtain ⟨⟨rfl,rfl⟩,rfl⟩ := e
-      apply all
-      refine ⟨j,Nat.pos_of_ne_zero ?_⟩
-      intro z
-      exact (ExternalCases.zero_iff _).mp ((good j).2.2.2.2.trans z) _ hv ⟨rfl,rfl,rfl⟩
+      exact h hv
+  have single j : (∃ xs, ExternalCases.Counts xs (l j) (a j) (b j) (c j) (k j) ∧
+      ExternalCases.Represents m xs) ↔ ExternalCases.Bounds (l j) (a j) (b j) (c j) (k j) ∧
+      (0 < k j → Reproduces m (true,true,true)) := by
+    rw [← ExternalCases.exact_counts,← exists_and_right]
+    exact exists_congr fun xs => and_congr_right fun h => by rw [available,h.2.2.2.2]
+  rw [Core.fixed (Y := fun _ : J => List ExternalCases.Row) (fun j xs =>
+    ExternalCases.Counts xs (l j) (a j) (b j) (c j) (k j) ∧ ExternalCases.Represents m xs)]
+  simp only [single,forall_and,forall_exists_index]
 
 /-- 位置与指法不强行取同一个浮。g 是独立给定的指法标准。
     何时举按补全能同时保留数、紧和两个原称。 -/
 theorem two_senses (m : Reading Ω) (g : Region Ω) :
     (∃ p, PulseTradition.Layered {m with floating := g} p) ↔
     Included m.b g ∧ Included m.b m.rapid ∧ Included m.c g ∧ Included m.c m.tight := by
-  rw [PulseTradition.layers_exact]
-  simp only [PulseTradition.Split,Included,Intersect]
-  grind
+  simp only [PulseTradition.layers_exact,PulseTradition.Split,included_intersection,and_assoc]
 
 /-- 若所有浮且数都给浮数原称且二名互斥，同一点浮紧兼数一律不在
     这个浮域内。逆向在只固定 C、F、N 的层次也充分。 -/
@@ -275,11 +264,10 @@ theorem two_maxima (m : Reading Ω) (pos : Bool) (given : Strong m pos) :
   classical
   obtain ⟨ok,d,e,_,b,_,deep,_,⟨x,_,f,n,ban⟩,_,⟨y,c,fy,_,na⟩,_,_,
     ⟨z,bz,tz⟩,⟨v,cv,fv,nv,_⟩⟩ := given
-  have h2 : ¬H2 m := fun k => na (k y c)
+  have h2 := PulseTradition.simple_name y c na
   have h6 : ¬H6 m := fun k => na ((congrFun d y).mp
     ((congrFun (show m.d = _ from k) y).mpr fy))
-  have h8 := (fifty_two m ok x
-    (e.symm ▸ (show Intersect m.floating m.rapid x from ⟨f,n⟩)) ban).2.2
+  have h8 := reexamined m ok e x ban f n
   have h4 : H4 m → ¬H3 m := fun k sep =>
     ExternalCases.named_tight m v cv fv nv sep
       (fun i => (congrFun (show m.b = _ from k) i).mpr)
@@ -316,25 +304,8 @@ theorem mixed_lower {X Y Z H : Type} {rel : X → Y → Z → Prop}
     (localMaps : PulseTensor.Local (K → X) (K → Y) (K → Z) H)
     (ok : PulseTensor.Generates (PulseTensor.Copies rel K) localMaps) :
     ∃ code : (K → J) → H, ∀ i j, code i = code j → i = j := by
-  have w (i : K → J) := (ok (x ∘ i) (y ∘ i) (z ∘ i)).mp (fun k => live (i k))
-  refine ⟨fun i => Classical.choose (w i),?_⟩
-  intro i j eq
-  have a := Classical.choose_spec (w i)
-  have b := Classical.choose_spec (w j)
-  change Classical.choose (w i) = Classical.choose (w j) at eq
-  rw [eq] at a
-  funext k
-  apply blocked
-  rintro _ _ _ (rfl|rfl) (rfl|rfl) (rfl|rfl)
-  all_goals
-    first
-    | exact live _
-    | exact (ok _ _ _).mpr ⟨_,a.1,a.2.1,b.2.2⟩ k
-    | exact (ok _ _ _).mpr ⟨_,a.1,b.2.1,a.2.2⟩ k
-    | exact (ok _ _ _).mpr ⟨_,a.1,b.2.1,b.2.2⟩ k
-    | exact (ok _ _ _).mpr ⟨_,b.1,a.2.1,a.2.2⟩ k
-    | exact (ok _ _ _).mpr ⟨_,b.1,a.2.1,b.2.2⟩ k
-    | exact (ok _ _ _).mpr ⟨_,b.1,b.2.1,a.2.2⟩ k
+  obtain ⟨code,inj,_⟩ := PulseTensor.shared_rows x y z live blocked localMaps ok
+  exact ⟨code,fun _ _ e => inj e⟩
 
 
 /-- 固定一息口径，另假设“应指急数”等前件相同。仅当每处少于五至

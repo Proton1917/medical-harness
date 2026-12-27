@@ -250,17 +250,20 @@ def Request.Clear (s : Request) :=
 
 def Request.pick (s : Request) (i : Bool) := if i then s.cheng else s.anyDown
 
+private theorem Request.pick_fits {s : Request} (h : s.Clear) : s.Fits s.pick := by
+  obtain ⟨a,b⟩ := h
+  refine ⟨⟨fun h => ⟨false,h⟩,id,fun n y => a ⟨y,n⟩⟩,?_⟩
+  rintro k (_|_) h
+  · exact b ⟨.inl h,k⟩
+  · exact b ⟨.inr h,k⟩
+
 theorem request_iff (s : Request) :
     Possible s.Fits ↔ s.Clear := by
   constructor
   · rintro ⟨m,⟨u,y,n⟩,z⟩
     exact ⟨fun h => n h.2 (y h.1),fun h => h.1.elim
       (fun k => let ⟨i,v⟩ := u k; z h.2 i v) (fun k => z h.2 true (y k))⟩
-  · rintro ⟨a,b⟩
-    refine ⟨s.pick,⟨fun h => ⟨false,h⟩,id,fun n y => a ⟨y,n⟩⟩,?_⟩
-    rintro k (_|_) h
-    · exact b ⟨.inl h,k⟩
-    · exact b ⟨.inr h,k⟩
+  · exact fun h => ⟨_,Request.pick_fits h⟩
 
 /-- 单独回到第16条的原问题。即使已有阳明温病的归属，也不能倒推首条诸候。 -/
 theorem return_projection {r : Reading} {x : Chart} {a : Diagnoses} {f : Times} {t : Nat}
@@ -469,12 +472,16 @@ theorem rebuild_ok (base : Common p) (h : Test r x a f (places p) (layers p)) :
     | qi => exact u.qi t (.inr ⟨k,v⟩)
     | ying => exact u.ying t (.inr (.inl ⟨k,v⟩))
     | blood => exact u.blood t (.inr ⟨k,v⟩)
-  · intro t
-    have k := l.law t
-    refine ⟨⟨fun e => ⟨false,e⟩,id,fun e v => k.1 ⟨v,e⟩⟩,?_⟩
-    rintro n (_|_) e
-    · exact k.2 ⟨.inl e,n⟩
-    · exact k.2 ⟨.inr e,n⟩
+  · exact fun t => Request.pick_fits (l.law t)
+
+/-- 指定分类、浮脉后，只剩五种事件构成的共同过程。其余量由同一次重建补齐。 -/
+private theorem fixed_projection (r : Reading) (x : Chart) (a : Diagnoses) (f : Times) :
+    ExactProjection (fun p => Common p ∧ Test r x a f (places p) (layers p))
+      (fun b => Joint r x b ∧ b.label = a ∧ b.course.floatingPulse = f)
+      (fun b => b.course.base) := by
+  refine Core.projection _ _ _ ?_ (fun _ h => ⟨_,⟨rebuild_ok h.1 h.2,rfl,rfl⟩,rfl⟩)
+  rintro b ⟨h,rfl,rfl⟩
+  exact ⟨h.epidemic.common,project h⟩
 
 /-- 四套完整读数的精确像。按同一解释逐时重建，包含未来见证。 -/
 theorem joint_image_iff (r : Reading) (x : Chart) (a : Diagnoses) (f : Times)
@@ -482,12 +489,9 @@ theorem joint_image_iff (r : Reading) (x : Chart) (a : Diagnoses) (f : Times)
     (∃ b, Joint r x b ∧ b.label = a ∧ b.course.floatingPulse = f ∧
       places b.course.base = w ∧ layers b.course.base = y) ↔
     Located w ∧ Phased y ∧ Link w y ∧ Test r x a f w y := by
-  constructor
-  · rintro ⟨b,h,rfl,rfl,rfl,rfl⟩
-    exact ⟨positions_sound h.epidemic.common,layers_sound h.epidemic.common,aligned _,project h⟩
-  · rintro ⟨g,l,j,k⟩
-    obtain ⟨p,h,rfl,rfl⟩ := (joint_image _ _).mpr ⟨g,l,j⟩
-    exact ⟨_,rebuild_ok h k,rfl,rfl,rfl,rfl⟩
+  have h := Core.compose (Core.restrict histories (fun z => Test r x a f z.1 z.2))
+    (fixed_projection r x a f)
+  simpa only [Function.comp_apply,Prod.mk.injEq,and_assoc] using (h (w,y)).symm
 
 def top (r : Reading) (x : Chart) := ceiling x.conditions (skip r x)
 
@@ -499,14 +503,19 @@ theorem maximal_model (h : Admits r x a f) : Joint r x (rebuild r x a f (top r x
   let k := ceiling_ok _ _ h.2.1
   rebuild_ok k.1 ⟨h.1,rfl,k.2,h.2.2⟩
 
+/-- 先取两列的联合像。任意单列的全部可行值只须从这一像中再取投影。 -/
+private theorem columns (r : Reading) (x : Chart) :
+    ExactProjection (fun z : Diagnoses × Times => Admits r x z.1 z.2)
+      (Joint r x) (fun b => (b.label,b.course.floatingPulse)) := by
+  refine Core.projection _ _ _ ?_ (fun _ h => ⟨_,maximal_model h,rfl⟩)
+  intro b h
+  have k := project h
+  exact ⟨k.localOk,(window_iff _ _ _).mp
+    ⟨_,h.epidemic.common,h.fixed,k.within,k.reported⟩⟩
+
 theorem image_iff (r : Reading) (x : Chart) (a : Diagnoses) (f : Times) :
     (∃ b, Joint r x b ∧ b.label = a ∧ b.course.floatingPulse = f) ↔ Admits r x a f := by
-  constructor
-  · rintro ⟨b,h,rfl,rfl⟩
-    have k := project h
-    obtain ⟨g,j⟩ := greatest _ _ h.epidemic.common h.fixed k.within
-    exact ⟨k.localOk,g,j.transfer k.reported⟩
-  · exact fun h => ⟨_,maximal_model h,rfl,rfl⟩
+  simpa only [Prod.mk.injEq] using (columns r x (a,f)).symm
 
 end Elimination
 
@@ -590,28 +599,27 @@ theorem possible_iff (r : Reading) (x : Chart) :
     Possible (Joint r x) ↔ Admits r x (low x) (floatBase x) := by
   constructor
   · rintro ⟨b,h⟩
-    have t := minimal_test h
-    obtain ⟨c,k⟩ := greatest _ _ h.epidemic.common h.fixed t.within
-    exact ⟨t.localOk,c,k.transfer t.reported⟩
+    exact (image_iff _ _ _ _).mp
+      ⟨_,rebuild_ok h.epidemic.common (minimal_test h),rfl,rfl⟩
   · exact fun k => ⟨_,maximal_model k⟩
 
 theorem process_iff (r : Reading) (x : Chart) (p : Process) :
     (∃ b, Joint r x b ∧ b.course.base = p) ↔
     Common p ∧ Test r x (low x) (floatBase x) (places p) (layers p) := by
-  constructor
-  · rintro ⟨b,h,rfl⟩
-    exact ⟨h.epidemic.common,minimal_test h⟩
-  · exact fun k => ⟨_,rebuild_ok k.1 k.2,rfl⟩
+  exact (Core.projection
+    (fun p => Common p ∧ Test r x (low x) (floatBase x) (places p) (layers p))
+    (Joint r x) (fun b => b.course.base)
+    (fun _ h => ⟨h.epidemic.common,minimal_test h⟩)
+    (fun _ h => ⟨_,rebuild_ok h.1 h.2,rfl⟩) p).symm
 
 theorem two_histories_iff (r : Reading) (x : Chart) (w : Positions) (y : Layers) :
     (∃ b, Joint r x b ∧ places b.course.base = w ∧ layers b.course.base = y) ↔
     Located w ∧ Phased y ∧ Link w y ∧ Test r x (low x) (floatBase x) w y := by
-  constructor
-  · rintro ⟨b,h,rfl,rfl⟩
-    exact ⟨positions_sound h.epidemic.common,layers_sound h.epidemic.common,aligned _,minimal_test h⟩
-  · intro k
-    obtain ⟨b,h,_,_,u,v⟩ := (joint_image_iff _ _ _ _ _ _).mpr k
-    exact ⟨b,h,u,v⟩
+  have h := Core.compose
+    (Core.restrict histories (fun z => Test r x (low x) (floatBase x) z.1 z.2))
+    (show ExactProjection _ (Joint r x) (fun b => b.course.base)
+      from fun p => (process_iff r x p).symm)
+  simpa only [Function.comp_apply,Prod.mk.injEq,and_assoc] using (h (w,y)).symm
 
 /-- 局部问题的实际答案也可保留。复核既有疫论模型时不得换掉其浮脉、胃位或恶寒。 -/
 theorem epidemic_iff (r : Reading) (x : Chart) (p : Epidemic.Course) :
@@ -647,22 +655,24 @@ theorem permit_iff (r : Reading) (x : Chart) (m : Measures) :
 
 theorem class_image (r : Reading) (x : Chart) (a : Diagnoses) :
     (∃ b, Joint r x b ∧ b.label = a) ↔ Admits r x a (floatBase x) := by
+  change Core.image (Joint r x) (Prod.fst ∘ fun b => (b.label,b.course.floatingPulse)) a ↔ _
+  rw [Core.image_eq (columns r x)]
   constructor
-  · rintro ⟨b,h,rfl⟩
-    have l := local_bounds h
-    exact reduce_admits ((image_iff _ _ _ _).mp ⟨b,h,rfl,rfl⟩) l.1 (fun _ => id)
-      (fun _ => id) l.2.1
-  · exact fun h => ⟨_,maximal_model h,rfl⟩
+  · rintro ⟨⟨a,f⟩,h,rfl⟩
+    have l := local_bounds (maximal_model h)
+    exact reduce_admits h l.1 (fun _ => id) (fun _ => id) l.2.1
+  · exact fun h => ⟨(a,_),h,rfl⟩
 
 theorem pulse_image (r : Reading) (x : Chart) (f : Times) :
     (∃ b, Joint r x b ∧ b.course.floatingPulse = f) ↔ Admits r x (low x) f := by
+  change Core.image (Joint r x) (Prod.snd ∘ fun b => (b.label,b.course.floatingPulse)) f ↔ _
+  rw [Core.image_eq (columns r x)]
   constructor
-  · rintro ⟨b,h,rfl⟩
-    have l := local_bounds h
+  · rintro ⟨⟨a,f⟩,h,rfl⟩
+    have l := local_bounds (maximal_model h)
     have k := class_bounds l.1
-    exact reduce_admits ((image_iff _ _ _ _).mp ⟨b,h,rfl,rfl⟩) k.1 l.2.1
-      (fun t => k.2.2.1 t .w) (fun _ => id)
-  · exact fun h => ⟨_,maximal_model h,rfl⟩
+    exact reduce_admits h k.1 l.2.1 (fun t => k.2.2.1 t .w) (fun _ => id)
+  · exact fun h => ⟨(_,f),h,rfl⟩
 
 /-- 相对于同一发作内的局部分类和脉候模型，三种完整恢复恰好由三种端点刻画。 -/
 theorem full_iff (live : Possible (Joint r x)) :
@@ -703,12 +713,42 @@ def localStages (r : Reading) (x : Chart) (d : Judgments) :=
 def lined (x : Chart) (d : Judgments) (p : Process) :=
   ∀ t q, x.align t q → (d t q ↔ view (layers p) t q)
 
-def restrictBy (s : Slots) (x : Chart) (d : Judgments) : Slots :=
+def atTime (p : Process) (t : Nat) : Option Defence.Query → Prop
+  | none => p.stomach t
+  | some q => view (layers p) t q
+
+/-- 各诊分别指定要排除的中焦、卫、气、营、血事件。保留原有的全部明否。 -/
+private def excludeEvents (s : Slots) (ban : Nat → Option Defence.Query → Prop) : Slots :=
   { s with
-    wei := fun t => s.wei t ∨ (x.align t .wei ∧ ¬d t .wei)
-    qi := fun t => s.qi t ∨ (x.align t .qi ∧ ¬d t .qi)
-    ying := fun t => s.ying t ∨ (x.align t .ying ∧ ¬d t .ying)
-    blood := fun t => s.blood t ∨ (x.align t .blood ∧ ¬d t .blood) }
+    middle := fun t => s.middle t ∨ ban t none
+    wei := fun t => s.wei t ∨ ban t (some .wei)
+    qi := fun t => s.qi t ∨ ban t (some .qi)
+    ying := fun t => s.ying t ∨ ban t (some .ying)
+    blood := fun t => s.blood t ∨ ban t (some .blood) }
+
+private theorem exclusion (s : Slots) (p : Process) (ban : Nat → Option Defence.Query → Prop) :
+    Avoids (excludeEvents s ban) (places p) (layers p) ↔
+    Avoids s (places p) (layers p) ∧ ∀ t q, ban t q → ¬atTime p t q := by
+  constructor
+  · intro h
+    refine ⟨⟨h.upper,fun i v w => h.middle i v (.inl w),h.lower,
+      fun i v w => h.wei i v (.inl w),fun i v w => h.qi i v (.inl w),
+      fun i v w => h.ying i v (.inl w),fun i v w => h.blood i v (.inl w)⟩,?_⟩
+    rintro t (_|(_|_|_|_)) k v
+    · exact h.middle t v (.inr k)
+    · exact h.wei t v (.inr k)
+    · exact h.qi t v (.inr k)
+    · exact h.ying t v (.inr k)
+    · exact h.blood t v (.inr k)
+  · rintro ⟨h,k⟩
+    exact ⟨h.upper,fun t v => Or.rec (h.middle t v) (fun b => k _ _ b v),h.lower,
+      fun t v => Or.rec (h.wei t v) (fun b => k _ _ b v),
+      fun t v => Or.rec (h.qi t v) (fun b => k _ _ b v),
+      fun t v => Or.rec (h.ying t v) (fun b => k _ _ b v),
+      fun t v => Or.rec (h.blood t v) (fun b => k _ _ b v)⟩
+
+def restrictBy (s : Slots) (x : Chart) (d : Judgments) : Slots :=
+  excludeEvents s fun t q => ∃ i, q = some i ∧ x.align t i ∧ ¬d t i
 
 def StageImage (r : Reading) (x : Chart) (d : Judgments) :=
   let n := restrictBy (skip r x) x d
@@ -734,25 +774,12 @@ theorem restriction :
     Avoids (restrictBy s x d) (places p) (layers p) ↔
       Avoids s (places p) (layers p) ∧
       (∀ t q, x.align t q → view (layers p) t q → d t q) := by
-  constructor
-  · intro k
-    refine ⟨⟨k.upper,k.middle,k.lower,fun t a v => k.wei t a (.inl v),
-      fun t a v => k.qi t a (.inl v),fun t a v => k.ying t a (.inl v),
-      fun t a v => k.blood t a (.inl v)⟩,?_⟩
-    intro t q a v
-    apply Classical.byContradiction
-    intro n
-    cases q with
-    | wei => exact k.wei t v (.inr ⟨a,n⟩)
-    | qi => exact k.qi t v (.inr ⟨a,n⟩)
-    | ying => exact k.ying t v (.inr ⟨a,n⟩)
-    | blood => exact k.blood t v (.inr ⟨a,n⟩)
-  · rintro ⟨k,g⟩
-    exact ⟨k.upper,k.middle,k.lower,
-      fun t v w => w.elim (k.wei t v) (fun m => m.2 (g t .wei m.1 v)),
-      fun t v w => w.elim (k.qi t v) (fun m => m.2 (g t .qi m.1 v)),
-      fun t v w => w.elim (k.ying t v) (fun m => m.2 (g t .ying m.1 v)),
-      fun t v w => w.elim (k.blood t v) (fun m => m.2 (g t .blood m.1 v))⟩
+  rw [restrictBy,exclusion]
+  refine and_congr Iff.rfl ⟨?_,?_⟩
+  · exact fun h t q e v => Classical.byContradiction fun n =>
+      h t (some q) ⟨q,rfl,e,n⟩ v
+  · rintro h t _ ⟨q,rfl,e,n⟩ v
+    exact n (h t q e v)
 
 theorem stage_image (r : Reading) (x : Chart) (d : Judgments) :
     (∃ b, Joint r x b ∧ b.stage = d) ↔ StageImage r x d := by
@@ -960,6 +987,35 @@ theorem clock_sample (e : Bool) (g : Nat) (v : TongueScope.Return) (i j : Nat)
   simp only [sample]
   split <;> split <;> omega
 
+/-- 最大史和另选胃位的稀疏史须满足相同的肯定记录。
+    在样例中，分层只须给初受卫、第二时点气营，胃位另查病名与复沉两路。 -/
+private theorem sample_meets (p : Process)
+    (onset : p.lung 0) (qi : (layers p).qi 2) (ying : p.sac 2)
+    (sites : ∀ t, a t .w → p.stomach t) (late : gapOK g ∧ f 4 → p.stomach 5) :
+    Meets (want (trial r n) (sample e g v) a f) (places p) (layers p) := by
+  refine ⟨fun _ h => False.elim h,?_,fun _ h => False.elim h,?_,?_,?_,?_⟩
+  · rintro t (b|w|⟨_,d|y⟩)
+    · exact False.elim b
+    · exact sites _ w
+    · exact False.elim ((location_sample e g v t).2.2.1 d)
+    · obtain ⟨rfl,z⟩ := (ret_sample _ _ _ _ _).mp y
+      exact late z
+  · rintro t (b|⟨q,_⟩)
+    · exact False.elim b
+    · have h : t = 0 := by simpa [sample] using q
+      exact ⟨h,h.symm ▸ onset⟩
+  · rintro t (b|⟨q,_⟩)
+    · exact False.elim b
+    · have h : t = 2 := by simpa [sample] using q
+      exact h.symm ▸ qi
+  · rintro t (b|⟨q,_⟩|⟨_,z⟩)
+    · exact False.elim b
+    · exact (show t = 2 by simpa [sample] using q).symm ▸ ying
+    · exact False.elim ((location_sample e g v t).2.2.2.1 r n z)
+  · rintro t (b|⟨q,_⟩)
+    · exact False.elim b
+    · simp [sample] at q
+
 theorem sample_iff (r : Bool) (n : Prop) (e : Bool) (g : Nat) (v : TongueScope.Return)
     (a : Diagnoses) (f : Times) :
     let x := sample e g v
@@ -994,7 +1050,8 @@ theorem sample_iff (r : Bool) (n : Prop) (e : Bool) (g : Nat) (v : TongueScope.R
     refine ⟨⟨clock_sample e g v,ordered,(class_sample _ _ _ _).2.1,on,
       fun t => (class_sample _ _ _ t).1,cls.1,cls.2.1,
       fun t k => False.elim ((location_sample e g v t).2.1 k),pul.1,pul.2,ds,?_,?_⟩,z.1,
-      ⟨fun _ h => False.elim h,?_,fun _ h => False.elim h,?_,?_,?_,?_⟩⟩
+      sample_meets (top l x) z.2.2.1 (.inl ⟨by decide,z.2.2.2.1⟩) z.2.2.2.2 ?_
+        (fun _ => z.2.1 5 (by decide) (by simp))⟩
     · intro t k q
       have a := location_sample e g v t
       have p := (a.1.mp k).2
@@ -1009,35 +1066,11 @@ theorem sample_iff (r : Bool) (n : Prop) (e : Bool) (g : Nat) (v : TongueScope.R
       rcases u.2.1.mp h.1 with m|⟨_,_,s,b⟩
       · omega
       · exact ok ⟨d,s,w,b,p⟩
-    · rintro t (m|w|⟨_,d|y⟩)
-      · exact False.elim m
-      · apply z.2.1 t (cls.2.2 _ w)
-        rintro ⟨h,rfl|rfl⟩
-        · exact (bar h).1 w
-        · exact (bar h).2 w
-      · exact False.elim ((location_sample e g v t).2.2.1 d)
-      · have h := ((ret_sample e g v f t).mp y).1
-        exact z.2.1 t (by omega) (by simp [h])
-    · rintro t (b|⟨q,_⟩)
-      · exact False.elim b
-      · have h : t = 0 := by simpa [sample] using q
-        subst t
-        exact ⟨rfl,z.2.2.1⟩
-    · rintro t (b|⟨q,_⟩)
-      · exact False.elim b
-      · have h : t = 2 := by simpa [sample] using q
-        subst t
-        exact .inl ⟨by decide,z.2.2.2.1⟩
-    · rintro t (b|⟨q,_⟩|⟨_,k⟩)
-      · exact False.elim b
-      · have h : t = 2 := by simpa [sample] using q
-        subst t
-        exact z.2.2.2.2
-      · exact False.elim ((location_sample e g v t).2.2.2.1 r n k)
-    · rintro t (b|⟨q,_⟩)
-      · exact False.elim b
-      · simp [sample] at q
-
+    · intro t w
+      apply z.2.1 t (cls.2.2 _ w)
+      rintro ⟨h,rfl|rfl⟩
+      · exact (bar h).1 w
+      · exact (bar h).2 w
 
 theorem label_floor (e : Bool) (g : Nat) (v : TongueScope.Return) :
     ClassOK (sample e g v) (low (sample e g v)) ∧
@@ -1073,62 +1106,6 @@ theorem sample_live (r : Bool) (n : Prop) (e : Bool) (g : Nat) (v : TongueScope.
     ⟨h.1,k.1,fun _ => ⟨fun d => (by decide : 1 ≠ 3) ((h.2 _).mp d),
       fun d => (by decide : 2 ≠ 3) ((h.2 _).mp d)⟩,fun j => k.2.1 j.2.1⟩
   exact ⟨b,z⟩
-
-/-- 即使固定整段病史和一套解释，分类、脉浮两列可以各自完全恢复，
-    也可能出现一个无法配对的局部答案。两列的外延都没有删去这个端点。 -/
-theorem marginal_not_joint (r : Bool) (n : Prop) (g : Nat) (v : TongueScope.Return) :
-    let x := sample false g v
-    let l := trial r n
-    (∀ a, ClassOK x a → ∃ b, Joint l x b ∧ b.label = a) ∧
-    (∀ f, PulseOK l x f → ∃ b, Joint l x b ∧ b.course.floatingPulse = f) ∧
-    ((∀ a f, ClassOK x a → PulseOK l x f →
-      ∃ b, Joint l x b ∧ b.label = a ∧ b.course.floatingPulse = f) ↔
-      ¬(gapOK g ∧ n ∧ TongueScope.ban r v)) := by
-  let x := sample false g v
-  have h := label_floor false g v
-  have k := pulse_floor r n false g v
-  refine ⟨?_,?_,?_⟩
-  · intro d ok
-    obtain ⟨b,z,u,_⟩ := (sample_iff r n false g v _ _).mpr
-      ⟨ok,k.1,fun b => False.elim (Bool.noConfusion b),fun j => k.2.1 j.2.1⟩
-    exact ⟨b,z,u⟩
-  · intro f ok
-    obtain ⟨b,z,_,u⟩ := (sample_iff r n false g v _ _).mpr
-      ⟨h.1,ok,fun b => False.elim (Bool.noConfusion b),
-        fun j => (by decide : 5 ≠ 3) ((h.2 5).mp j.2.2.1)⟩
-    exact ⟨b,z,u⟩
-  · constructor
-    · intro all bad
-      have d : high x 5 .w := ⟨fun v => Bool.noConfusion v,fun _ => by decide⟩
-      have p := all _ _ (class_bounds h.1).2.1
-        ⟨k.1.2,fun _ => id⟩
-      exact ((sample_iff r n false g v _ _).mp p).2.2.2 ⟨bad.1,k.2.2,d,bad.2⟩
-    · intro ok d f u z
-      exact (sample_iff r n false g v _ _).mpr
-        ⟨u,z,fun b => False.elim (Bool.noConfusion b),fun p => ok ⟨p.1,p.2.2.2⟩⟩
-
-theorem opposed_pairs (r : Bool) (v : Bool) :
-    let x := sample false 2 ⟨v,false⟩
-    let l := trial r True
-    (∃ b, Joint l x b ∧ b.label 5 .w ∧ ¬b.course.floatingPulse 4) ∧
-    (∃ b, Joint l x b ∧ ¬b.label 5 .w ∧ b.course.floatingPulse 4) ∧
-    ¬∃ b, Joint l x b ∧ b.label 5 .w ∧ b.course.floatingPulse 4 := by
-  have k := marginal_not_joint r True 2 ⟨v,false⟩
-  have u := label_floor false 2 ⟨v,false⟩
-  have d := pulse_floor r True false 2 ⟨v,false⟩
-  have incompatible : ¬∃ b, Joint (trial r True) (sample false 2 ⟨v,false⟩) b ∧
-      b.label 5 .w ∧ b.course.floatingPulse 4 := by
-    rintro ⟨b,h,w,f⟩
-    exact ((sample_iff r True false 2 ⟨v,false⟩ _ _).mp ⟨b,h,rfl,rfl⟩).2.2.2
-      ⟨.inl rfl,f,w,trivial,.inr rfl⟩
-  have c : high (sample false 2 ⟨v,false⟩) 5 .w :=
-    ⟨fun h => Bool.noConfusion h,fun _ => by decide⟩
-  obtain ⟨b,h,p⟩ := k.1 _ (class_bounds u.1).2.1
-  obtain ⟨m,j,q⟩ := k.2.1 _ ⟨d.1.2,fun _ => id⟩
-  rw [← p] at c
-  have f : m.course.floatingPulse 4 := q.symm ▸ d.2.2
-  exact ⟨⟨b,h,c,fun a => incompatible ⟨b,h,c,a⟩⟩,
-    ⟨m,j,fun a => incompatible ⟨m,j,a,f⟩,f⟩,incompatible⟩
 
 /-- 取得复诊的两项独立肯定时，以一般下法解释更下能给出非承气的同次实现。 -/
 theorem overlaid_live (r : Bool) (e : Bool) (g : Nat) (v : TongueScope.Return) :
@@ -1392,7 +1369,8 @@ theorem sparse_test
   refine ⟨old.1,rfl,
     ⟨fun _ _ => id,?_,fun _ _ => id,fun _ _ => id,fun _ _ => id,fun _ _ => id,
       fun _ h => False.elim h⟩,
-    ⟨fun _ h => False.elim h,?_,fun _ h => False.elim h,?_,?_,?_,?_⟩⟩
+    sample_meets p (.inl rfl) (.inl ⟨by decide,.inr rfl⟩) rfl sites
+      (fun y => .inr (.inr (.inl ⟨rfl,atFive (.inr y)⟩)))⟩
   · rintro t v (z|⟨_,q⟩)
     · exact z
     obtain ⟨y,z⟩ := (location_sample _ _ _ _).1.mp q
@@ -1403,28 +1381,6 @@ theorem sparse_test
     · rcases z with rfl|rfl
       · exact (bar y).1 w
       · exact (bar y).2 w
-  · rintro t (b|w|⟨_,d|y⟩)
-    · exact False.elim b
-    · exact sites _ w
-    · exact False.elim ((location_sample e g v t).2.2.1 d)
-    · obtain ⟨rfl,z⟩ := (ret_sample _ _ _ _ _).mp y
-      exact .inr (.inr (.inl ⟨rfl,atFive (.inr z)⟩))
-  · rintro t (b|⟨q,_⟩)
-    · exact False.elim b
-    · have h : t = 0 := by simpa [sample] using q
-      exact ⟨h,.inl h⟩
-  · rintro t (b|⟨q,_⟩)
-    · exact False.elim b
-    · have h : t = 2 := by simpa [sample] using q
-      exact .inl ⟨by omega,.inr h⟩
-  · rintro t (b|⟨q,_⟩|⟨_,z⟩)
-    · exact False.elim b
-    · exact (show t = 2 by simpa [sample] using q)
-    · exact False.elim ((location_sample e g v t).2.2.2.1 r n z)
-  · rintro t (b|⟨q,_⟩)
-    · exact False.elim b
-    · simp [sample] at q
-
 theorem last_fit (r : Bool) (n : Prop) (e : Bool) (g : Nat) (v : TongueScope.Return)
     (a : Diagnoses) (f : Times) (d : Region Bool) :
     (request (trial r n) (sample e g v) a f 5).Fits d ↔
@@ -1511,50 +1467,16 @@ def slot (s : Slots) (t : Nat) : Option Defence.Query → Prop
   | some .ying => s.ying t
   | some .blood => s.blood t
 
-def atTime (p : Process) (t : Nat) : Option Defence.Query → Prop
-  | none => p.stomach t
-  | some q => view (layers p) t q
-
 def withDenial (n : Slots) (t : Nat) (q : Option Defence.Query) : Slots :=
-  { n with
-    middle := fun i => n.middle i ∨ (t = i ∧ q = none)
-    wei := fun i => n.wei i ∨ (t = i ∧ q = some .wei)
-    qi := fun i => n.qi i ∨ (t = i ∧ q = some .qi)
-    ying := fun i => n.ying i ∨ (t = i ∧ q = some .ying)
-    blood := fun i => n.blood i ∨ (t = i ∧ q = some .blood) }
+  excludeEvents n fun i j => t = i ∧ q = j
 
 theorem denial_iff (p : Process) (n : Slots) (t : Nat) (q : Option Defence.Query) :
     Avoids (withDenial n t q) (places p) (layers p) ↔
       Avoids n (places p) (layers p) ∧ ¬atTime p t q := by
-  constructor
-  · intro h
-    refine ⟨⟨h.upper,fun i v w => h.middle i v (.inl w),h.lower,
-      fun i v w => h.wei i v (.inl w),fun i v w => h.qi i v (.inl w),
-      fun i v w => h.ying i v (.inl w),fun i v w => h.blood i v (.inl w)⟩,?_⟩
-    intro u
-    rcases q with _|(_|_|_|_)
-    · exact h.middle t u (.inr ⟨rfl,rfl⟩)
-    · exact h.wei t u (.inr ⟨rfl,rfl⟩)
-    · exact h.qi t u (.inr ⟨rfl,rfl⟩)
-    · exact h.ying t u (.inr ⟨rfl,rfl⟩)
-    · exact h.blood t u (.inr ⟨rfl,rfl⟩)
-  · rintro ⟨h,k⟩
-    refine ⟨h.upper,?_,h.lower,?_,?_,?_,?_⟩
-    · rintro i v (w|⟨rfl,rfl⟩)
-      · exact h.middle i v w
-      · exact k v
-    · rintro i v (w|⟨rfl,rfl⟩)
-      · exact h.wei i v w
-      · exact k v
-    · rintro i v (w|⟨rfl,rfl⟩)
-      · exact h.qi i v w
-      · exact k v
-    · rintro i v (w|⟨rfl,rfl⟩)
-      · exact h.ying i v w
-      · exact k v
-    · rintro i v (w|⟨rfl,rfl⟩)
-      · exact h.blood i v w
-      · exact k v
+  rw [withDenial,exclusion]
+  refine and_congr Iff.rfl ⟨fun h => h t q ⟨rfl,rfl⟩,?_⟩
+  rintro h _ _ ⟨rfl,rfl⟩
+  exact h
 
 def gap (x : Chart) (t : Nat) (q : Option Defence.Query) :=
   let u := withDenial x.absent t q
@@ -1599,26 +1521,24 @@ theorem full_course_iff {r : Reading} {x : Chart} (live : Possible (Joint r x)) 
     · exact d.qi t y
     · exact d.ying t y
     · exact d.blood t y
-  · rintro ⟨l,k⟩ p
-    constructor
-    · intro h
-      have u := (greatest _ _ h.1 h.2.1 h.2.2.1).2
-      have know (t : Nat) (q : Option Defence.Query)
-          (y : slot (want r x (low x) (floatBase x)) t q) : atTime p t q :=
-        Classical.byContradiction (fun z => k t q y ((gap_iff _ _ _).mpr ⟨p,h,z⟩))
-      have c := h.2.2.2
-      apply (process_iff _ _ _).mpr
-      exact ⟨h.1,((possible_iff _ _).mp live).1,h.2.1,
-        ⟨fun t m => l.upper t (m.imp (u.lung t) (u.sac t)),
-          fun t m => l.middle t (u.stomach t m),
-          fun t m => l.lower t (m.imp (u.damp t) (u.stasis t)),
-          fun t m => l.wei t (u.layer t .wei m),fun t m => l.qi t (u.layer t .qi m),
-          fun t m => l.ying t (u.layer t .ying m),fun t m => l.blood t (u.layer t .blood m)⟩,
-        ⟨c.upper,fun t => know t none,c.lower,fun t => know t (some .wei),
-          fun t => know t (some .qi),fun t => know t (some .ying),
-          fun t => know t (some .blood)⟩⟩
-    · rintro ⟨b,h,rfl⟩
-      exact prior_of_joint h
+  · rintro ⟨l,k⟩
+    refine Core.projection _ _ _ (fun _ => prior_of_joint) ?_
+    intro p h
+    have u := (greatest _ _ h.1 h.2.1 h.2.2.1).2
+    have know (t : Nat) (q : Option Defence.Query)
+        (y : slot (want r x (low x) (floatBase x)) t q) : atTime p t q :=
+      Classical.byContradiction (fun z => k t q y ((gap_iff _ _ _).mpr ⟨p,h,z⟩))
+    have c := h.2.2.2
+    apply (process_iff _ _ _).mpr
+    exact ⟨h.1,((possible_iff _ _).mp live).1,h.2.1,
+      ⟨fun t m => l.upper t (m.imp (u.lung t) (u.sac t)),
+        fun t m => l.middle t (u.stomach t m),
+        fun t m => l.lower t (m.imp (u.damp t) (u.stasis t)),
+        fun t m => l.wei t (u.layer t .wei m),fun t m => l.qi t (u.layer t .qi m),
+        fun t m => l.ying t (u.layer t .ying m),fun t m => l.blood t (u.layer t .blood m)⟩,
+      ⟨c.upper,fun t => know t none,c.lower,fun t => know t (some .wei),
+        fun t => know t (some .qi),fun t => know t (some .ying),
+        fun t => know t (some .blood)⟩⟩
 
 theorem conservative {r : Reading} {x : Chart} (live : Possible (Joint r x))
     (keep : Preserves r x) (claim : Process → Prop) :
@@ -1689,41 +1609,36 @@ theorem disclosed_full (r : Bool) (n : Prop) (e : Bool) (g : Nat)
   obtain ⟨b,u⟩ := sample_live r n e g v
   have h := (same_joint _ _ _ _ _ _).mpr u
   have a := minimal_test h
-  refine ⟨⟨b,h⟩,fun p => ⟨?_,?_⟩⟩
-  · rintro ⟨c,k,d,w⟩
-    apply (process_iff _ _ _).mpr
-    refine ⟨c,a.localOk,k,⟨d.upper,?_,d.lower,d.wei,d.qi,d.ying,?_⟩,
-      ⟨w.upper,?_,w.lower,?_,?_,?_,?_⟩⟩
-    · exact fun t m z => d.middle t m
-        (z.elim id (fun a => (location_sample e g v t).1.mp a.2))
-    · rintro t b (z|⟨q,_⟩)
-      · exact z
-      · simp [disclosed,sample] at q
-    · rintro t (z|z|⟨_,z|z⟩)
-      · exact w.middle t (.inl z)
-      · exact w.middle t (.inr z)
-      · exact False.elim ((location_sample e g v t).2.2.1 z)
-      · exact False.elim ((pulse_floor r n e g v).2.1
-          ((ret_sample e g v _ _).mp z).2.2)
-    · rintro t (z|⟨q,_⟩)
-      · exact w.wei t z
-      · have j : t = 0 := by simpa [disclosed,sample] using q
-        exact ⟨j,j.symm ▸ c.onset⟩
-    · rintro t (z|⟨q,_⟩)
-      · exact w.qi t z
-      · exact w.qi t (show t = 2 by simpa [disclosed,sample] using q)
-    · rintro t (z|⟨q,_⟩|⟨_,z⟩)
-      · exact w.ying t z
-      · exact w.ying t (show t = 2 by simpa [disclosed,sample] using q)
-      · exact False.elim ((location_sample e g v t).2.2.2.1 r n z)
-    · rintro t (z|⟨q,_⟩)
-      · exact w.blood t z
-      · simp [disclosed,sample] at q
-  · rintro ⟨m,j,rfl⟩
-    exact prior_of_joint j
-
-
-
+  refine ⟨⟨b,h⟩,Core.projection _ _ _ (fun _ => prior_of_joint) ?_⟩
+  rintro p ⟨c,k,d,w⟩
+  apply (process_iff _ _ _).mpr
+  refine ⟨c,a.localOk,k,⟨d.upper,?_,d.lower,d.wei,d.qi,d.ying,?_⟩,
+    ⟨w.upper,?_,w.lower,?_,?_,?_,?_⟩⟩
+  · exact fun t m z => d.middle t m
+      (z.elim id (fun a => (location_sample e g v t).1.mp a.2))
+  · rintro t b (z|⟨q,_⟩)
+    · exact z
+    · simp [disclosed,sample] at q
+  · rintro t (z|z|⟨_,z|z⟩)
+    · exact w.middle t (.inl z)
+    · exact w.middle t (.inr z)
+    · exact False.elim ((location_sample e g v t).2.2.1 z)
+    · exact False.elim ((pulse_floor r n e g v).2.1
+        ((ret_sample e g v _ _).mp z).2.2)
+  · rintro t (z|⟨q,_⟩)
+    · exact w.wei t z
+    · have j : t = 0 := by simpa [disclosed,sample] using q
+      exact ⟨j,j.symm ▸ c.onset⟩
+  · rintro t (z|⟨q,_⟩)
+    · exact w.qi t z
+    · exact w.qi t (show t = 2 by simpa [disclosed,sample] using q)
+  · rintro t (z|⟨q,_⟩|⟨_,z⟩)
+    · exact w.ying t z
+    · exact w.ying t (show t = 2 by simpa [disclosed,sample] using q)
+    · exact False.elim ((location_sample e g v t).2.2.2.1 r n z)
+  · rintro t (z|⟨q,_⟩)
+    · exact w.blood t z
+    · simp [disclosed,sample] at q
 
 /-- 旧疫论整模型可在联合域外，即使原有的胃位、脉候、恶寒、全部三焦史不动。
     删去时点2的肺事件，心包仍使上焦成立，气分来路却断了。 -/
@@ -1840,8 +1755,40 @@ theorem conditioned_full (r : Bool) (n s u : Prop) (g : Nat) (v : TongueScope.Re
     · exact fun y a f c p => (e _ _).mpr
         ⟨c,p,fun p => False.elim (Bool.noConfusion p),fun k => y.1 k.1,fun k => y.2 ⟨k.1,k.2.2.2⟩⟩
 
+/-- 即使固定整段病史和一套解释，分类、脉浮两列可以各自完全恢复，
+    也可能出现一个无法配对的局部答案。两列的外延都没有删去这个端点。 -/
+theorem marginal_not_joint (r : Bool) (n : Prop) (g : Nat) (v : TongueScope.Return) :
+    let x := sample false g v
+    let l := trial r n
+    (∀ a, ClassOK x a → ∃ b, Joint l x b ∧ b.label = a) ∧
+    (∀ f, PulseOK l x f → ∃ b, Joint l x b ∧ b.course.floatingPulse = f) ∧
+    ((∀ a f, ClassOK x a → PulseOK l x f →
+      ∃ b, Joint l x b ∧ b.label = a ∧ b.course.floatingPulse = f) ↔
+      ¬(gapOK g ∧ n ∧ TongueScope.ban r v)) := by
+  simpa [conditioned,AfterReading] using conditioned_full r n False False g v
 
-
+theorem opposed_pairs (r : Bool) (v : Bool) :
+    let x := sample false 2 ⟨v,false⟩
+    let l := trial r True
+    (∃ b, Joint l x b ∧ b.label 5 .w ∧ ¬b.course.floatingPulse 4) ∧
+    (∃ b, Joint l x b ∧ ¬b.label 5 .w ∧ b.course.floatingPulse 4) ∧
+    ¬∃ b, Joint l x b ∧ b.label 5 .w ∧ b.course.floatingPulse 4 := by
+  have k := marginal_not_joint r True 2 ⟨v,false⟩
+  have u := label_floor false 2 ⟨v,false⟩
+  have d := pulse_floor r True false 2 ⟨v,false⟩
+  have incompatible : ¬∃ b, Joint (trial r True) (sample false 2 ⟨v,false⟩) b ∧
+      b.label 5 .w ∧ b.course.floatingPulse 4 := by
+    rintro ⟨b,h,w,f⟩
+    exact ((sample_iff r True false 2 ⟨v,false⟩ _ _).mp ⟨b,h,rfl,rfl⟩).2.2.2
+      ⟨.inl rfl,f,w,trivial,.inr rfl⟩
+  have c : high (sample false 2 ⟨v,false⟩) 5 .w :=
+    ⟨fun h => Bool.noConfusion h,fun _ => by decide⟩
+  obtain ⟨b,h,p⟩ := k.1 _ (class_bounds u.1).2.1
+  obtain ⟨m,j,q⟩ := k.2.1 _ ⟨d.1.2,fun _ => id⟩
+  rw [← p] at c
+  have f : m.course.floatingPulse 4 := q.symm ▸ d.2.2
+  exact ⟨⟨b,h,c,fun a => incompatible ⟨b,h,c,a⟩⟩,
+    ⟨m,j,fun a => incompatible ⟨m,j,a,f⟩,f⟩,incompatible⟩
 
 /-! 《温热经纬》卷三所载外感篇第五章的大腹与老黄支。
     有地之黄、章中所辨实结及本次同法适用另予明证。十六难的按诊转用单独开关。 -/
@@ -2014,6 +1961,17 @@ theorem deep_rules (settle scope fast : Prop) (a : Diagnoses) (f : Times) (t : N
   · simp only [request,deepCase,u]
     by_cases e : t = 3 <;> simp [firstRule,variant,trial,TongueScope.three,sample,e]
 
+private theorem no_overlap {settle scope fast leaf motionRule : Prop} {z : World}
+    (k : Joint (variant settle scope fast) deepCase z)
+    (yes : leaf → ∃ i, z.permit 3 i) (no : motionRule → ∀ i, ¬z.permit 3 i) :
+    ¬((settle ∨ leaf) ∧ ((scope ∧ fast) ∨ motionRule)) := by
+  rintro ⟨pos,neg⟩
+  have m := deep_rules settle scope fast z.label z.course.floatingPulse 3
+  have y := pos.elim (fun u => (k.down 3).1.1 (m.1.mpr (.inl ⟨rfl,u⟩))) yes
+  obtain ⟨i,p⟩ := y
+  exact neg.elim (fun u => (k.down 3).2 (m.2.2.2.mpr ⟨rfl,u⟩) i p)
+    (fun u => no u i p)
+
 /-- 同一条六诊历史，保留复诊阳明温病和下后脉浮。时点 3 的肯定来源有两条，
     禁令也有两条。不改变余下所有时点的原许可集就可取得充分性。 -/
 theorem two_routes (settle scope fast leaf motionRule : Prop)
@@ -2023,12 +1981,7 @@ theorem two_routes (settle scope fast leaf motionRule : Prop)
       (leaf → ∃ i, z.permit 3 i) ∧ (motionRule → ∀ i, ¬z.permit 3 i)) ↔
     ¬((settle ∨ leaf) ∧ ((scope ∧ fast) ∨ motionRule)) := by
   constructor
-  · rintro ⟨z,k,_,_,_,_,yes,no⟩ ⟨pos,neg⟩
-    have m := deep_rules settle scope fast z.label z.course.floatingPulse 3
-    have y := pos.elim (fun u => (k.down 3).1.1 (m.1.mpr (.inl ⟨rfl,u⟩))) yes
-    obtain ⟨i,p⟩ := y
-    exact neg.elim (fun u => (k.down 3).2 (m.2.2.2.mpr ⟨rfl,u⟩) i p)
-      (fun u => no u i p)
+  · exact fun ⟨_,k,_,_,_,_,yes,no⟩ => no_overlap k yes no
   · intro ok
     let d : Measures := fun t i => if t = 3 then (if i then settle else leaf) else b.permit t i
     have fit (t : Nat) :
@@ -2076,11 +2029,7 @@ theorem cheng_boundary (settle scope fast sameSign sameBranch applies decision m
     simp [minus,movementBan,z]
   rw [← add,← sub]
   constructor
-  · rintro ⟨b,h,_,_,_,_,yes,no⟩ ⟨pos,neg⟩
-    have m := deep_rules settle scope fast b.label b.course.floatingPulse 3
-    obtain ⟨i,p⟩ := pos.elim (fun u => (h.down 3).1.1 (m.1.mpr (.inl ⟨rfl,u⟩))) yes
-    exact neg.elim (fun u => (h.down 3).2 (m.2.2.2.mpr ⟨rfl,u⟩) i p)
-      (fun u => no u i p)
+  · exact fun ⟨_,h,_,_,_,_,yes,no⟩ => no_overlap h yes no
   · intro ok
     obtain ⟨b,h,w,f⟩ := overlaid_live false true 2 ⟨false,false⟩
     have z := other_required h (.inl rfl) f w (.inr rfl)

@@ -105,9 +105,28 @@ def records():
             (s.split() for s in OBSERVED.strip().splitlines())]
 
 
+def case_readings(obs):
+    """三案按当诊分开。姜案的太阴与麻黄汤证明否另据曹评。"""
+    selected = {
+        "S4": (6, "脈雖浮數無力", "BNP"),
+        "S63": (97, "脈浮緊。身熱", "CTPR"),
+        "J4": (22, "脈不沉而浮", "AE"),
+    }
+    rows = [(key, (n, quote, code)) for key,n,quote,code in obs if key in selected]
+    if len(rows) != len(selected) or dict(rows) != selected:
+        raise ValueError("许氏两案或姜案的初诊脉语、判读有变")
+    for book,n,quote in (("S",6,"予曰雖麻黃證。而尺遲弱。"), ("S",6,"未可發汗。"),
+                         ("S",97,"此證亦有不可汗者。"), ("J",22,"本證似之。"),
+                         ("J",27,"實為太陰病"), ("J",27,"其不為麻黃湯證明矣。")):
+        if not any(quote in text for text in EVIDENCE.get(book,{}).get(n,())):
+            raise ValueError(("缺三案判词", book, n, quote))
+    return {flag: {key for key,(_,_,code) in rows if flag in code} for flag in "ABCP"}
+
+
 def summary():
     obs = records()
     assert len({(key[0],n) for key,n,_,_ in obs}) == len(obs)
+    cases = case_readings(obs)
     print("含浮的当次脉语段",Counter(k[0] for k,*_ in obs),"书面组",len({k for k,*_ in obs}))
     for f in ("A","B","C","N","T","NT",""):
         rows = [(k,n,w) for k,n,_,w in obs if all(x in w for x in f)]
@@ -116,10 +135,10 @@ def summary():
     # 与 Lean 的三案充要条件独立对照。逐项传播到三个见证，对禁令或明否检验。
     valid = []
     for b,c,d,e,p in product((0,1),repeat=5):
-        single = {2} | ({0} if b else set()) | ({1} if c else set())
-        permit = {2} | (single if d else set()) | ({0} if e else set())
-        syndrome = {0} | (single if p else set())
-        good = not (permit & {0,1}) and 2 not in syndrome
+        single = cases["A"] | (cases["B"] if b else set()) | (cases["C"] if c else set())
+        permit = (single & {"J4"}) | (single if d else set()) | (cases["B"] if e else set())
+        syndrome = {"S4"} | (single if p else set())
+        good = not (permit & cases["P"]) and "J4" not in syndrome
         assert good == (not e and not p and (not d or not (b or c)))
         if good:
             valid.append("".join(map(str,(b,c,d,e,p))))

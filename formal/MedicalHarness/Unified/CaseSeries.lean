@@ -3,6 +3,7 @@ import MedicalHarness.Studies.SH08C
 import MedicalHarness.Studies.SH08E
 import MedicalHarness.Studies.SH10
 import MedicalHarness.Studies.WB01B
+import MedicalHarness.Unified.Core
 
 /-! 同案复诊的两项记录。原文、编者按和人工判读见连续医案留出检验。
 书名和段号只标识证据。预测函数不接收出处、后诊或处置结果。 -/
@@ -174,15 +175,11 @@ theorem scores :
 theorem recovery_iff {I : Type} (seen : I → Bool → Prop) :
     (∃ f : I → Bool, ∀ i y, seen i y → f i = y) ↔
       ∀ i, ¬ (seen i true ∧ seen i false) := by
-  classical
-  constructor
-  · rintro ⟨f,h⟩ i ⟨a,b⟩
-    exact Bool.noConfusion ((h i _ a).symm.trans (h i _ b))
-  · intro h
-    refine ⟨fun i => decide (seen i true), ?_⟩
-    rintro i (_|_) a
-    · exact decide_eq_false (fun b => h i ⟨b,a⟩)
-    · exact decide_eq_true a
+  have criterion := Core.recover_iff (fun z : I × Bool => seen z.1 z.2) Prod.fst Prod.snd
+  simp only [Prod.forall] at criterion
+  rw [criterion, Core.unique_iff]
+  simp [Core.answers, Prod.exists, Bool.forall_bool]
+  grind
 
 /-- 即使允许看本书在该案内此前每一诊的两项记录，徐、杨两案
     首次留存的记录仍完全相同，下一诊相反。 -/
@@ -218,12 +215,13 @@ def conflicts : List Link := [
   (w 41 xx, w 44 mx), (w 105 xp, w 107 px), (w 153 pm, w 154 mp),
   (w 160 xx, w 163 mp)]
 
+private theorem pair (a : Bool) :
+    (if a == true then 0 else 1) + (if a == false then 0 else 1) = 1 := by
+  cases a <;> decide
+
 theorem observed_floor (p : Report → Bool) :
     5 ≤ mass (wrong (some ∘ p)) allLinks := by
   have h := sub_mass (show conflicts.Sublist allLinks by decide) (wrong (some ∘ p))
-  have pair (a : Bool) :
-      (if a == true then 0 else 1) + (if a == false then 0 else 1) = 1 := by
-    cases a <;> decide
   have hp : mass (wrong (some ∘ p)) conflicts = 5 := by
     simp only [mass, conflicts, List.map_cons, List.sum_cons, List.map_nil, List.sum_nil,
       wrong, Function.comp_apply, z, w, pp, pm, mp, px, mx, xx, xp]
@@ -240,24 +238,17 @@ def envelope (r : Report) : Sign := if mixed r then none else true
 /-- 必须全中时，相同输入不能按实际结局选择是否加宽。 -/
 theorem forced_broad (p : Guess) (hit : ∀ e ∈ allLinks, wrong p e = 0) :
     ∀ r, mixed r → p r = none := by
-  have both (r : Report) (a b : Link) (am : a ∈ allLinks) (bm : b ∈ allLinks)
-      (ra : a.1.2 = r) (rb : b.1.2 = r)
-      (ya : a.2.2.1 = some true) (yb : b.2.2.1 = some false) :
-      p r = none := by
-    have ha := hit a am
-    have hb := hit b bm
-    rw [wrong, ra, ya] at ha
-    rw [wrong, rb, yb] at hb
-    cases he : p r with
-    | none => rfl
-    | some v => cases v <;> simp [he] at ha hb
+  have both : ∀ r : Report, mixed r → ∀ b : Bool, ∃ e ∈ conflicts,
+      e.1.2 = r ∧ e.2.2.1 = some b := by
+    rintro ⟨_|(_|_),_|(_|_)⟩ <;> decide
   intro r hr
-  simp only [mixed, Bool.or_eq_true, beq_iff_eq] at hr
-  rcases hr with ((rfl|rfl)|rfl)|rfl
-  · exact both pm (z 16 pm,z 18 pm) (w 153 pm,w 154 mp) (by decide) (by decide) rfl rfl rfl rfl
-  · exact both xx (w 6 xx,w 9 px) (w 41 xx,w 44 mx) (by decide) (by decide) rfl rfl rfl rfl
-  · exact both xp (w 105 xp,w 107 px) (z 47 xp,z 49 mp) (by decide) (by decide) rfl rfl rfl rfl
-  · exact both px (z 115 px,z 117 px) (z 119 px,z 121 mx) (by decide) (by decide) rfl rfl rfl rfl
+  cases he : p r with
+  | none => rfl
+  | some v =>
+    obtain ⟨e,mem,input,out⟩ := both r hr (!v)
+    have h := hit e ((show conflicts.Sublist allLinks by decide).subset mem)
+    rw [wrong,input,out,he] at h
+    cases v <;> contradiction
 
 theorem width_floor (p : Guess) (hit : ∀ e ∈ allLinks, wrong p e = 0) :
     172 ≤ mass (width p) allLinks := by
@@ -316,9 +307,8 @@ theorem drop_cost (f : Rule) (s t : Bool) (xs : List Point) :
   · simp [miss, a]; omega
 
 theorem same_case (f : Rule) :
-    miss f (true,false) true + miss f (true,false) false = 1 := by
-  unfold miss
-  cases f (true,false) <;> decide
+    miss f (true,false) true + miss f (true,false) false = 1 :=
+  pair (f (true,false))
 
 def obstacles : List Link := [
   (z 16 pm, z 18 pm), (z 40 pp, z 42 px), (z 42 px, z 45 xx),

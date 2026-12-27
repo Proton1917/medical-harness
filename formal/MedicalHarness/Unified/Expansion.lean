@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Global.Correspondence
 import MedicalHarness.Global.Solver.Options
 import MedicalHarness.Studies.LS56
@@ -116,13 +117,13 @@ theorem conservative {F : M → Rules I X} (h : Preserves F J E)
     {Y : Type u} (q : M → Y) (y : Y) (p : M → Prop) :
     ((∃ s m, Fits (F s) J E m ∧ q s = y) ↔ ∃ s, q s = y) ∧
     ((∀ s m, Fits (F s) J E m → p s) ↔ ∀ s, p s) := by
-  refine ⟨⟨fun ⟨s,_,_,e⟩ => ⟨s,e⟩,?_⟩, ⟨?_,fun hp s _ _ => hp s⟩⟩
-  · rintro ⟨s,e⟩
-    obtain ⟨m,v⟩ := h s
-    exact ⟨s,m,v,e⟩
-  · intro hp s
-    obtain ⟨m,v⟩ := h s
-    exact hp s m v
+  let U := fun z : M × (Option X → Prop) => Fits (F z.1) J E z.2
+  have forget := Core.projection (fun _ => True) U Prod.fst (fun _ _ => trivial)
+    (fun s _ => by obtain ⟨m,v⟩ := h s; exact ⟨(s,m),v,rfl⟩)
+  constructor
+  · simpa only [Core.image,U,Prod.exists,Function.comp_apply,true_and] using
+      Iff.of_eq (congrFun (Core.image_eq forget q) y)
+  · simpa only [U,Prod.forall,true_implies] using (Core.forall_iff forget p).symm
 
 /-- 旧模型间同一新实参必须得到同值。跨模型允许的区分必须事先进入 X。 -/
 def pool (F : M → Rules I X) : Rules I X := fun i b a => ∃ s, F s i b a
@@ -188,29 +189,23 @@ def Maximal (T : Rules I X) (J : I → Prop) (E : X → Prop) :=
 theorem maximal_iff :
     Maximal T J E ↔ Feasible T J E ∧ ∀ i, ¬J i →
       ∃ l : List I, i ∈ l ∧ (∀ k ∈ l, add J i k) ∧ Derives T (· ∈ l) E none := by
+  unfold Maximal
+  rw [Core.maximal_iff (fun s => Feasible T s E) (fun _ _ sub => restrict sub)]
+  apply and_congr_right
+  intro v
+  refine forall_congr' fun i => imp_congr_right fun _ => ?_
+  change ¬Feasible T (add J i) E ↔ _
+  rw [extension_iff,Classical.not_not]
   constructor
-  · rintro ⟨v,h⟩
-    refine ⟨v,fun i n => ?_⟩
-    have d : Derives T (add J i) E none := Classical.byContradiction fun ok =>
-      n (h _ (fun _ => Or.inl) (extension_iff.mpr ok) i (.inr rfl))
+  · intro d
     obtain ⟨l,p,f⟩ := finite_support d
     refine ⟨l,?_,p,f⟩
     apply Classical.byContradiction
     intro absent
-    apply extension_iff.mp v
-    apply monotone _ f
-    intro k mem
-    exact (p k mem).elim id (fun e => (absent (e ▸ mem)).elim)
-  · rintro ⟨v,h⟩
-    refine ⟨v,fun K sub ok i ki => ?_⟩
-    apply Classical.byContradiction
-    intro n
-    obtain ⟨l,_,p,d⟩ := h i n
-    apply extension_iff.mp ok
-    apply monotone _ d
-    intro k mem
-    exact (p k mem).elim (sub k) (fun e => e.symm ▸ ki)
-
+    exact extension_iff.mp v (monotone (fun k mem =>
+      (p k mem).resolve_right (fun e => absent (e ▸ mem))) f)
+  · rintro ⟨_,_,p,d⟩
+    exact monotone p d
 
 /- 对任意大小的理论族，证明每个可行子族都能扩到极大子族。
 以下使用选择来挑可添项，不要求给学说编号。 -/
@@ -598,10 +593,9 @@ theorem recognition (s : Fin 5 → Prop) :
 theorem code_needed (code : Fin 6 → X) (read : X → Fin 5 → Fin 5)
     (ok : ∀ i o, read (code i) o = row i o) :
     ∀ i j, code i = code j → i = j := by
-  intro i j eq
-  apply (separating.1 i j).mp
-  intro o
-  rw [← ok,← ok,eq]
+  have same := (Core.recover_iff (fun _ => True) code row).mp
+    ⟨read,fun i _ => funext (ok i)⟩
+  exact fun i j e => (separating.1 i j).mp (congrFun (same i j trivial trivial e))
 
 def family := rules (graph row)
 
@@ -733,14 +727,10 @@ def Clear (k : Requests → X) (yes : Requests → Prop) :=
 
 theorem response_iff (k : Requests → X) (yes : Requests → Prop) :
     (∃ q, Response k yes q) ↔ Clear k yes := by
-  constructor
-  · rintro ⟨q,f⟩ p a u b h n eq
-    exact n ((f b h).mp (eq ▸ (f p a).mpr u))
-  · intro h
-    refine ⟨fun x => ∃ p, yes p ∧ advice p ∧ k p = x,fun b v =>
-      ⟨?_,fun u => ⟨b,v,u,rfl⟩⟩⟩
-    rintro ⟨p,a,u,e⟩
-    exact Classical.byContradiction fun n => h p a u b v n e
+  unfold Response
+  rw [Core.predicate]
+  unfold Clear
+  grind
 
 /-- 同脏的五条正面路径恰好是灵枢脏色肺、素问脏色肺、肺苦上逆、
 肝欲散、心欲耎。各路径均能遇到两处同一前件的禁令。 -/
@@ -825,25 +815,6 @@ theorem vary (free : InputsOnly D laws ops fixed)
     obtain ⟨p,k,y,n⟩ := old.2.2 o ho ((untouched same).mp trig)
     exact ⟨p,k,(untouched (members p k).1).mpr y,n ∘ (untouched (members p k).2).mp⟩
 
-/-- 该组扩展只在原前件具足时接入新判断。对应旧后件由原律保证。
-固定同一次受诊者以及完整表的共同取值。 -/
-theorem all_inputs (free : InputsOnly D laws ops fixed)
-    (old : Base laws ops fixed m) (full : ∀ a, D a → m a)
-    (consistent : Replay.consistent data) (given : ∀ a, data a → touches D a)
-    (body : Requests → List Int) (scope : ∀ p, ∀ a ∈ body p, D a)
-    (key : Requests → X) :
-    (∃ s q, Base laws ops fixed s ∧ (∀ a, data a → s a) ∧
-      Response key (fun p => contains s (body p)) q) ↔
-      Clear key (fun p => contains data (body p)) := by
-  constructor
-  · rintro ⟨s,q,_,inc,v⟩
-    exact (response_iff _ _).mp ⟨q,fun p h => v p (fun a m => inc a (h a m))⟩
-  · intro h
-    obtain ⟨q,v⟩ := (response_iff _ _).mpr h
-    refine ⟨_,q,vary free old full consistent,fun a u => (changed (given a u)).mpr u,?_⟩
-    intro p y
-    exact v p (fun a u => (changed (.inl (scope p a u))).mp (y a u))
-
 end Guards
 
 
@@ -886,31 +857,16 @@ theorem maximal_sides (k : A → Y) (sign keep : A → Prop) :
     (Possible k sign keep ∧
       ∀ more, (∀ i, keep i → more i) → Possible k sign more → ∀ i, more i → keep i) ↔
     Possible k sign keep ∧ FullSide k sign keep := by
-  constructor
-  · rintro ⟨⟨q,valid⟩,mx⟩
-    refine ⟨⟨q,valid⟩,fun i absent => ?_⟩
-    apply Classical.byContradiction
-    intro n
-    classical
-    let changed := fun y => if y = k i then sign i else q y
-    apply absent
-    apply mx (add keep i) (fun _ => Or.inl) _ i (.inr rfl)
-    refine ⟨changed, ?_⟩
-    rintro j (v|rfl)
-    · by_cases e : k j = k i
-      · have eq : sign i ↔ sign j :=
-          Classical.byContradiction fun bad => n ⟨j,v,e.symm,bad⟩
-        simpa only [changed,if_pos e] using eq
-      · simpa only [changed,if_neg e] using valid j v
-    · simp [changed]
-  · rintro ⟨p,v⟩
-    refine ⟨p,?_⟩
-    rintro more larger ⟨q,h⟩ i a
-    apply Classical.byContradiction
-    intro absent
-    obtain ⟨j,b,eq,diff⟩ := v i absent
-    apply diff
-    rw [← h i a,← h j (larger j b),eq]
+  unfold Possible FullSide
+  simp only [← eq_iff_iff,Core.recover_iff]
+  rw [Core.maximal_iff (fun s => Core.Determines s k sign)
+    (fun _ _ sub h i j a b => h i j (sub i a) (sub j b))]
+  apply propext
+  apply and_congr_right
+  intro ok
+  refine forall_congr' fun i => imp_congr_right fun _ => ?_
+  unfold Core.Determines at *
+  grind
 
 end Decisions
 
@@ -1218,6 +1174,22 @@ theorem with_closure {D data m fixed : State}
     intro p y
     exact v p (fun a u => (changed (.inl (scope p a u))).mp (y a u))
 
+variable {D data m fixed : State} {laws : Law Int → Prop} {ops : Choice → Prop}
+
+/-- 该组扩展只在原前件具足时接入新判断。对应旧后件由原律保证。
+固定同一次受诊者以及完整表的共同取值。 -/
+theorem all_inputs (free : InputsOnly D laws ops fixed)
+    (old : Base laws ops fixed m) (full : ∀ a, D a → m a)
+    (consistent : Replay.consistent data) (given : ∀ a, data a → touches D a)
+    (body : Requests → List Int) (scope : ∀ p, ∀ a ∈ body p, D a)
+    (key : Requests → X) :
+    (∃ s q, Base laws ops fixed s ∧ (∀ a, data a → s a) ∧
+      Response key (fun p => contains s (body p)) q) ↔
+      Clear key (fun p => contains data (body p)) := by
+  have h := with_closure (data := data) free old full data (fun _ => True)
+    given (fun _ => id) (fun _ _ => id) (fun _ _ => trivial) body scope key
+  simpa only [true_and,consistent] using h
+
 end Guards
 
 
@@ -1311,3 +1283,112 @@ theorem recognize_walk (keep : Place → Prop) :
 end Tastes
 end MedicalHarness.Unified.Expansion
 
+namespace MedicalHarness.Unified.Expansion.Tastes
+
+/-! 仅对齐“走”的受者，保留各篇原味。按五入，将味号读作其所入的脏位，
+    分别问《藏气法时论》的补味、泻味会落在哪一类。不从配位推断实际用药。 -/
+
+def sameRecipient (i j : Fin 5) := go false false i = go true true j
+
+def adjustment (supplement : Bool) := if supplement then row 4 else row 5
+
+/-- 酸、苦甘咸、辛。取值不改五味的原编号。 -/
+def tasteClass := five (0 : Fin 3) 1 1 2 1
+
+theorem three_classes :
+    (∀ i j, sameRecipient i j → tasteClass i = tasteClass j) ∧
+    Core.stable adjustment tasteClass ∧
+    (∀ c, ∃ i, tasteClass i = c) ∧
+    (∀ i, tasteClass (row 4 i) = 2 - tasteClass i) ∧
+    (∀ i, tasteClass (row 5 i) = tasteClass i) := by
+  unfold Core.stable sameRecipient
+  decide
+
+/-- 苦与咸走到同一受者的两种记录，迫使两味同类。
+    对它们同时取泻味，心取甘，肾取咸，所以甘也须同类。 -/
+theorem three_finest {Y : Type _} (k : Fin 5 → Y)
+    (same : ∀ i j, sameRecipient i j → k i = k j)
+    (act : Core.stable adjustment k) :
+    ∃ f : Fin 3 → Y, ∀ i, f (tasteClass i) = k i := by
+  have bitter : k 1 = k 4 := same 1 4 rfl
+  have sweet : k 2 = k 4 := act false 1 4 bitter
+  let f : Fin 3 → Y := fun c => if c = 0 then k 0 else if c = 2 then k 3 else k 4
+  refine ⟨f, fun i => ?_⟩
+  have cases5 : ∀ x : Fin 5, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 := by decide
+  rcases cases5 i with rfl | rfl | rfl | rfl | rfl
+  · rfl
+  · exact bitter.symm
+  · exact sweet.symm
+  · rfl
+  · rfl
+
+/-- 具体三类和同答关系沿补、泻生成的商，对所有输入作相同的区分。 -/
+theorem taste_quotient (i j : Fin 5) :
+    tasteClass i = tasteClass j ↔
+      Quot.mk (Core.along sameRecipient adjustment) i = Quot.mk _ j := by
+  obtain ⟨same,⟨move,hm⟩,lift⟩ := Core.stable_quotient (C := Fin 3) sameRecipient adjustment
+  constructor
+  · intro e
+    obtain ⟨f,h⟩ := three_finest (Quot.mk (Core.along sameRecipient adjustment)) same
+      (fun b x y eq => (hm b x).symm.trans ((congrArg (move b) eq).trans (hm b y)))
+    exact (h i).symm.trans ((congrArg f e).trans (h j))
+  · intro e
+    obtain ⟨f,h⟩ := lift tasteClass three_classes.1 three_classes.2.1
+    exact (h i).symm.trans ((congrArg f e).trans (h j))
+
+/-- 若还要求从同一分类继承脏病所禁、脏色宜味、所苦急食中的任一列，
+    对任意标签类型，原来能区分的酸、辛也都必须并入苦甘咸。 -/
+theorem extra_constant {Y : Type _} (k : Fin 5 → Y)
+    (same : ∀ i j, sameRecipient i j → k i = k j)
+    (act : Core.stable adjustment k)
+    (r : Fin 6) (roleSet : r = 1 ∨ r = 2 ∨ r = 3)
+    (next : ∀ i j, k i = k j → k (row r i) = k (row r j)) :
+    ∀ i j, k i = k j := by
+  have bitter : k 1 = k 4 := same 1 4 rfl
+  have sweet : k 2 = k 4 := act false 1 4 bitter
+  have together : k 0 = k 4 ∧ k 3 = k 4 := by
+    rcases roleSet with rfl | rfl | rfl
+    · have a : k 0 = k 4 := next 2 1 (sweet.trans bitter.symm)
+      exact ⟨a,(show k 3 = k 4 from next 0 1 (a.trans bitter.symm))⟩
+    · exact ⟨next 1 2 (bitter.trans sweet.symm), next 4 2 sweet.symm⟩
+    · exact ⟨(show k 0 = k 1 from next 1 2 (bitter.trans sweet.symm)).trans bitter,
+             (show k 3 = k 1 from next 4 2 sweet.symm).trans bitter⟩
+  have all : ∀ i, k i = k 4 := by
+    intro i
+    have cases5 : ∀ x : Fin 5, x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 := by decide
+    rcases cases5 i with rfl | rfl | rfl | rfl | rfl
+    · exact together.1
+    · exact bitter
+    · exact sweet
+    · exact together.2
+    · rfl
+  exact fun i j => (all i).trans (all j).symm
+
+/-- 试设同一人同次具备肾欲坚、肾病，急食苦须有许可，禁甘排除此许可。
+    仅开这三条原请求。两处禁味同据，不另计一次临床观察。 -/
+def renal (p : Requests) := p = (4,4) ∨ p = (1,4) ∨ p = (6,4)
+
+theorem renal_iff {Y : Type _} (k : Fin 5 → Y) :
+    (∃ q, Response (fun p => (p.2,k (flavor p))) renal q) ↔ k 1 ≠ k 2 := by
+  constructor
+  · intro answer e
+    exact (response_iff _ _).mp answer (4,4) (.inl rfl) (by unfold advice; decide)
+      (1,4) (.inr (.inl rfl)) (by unfold advice; decide)
+      (congrArg (fun y => ((4 : Fin 5),y)) e)
+  · intro ne
+    refine ⟨fun p => p.2 = k 1,?_⟩
+    rintro p (rfl|rfl|rfl)
+    · exact iff_of_true rfl (by unfold advice; decide)
+    · exact iff_of_false (Ne.symm ne) (by unfold advice; decide)
+    · exact iff_of_false (Ne.symm ne) (by unfold advice; decide)
+
+/-- 精确味名可同答；任何同时保留五走同标与补泻运算的分类都不够。 -/
+theorem renal_loss {Y : Type _} (k : Fin 5 → Y)
+    (same : ∀ i j, sameRecipient i j → k i = k j)
+    (act : Core.stable adjustment k) :
+    (∃ q, Response byOrgan renal q) ∧ ¬∃ q, Response (fun p => (p.2,k (flavor p))) renal q := by
+  obtain ⟨f,h⟩ := three_finest k same act
+  exact ⟨(renal_iff id).mpr (by decide), fun converted =>
+    (renal_iff k).mp converted ((h 1).symm.trans (h 2))⟩
+
+end MedicalHarness.Unified.Expansion.Tastes

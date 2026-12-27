@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Books.JG
 import MedicalHarness.Studies.X18
+import MedicalHarness.Unified.Core
 
 /-! 固定参数下的有标号转移。状态可以是整份病史，读数可以是联合回答。
     后续安排比较所有有限长度；另给无限分支的逐步延伸定理。 -/
@@ -104,10 +105,11 @@ theorem minimal (s : Setoid X) (code : X → C)
       (∀ q, ∃ c, f c = q) ∧
       ∀ g : {c // ∃ x, code x = c} → Quotient s,
         (∀ x, g ⟨code x,x,rfl⟩ = Quotient.mk s x) → g = f := by
+  obtain ⟨read,valid⟩ := (Core.on_image (fun _ => True) code (Quotient.mk s)).mpr
+    (fun x y _ _ e => Quotient.sound (fine x y e))
   let f : {c // ∃ x, code x = c} → Quotient s :=
-    fun c => Quotient.mk s (Classical.choose c.property)
-  have fac (x : X) : f ⟨code x,x,rfl⟩ = Quotient.mk s x :=
-    Quotient.sound (fine _ _ (Classical.choose_spec (show ∃ y, code y = code x from ⟨x,rfl⟩)))
+    fun c => read ⟨c.val,c.property.imp fun _ h => ⟨trivial,h⟩⟩
+  have fac (x : X) : f ⟨code x,x,rfl⟩ = Quotient.mk s x := valid x trivial
   refine ⟨f,fac,?_,?_⟩
   · intro q
     exact Quotient.inductionOn q fun x => ⟨_,fac x⟩
@@ -136,6 +138,37 @@ structure Bisim (M : System X A O) (N : System Y A O) (R : X → Y → Prop) : P
   same : ∀ ⦃x y⦄, R x y → view M x = view N y
   forth : Matches M N R
   back : Matches N M (fun y x => R x y)
+
+/-- 给定当前读数和适用菜单，实际可行的操作由两向逐步匹配保证。 -/
+theorem Bisim.ofMatches
+    (now : ∀ ⦃x y⦄, R x y → M.read x = N.read y ∧ M.menu x = N.menu y)
+    (forth : Matches M N R) (back : Matches N M (fun y x => R x y)) : Bisim M N R := by
+  refine ⟨fun x y h => Prod.ext (now h).1 (Prod.ext (now h).2 ?_),forth,back⟩
+  funext a
+  apply propext
+  exact ⟨fun ⟨_,p⟩ => (forth h p).imp fun _ k => k.1,
+    fun ⟨_,p⟩ => (back h p).imp fun _ k => k.1⟩
+
+/-- 状态投影保分支，恰须每个出发代表的后继像都等于局部允许的后继集。 -/
+theorem projection_iff (M : System X A O) (N : System Y A O) (π : X → Y)
+    (read : ∀ x, M.read x = N.read (π x)) (menu : ∀ x, M.menu x = N.menu (π x)) :
+    Bisim M N (fun x y => π x = y) ↔
+      ∀ x a, Global.ExactProjection (N.step (π x) a) (M.step x a) π := by
+  constructor
+  · intro b x a
+    apply Core.projection
+    · intro z p
+      obtain ⟨_,q,rfl⟩ := b.forth rfl p
+      exact q
+    · exact fun _ p => b.back rfl p
+  · intro one
+    apply Bisim.ofMatches
+    · rintro x _ rfl
+      exact ⟨read x,menu x⟩
+    · rintro x _ rfl a z p
+      exact ⟨π z,(one x a _).mpr ⟨z,p,rfl⟩,rfl⟩
+    · rintro _ x rfl a y p
+      exact (one x a y).mp p
 
 theorem Bisim.flip (b : Bisim M N R) : Bisim N M (fun y x => R x y) :=
   ⟨fun _ _ h => (b.same h).symm,b.back,b.forth⟩
@@ -223,23 +256,14 @@ def contract (M : System X A O) : System (Quotient (branching M)) A O where
 
 theorem contract_exact (M : System X A O) :
     Bisim M (contract M) (fun x q => Quotient.mk (branching M) x = q) := by
-  have back : Matches (contract M) M (fun q x => Quotient.mk (branching M) x = q) := by
-    rintro _ x rfl a _ ⟨u,v,e,p,rfl⟩
+  apply (projection_iff M (contract M) (Quotient.mk (branching M))
+    (fun _ => rfl) (fun _ => rfl)).mpr
+  intro x a q
+  constructor
+  · rintro ⟨u,v,e,p,rfl⟩
     obtain ⟨y,h,r⟩ := (greatest M).forth (Quotient.exact e) p
     exact ⟨y,h, (Quotient.sound (s := branching M) r).symm⟩
-  refine ⟨?_,?_,back⟩
-  · rintro x _ rfl
-    refine Prod.ext rfl (Prod.ext rfl ?_)
-    funext a
-    apply propext
-    constructor
-    · rintro ⟨y,h⟩
-      exact ⟨_,x,y,rfl,h,rfl⟩
-    · rintro ⟨q,h⟩
-      obtain ⟨y,p,_⟩ := back (x := Quotient.mk (branching M) x) (y := x) rfl h
-      exact ⟨y,p⟩
-  · rintro x _ rfl a y h
-    exact ⟨_,⟨x,y,rfl,h,rfl⟩,rfl⟩
+  · exact fun ⟨y,p,e⟩ => ⟨x,y,rfl,p,e⟩
 
 
 theorem endpoint_nil (M : System X A O) (x : X) (v : View A O) :
@@ -433,6 +457,34 @@ def walk (r : X → A → X → Prop) (x : X) : List A → X → Prop
   | [], y => x = y
   | a::u, y => ∃ z, r x a z ∧ walk r z u y
 
+/-- 逐步模拟只需一个方向。指定起点后，下一步须接着刚选出的代表继续。 -/
+theorem lift_walk {r : X → A → X → Prop} {s : Y → A → Y → Prop}
+    (follow : ∀ ⦃x y⦄, R x y → ∀ ⦃a z⦄, r x a z → ∃ w, s y a w ∧ R z w)
+    {x y z u} (start : R x y) (path : walk r x u z) :
+    ∃ w, walk s y u w ∧ R z w := by
+  induction u generalizing x y with
+  | nil => exact ⟨y,rfl,(show x = z from path) ▸ start⟩
+  | cons a u ih =>
+    obtain ⟨v,p,q⟩ := path
+    obtain ⟨t,b,h⟩ := follow start p
+    obtain ⟨w,k,e⟩ := ih h q
+    exact ⟨w,⟨t,b,k⟩,e⟩
+
+/-- 将同一投影的图和反向图分别用于逐步模拟，可恢复整列操作的后继像。 -/
+theorem walk_projection (r : X → A → X → Prop) (s : Y → A → Y → Prop) (π : X → Y)
+    (one : ∀ x a, Global.ExactProjection (s (π x) a) (r x a) π)
+    (x : X) (l : List A) : Global.ExactProjection (walk s (π x) l) (walk r x l) π := by
+  apply Core.projection
+  · intro z path
+    obtain ⟨_,p,e⟩ := lift_walk (s := s) (R := fun x y => π x = y)
+      (by rintro u _ rfl a v h; exact ⟨_,(one u a _).mpr ⟨v,h,rfl⟩,rfl⟩)
+      (show π x = π x from rfl) path
+    exact e.symm ▸ p
+  · intro y path
+    exact lift_walk (s := r) (R := fun y x => π x = y)
+      (by rintro _ u rfl a v h; exact (one u a v).mp h)
+      (show π x = π x from rfl) path
+
 theorem walk_append (r : X → A → X → Prop) (x : X) (u v : List A) (y : X) :
     walk r x (u ++ v) y ↔ ∃ z, walk r x u z ∧ walk r z v y := by
   induction u generalizing x with
@@ -504,17 +556,7 @@ theorem project_iff (s : Y → A × Nat → Y → Prop) (π : X → Y) :
     (∀ x a y, s (π x) a y ↔ ∃ z, coarse r x a z ∧ π z = y) ↔
     (∀ x l y, walk s (π x) l y ↔ ∃ z, walk (coarse r) x l z ∧ π z = y) := by
   constructor
-  · intro h x l y
-    induction l generalizing x with
-    | nil => simp [walk]
-    | cons a l ih =>
-      constructor
-      · rintro ⟨w,p,q⟩
-        obtain ⟨z,k,rfl⟩ := (h x a w).mp p
-        obtain ⟨u,t,e⟩ := (ih z).mp q
-        exact ⟨u,⟨z,k,t⟩,e⟩
-      · rintro ⟨u,⟨z,k,t⟩,rfl⟩
-        exact ⟨π z,(h x a _).mpr ⟨z,k,rfl⟩,(ih z).mpr ⟨u,t,rfl⟩⟩
+  · exact walk_projection (coarse r) s π
   · intro h x a y
     simpa [walk] using h x [a] y
 
@@ -524,21 +566,7 @@ theorem project_bisim (M : System X (A × Nat) O) (N : System Y (A × Nat) O)
     (one : ∀ x a y, N.step (π x) a y ↔ ∃ z, coarse r x a z ∧ π z = y) :
     Bisim M N (fun x y => π x = y) := by
   rw [← steps] at one
-  constructor
-  · rintro x _ rfl
-    refine Prod.ext (read x) (Prod.ext (menu x) ?_)
-    funext a
-    apply propext
-    constructor
-    · rintro ⟨z,h⟩
-      exact ⟨π z,(one _ _ _).mpr ⟨z,h,rfl⟩⟩
-    · rintro ⟨y,h⟩
-      obtain ⟨z,t,_⟩ := (one _ _ _).mp h
-      exact ⟨z,t⟩
-  · rintro x _ rfl a z p
-    exact ⟨π z,(one _ _ _).mpr ⟨z,p,rfl⟩,rfl⟩
-  · rintro _ x rfl a y p
-    exact (one _ _ _).mp p
+  exact (projection_iff M N π read menu).mpr one
 
 end Timed
 
@@ -795,17 +823,10 @@ theorem itinerary (r : X → Option A × Nat → X → Prop) (s : Y → A × Nat
     (π : X → Y) (one : ∀ x a y, s (π x) a y ↔ ∃ z, coarse r x a z ∧ π z = y)
     (x : X) (l : List ((A × Nat) × Y)) (y : Y) :
     walk (fun u a v => s u a.1 v ∧ v = a.2) (π x) l y ↔
-    ∃ z, walk (fun u a v => coarse r u a.1 v ∧ π v = a.2) x l z ∧ π z = y := by
-  induction l generalizing x with
-  | nil => simp [walk]
-  | cons a l ih =>
-    constructor
-    · rintro ⟨u,⟨p,e⟩,q⟩
-      obtain ⟨z,h,rfl⟩ := (one _ _ _).mp p
-      obtain ⟨v,t,k⟩ := (ih z).mp q
-      exact ⟨v,⟨z,⟨h,e⟩,t⟩,k⟩
-    · rintro ⟨v,⟨z,⟨h,e⟩,t⟩,k⟩
-      exact ⟨π z,⟨(one _ _ _).mpr ⟨z,h,rfl⟩,e⟩,(ih z).mpr ⟨v,t,k⟩⟩
+    ∃ z, walk (fun u a v => coarse r u a.1 v ∧ π v = a.2) x l z ∧ π z = y :=
+  walk_projection (fun u a v => coarse r u a.1 v ∧ π v = a.2)
+    (fun u a v => s u a.1 v ∧ v = a.2) π
+    (fun u a => Core.restrict (one u a.1) (· = a.2)) x l y
 
 open MedicalHarness.Global
 

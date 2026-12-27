@@ -501,7 +501,8 @@ def malaria(g,programs,slots):
     p,sep,con,strict = programs
     need = [30958,30959,slots[30960,"疟中气行"]]
     require(con["laws"][3919][:2]==[[6123],6124] and con["atoms"][6124][3:5]==["间日发","道远气深行迟"]
-            and con["laws"][22004][1]==31314 and con["atoms"][31314][2:4]==["卫气","行迟"],
+            and con["laws"][22004][1]==31314 and con["atoms"][31314][2:4]==["卫气","行迟"]
+            and con["laws"][22010][0]==[6082,31324] and con["atoms"][31324]==["observed","卫气行迟"],
             "疟中气行与卫气位置改变")
     def extend(program,parts):
         extra = [[[6124],a,"bridge",{"trial/malaria."+str(i):4}] for i,a in enumerate(parts)]
@@ -509,8 +510,10 @@ def malaria(g,programs,slots):
     seed = {6123,30935}
     alt = extend(con,need)
     stale = extend(p,[30958,30959,30960])
-    require(stale.status(seed,34193)=="必然" and alt.status(seed,34193)=="两可" and
-            alt.status(seed,31324)=="两可", "气行误传到步态或卫气")
+    require(stale.status(seed,34193)=="必然", "旧表行迟未接到表强")
+    # 《大惑论》推得的卫气行迟与后句所需的独立观察分列，两处都不能借疟中气行补足。
+    for q in (slots[30960,"病人行走"],34193,31314,31324):
+        require(alt.status(seed,q)=="两可", ("气行误传到步态、表强或卫气",q))
     for j in (21805,21806):
         q = con["laws"][j][1]
         require(alt.status(seed,q)=="必然" and all(alt.status(seed,q,k)=="两可" for k in

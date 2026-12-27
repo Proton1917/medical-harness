@@ -117,16 +117,8 @@ theorem simultaneous_iff {B D : Type} (left : A → B) (right : A → D) :
 theorem visible_iff {X B D : Type} (target : X → D) (get : X → I → B) (use : I → Prop) :
     (∀ x y, (∀ i, use i → get x i = get y i) → target x = target y) ↔
     ∀ x y, target x ≠ target y → ∃ i, use i ∧ get x i ≠ get y i := by
-  constructor
-  · intro h x y ne
-    apply Classical.byContradiction
-    intro bad
-    exact ne (h x y fun i m => Classical.byContradiction fun no => bad ⟨i,m,no⟩)
-  · intro h x y same
-    apply Classical.byContradiction
-    intro ne
-    obtain ⟨i,a,b⟩ := h x y ne
-    exact b (same i a)
+  simpa [Core.Determines,funext_iff,Subtype.forall] using
+    Core.separates (fun _ => True) (fun _ => ()) target (fun i x => get x i) use
 
 /-- 撤掉一个坐标恰会破坏全部区分，当且仅当存在只能靠该项分开的记录对。 -/
 theorem indispensable {X B D : Type} (target : X → D) (get : X → I → B) (use : I → Prop)
@@ -136,20 +128,11 @@ theorem indispensable {X B D : Type} (target : X → D) (get : X → I → B) (u
         ∀ i, use i → i ≠ j → get x i = get y i := by
   constructor
   · intro h
-    apply Classical.byContradiction
-    intro bad
-    apply h
-    intro x y k
-    apply Classical.byContradiction
-    intro ne
-    refine bad ⟨x,y,ne,?_,fun i a n => k i ⟨a,n⟩⟩
-    intro same
-    apply ne
-    apply fine
-    intro i p
-    by_cases q : i = j
-    · subst i; exact same
-    · exact k i ⟨p,q⟩
+    simp only [Classical.not_forall] at h
+    obtain ⟨x,y,same,ne⟩ := h
+    obtain ⟨i,a,diff⟩ := (visible_iff target get use).mp fine x y ne
+    have eq : i = j := Classical.byContradiction fun n => diff (same i ⟨a,n⟩)
+    exact ⟨x,y,ne,eq ▸ diff,fun k b n => same k ⟨b,n⟩⟩
   · rintro ⟨x,y,n,_,k⟩ h
     exact n (h x y fun i a => k i a.1 a.2)
 

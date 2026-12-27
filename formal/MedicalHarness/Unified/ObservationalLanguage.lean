@@ -1,4 +1,5 @@
 import MedicalHarness.Unified.Language
+import MedicalHarness.Unified.Irredundance
 import MedicalHarness.Unified.Trajectories
 import MedicalHarness.Studies.SH08B
 
@@ -77,6 +78,26 @@ theorem primitive (e : equivalent M Γ x r y t) (q : Query P A Γ) (b : Basic q)
     congrArg Prod.fst ((greatest (process M)).same e)
   exact Iff.of_eq (congrFun (eq_of_heq (Sigma.mk.inj h).2) ⟨q,b⟩)
 
+/- 对象绑定与后继选择都必须匹配同一分支，随后才能传递存在与全称。 -/
+private theorem quantify {I : Type} {p q f g : I → Prop} {R T : I → I → Prop}
+    (forth : ∀ i, p i → ∃ j, q j ∧ R i j)
+    (back : ∀ j, q j → ∃ i, p i ∧ T j i)
+    (flip : ∀ i j, T j i → R i j) (same : ∀ i j, R i j → (f i ↔ g j)) :
+    ((∃ i, p i ∧ f i) ↔ ∃ j, q j ∧ g j) ∧ ((∀ i, p i → f i) ↔ ∀ j, q j → g j) := by
+  refine ⟨⟨?_,?_⟩,⟨?_,?_⟩⟩
+  · rintro ⟨i,h,k⟩
+    obtain ⟨j,a,b⟩ := forth i h
+    exact ⟨j,a,(same i j b).mp k⟩
+  · rintro ⟨j,h,k⟩
+    obtain ⟨i,a,b⟩ := back j h
+    exact ⟨i,a,(same i j (flip i j b)).mpr k⟩
+  · intro h j k
+    obtain ⟨i,a,b⟩ := back j k
+    exact (same i j (flip i j b)).mp (h i a)
+  · intro h i k
+    obtain ⟨j,a,b⟩ := forth i k
+    exact (same i j b).mpr (h j a)
+
 theorem sound (e : equivalent M Γ x r y t) : finite M Γ x r y t := by
   intro p
   induction p generalizing x y with
@@ -89,37 +110,17 @@ theorem sound (e : equivalent M Γ x r y t) : finite M Γ x r y t := by
   | disj _ _ i j => exact or_congr (i e) (j e)
   | implies _ _ i j => exact imp_congr (i e) (j e)
   | someOf s _ ih =>
-    constructor
-    · rintro ⟨v,h,b⟩
-      obtain ⟨w,k,g⟩ := (continueBranches M).bind e s v h
-      exact ⟨w,k,(ih g).mp b⟩
-    · rintro ⟨w,h,b⟩
-      obtain ⟨v,k,g⟩ := (continueBranches M).bind (reverse e) s w h
-      exact ⟨v,k,(ih g).mp b⟩
+    exact (quantify ((continueBranches M).bind e s) ((continueBranches M).bind (reverse e) s)
+      (fun _ _ h => reverse h) (fun _ _ h => ih h)).1
   | all s _ ih =>
-    constructor
-    · intro a w h
-      obtain ⟨v,k,g⟩ := (continueBranches M).bind (reverse e) s w h
-      exact (ih g).mpr (a v k)
-    · intro a v h
-      obtain ⟨w,k,g⟩ := (continueBranches M).bind e s v h
-      exact (ih g).mpr (a w k)
+    exact (quantify ((continueBranches M).bind e s) ((continueBranches M).bind (reverse e) s)
+      (fun _ _ h => reverse h) (fun _ _ h => ih h)).2
   | may a _ ih =>
-    constructor
-    · rintro ⟨v,h,b⟩
-      obtain ⟨w,k,g⟩ := (continueBranches M).step e a v h
-      exact ⟨w,k,(ih g).mp b⟩
-    · rintro ⟨w,h,b⟩
-      obtain ⟨v,k,g⟩ := (continueBranches M).step (reverse e) a w h
-      exact ⟨v,k,(ih g).mp b⟩
+    exact (quantify ((continueBranches M).step e a) ((continueBranches M).step (reverse e) a)
+      (fun _ _ h => reverse h) (fun _ _ h => ih h)).1
   | must a _ ih =>
-    constructor
-    · intro p w h
-      obtain ⟨v,k,g⟩ := (continueBranches M).step (reverse e) a w h
-      exact (ih g).mpr (p v k)
-    · intro p v h
-      obtain ⟨w,k,g⟩ := (continueBranches M).step e a v h
-      exact (ih g).mpr (p w k)
+    exact (quantify ((continueBranches M).step e a) ((continueBranches M).step (reverse e) a)
+      (fun _ _ h => reverse h) (fun _ _ h => ih h)).2
 
 def paired (R : Link D D X X) (i j : Point X D) :=
   ∃ Γ x r y t, i = ⟨Γ,x,r⟩ ∧ j = ⟨Γ,y,t⟩ ∧ R Γ x r y t
@@ -142,24 +143,15 @@ theorem bisimulation {R : Link D D X X}
       obtain ⟨u,m,rfl⟩ := p
       obtain ⟨v,k,b⟩ := h.step g a u m
       exact ⟨_,⟨v,k,rfl⟩,Γ,u,r,v,t,rfl,rfl,b⟩
-  refine ⟨?_,f,?_⟩
+  refine Bisim.ofMatches ?_ f ?_
   · rintro i j ⟨Γ,x,r,y,t,rfl,rfl,g⟩
-    refine Prod.ext ?_ (Prod.ext ?_ ?_)
+    constructor
     · exact congrArg (fun f => (⟨Γ,f⟩ : Reading P A))
         (funext fun q => propext (pres g q.val))
     · funext a
       cases a with
       | inl => rfl
       | inr a => exact propext (pres g (.listed a))
-    · funext a
-      apply propext
-      have lift (i j : Point X D) (r : paired R i j) :
-          (∃ z, (process M).step i a z) → ∃ z, (process M).step j a z := by
-        rintro ⟨z,k⟩
-        obtain ⟨w,p,_⟩ := f r k
-        exact ⟨w,p⟩
-      have p : paired R ⟨Γ,x,r⟩ ⟨Γ,y,t⟩ := ⟨Γ,x,r,y,t,rfl,rfl,g⟩
-      exact ⟨lift _ _ p,lift _ _ (sym p)⟩
   · intro i j p a z k
     obtain ⟨w,b,q⟩ := f (sym p) k
     exact ⟨w,b,sym q⟩
@@ -230,21 +222,11 @@ theorem invariant (e : equivalent M Γ x r y t) : together W M Γ x r y t := by
   | neg _ ih => exact not_congr (ih e)
   | meet _ _ ih => exact forall_congr' (fun i => ih i e)
   | bind s _ ih =>
-    constructor
-    · rintro ⟨v,h,b⟩
-      obtain ⟨w,k,g⟩ := (continueBranches M).bind e s v h
-      exact ⟨w,k,(ih g).mp b⟩
-    · rintro ⟨w,h,b⟩
-      obtain ⟨v,k,g⟩ := (continueBranches M).bind (reverse e) s w h
-      exact ⟨v,k,(ih g).mp b⟩
+    exact (quantify ((continueBranches M).bind e s) ((continueBranches M).bind (reverse e) s)
+      (fun _ _ h => reverse h) (fun _ _ h => ih h)).1
   | move a _ ih =>
-    constructor
-    · rintro ⟨v,h,b⟩
-      obtain ⟨w,k,g⟩ := (continueBranches M).step e a v h
-      exact ⟨w,k,(ih g).mp b⟩
-    · rintro ⟨w,h,b⟩
-      obtain ⟨v,k,g⟩ := (continueBranches M).step (reverse e) a w h
-      exact ⟨v,k,(ih g).mp b⟩
+    exact (quantify ((continueBranches M).step e a) ((continueBranches M).step (reverse e) a)
+      (fun _ _ h => reverse h) (fun _ _ h => ih h)).1
 
 theorem separates (n : ¬together W M Γ x r y t) :
     ∃ q : Wide W P A Γ, answer M x r q ∧ ¬answer M y t q := by
@@ -262,9 +244,7 @@ theorem realizeTogether {I : Type} (w : W I) (z : I → X) (u : I → Tuple D Γ
   intro no
   have apart (i) := separates (M := M) (W := W) (Γ := Γ) (x := x) (r := r)
     (y := z i) (t := u i) (fun e => no ⟨i,e⟩)
-  let q := fun i => Classical.choose (apart i)
-  have diff (i) : answer M x r (q i) ∧ ¬answer M (z i) (u i) (q i) :=
-    Classical.choose_spec (apart i)
+  obtain ⟨q,diff⟩ := (Core.fixed _).mpr apart
   obtain ⟨i,g⟩ := h (.meet w q) (fun i => (diff i).1)
   exact (diff i).2 (g i)
 
@@ -308,16 +288,15 @@ theorem characteristic (M : Model P A X D) (x : X) (r : Tuple D Γ) :
   let I := {i : X × Tuple D Γ // ¬equivalent M Γ x r i.1 i.2}
   have sep (i : I) := separates (W := unlimited) (M := M) (x := x) (r := r)
     (y := i.val.1) (t := i.val.2) (by rw [unrestricted]; exact i.property)
-  let q (i : I) := Classical.choose (sep i)
-  have yes (i : I) : answer M x r (q i) := (Classical.choose_spec (sep i)).1
+  obtain ⟨q,diff⟩ := (Core.fixed _).mpr sep
   refine ⟨.meet trivial q,fun y t => ⟨?_,?_⟩⟩
   · intro h
     apply Classical.byContradiction
     intro n
     let i : I := ⟨(y,t),n⟩
-    exact (Classical.choose_spec (sep i)).2 (h i)
+    exact (diff i).2 (h i)
   · intro e
-    exact fun i => (invariant e (q i)).mp (yes i)
+    exact fun i => (invariant e (q i)).mp (diff i).1
 
 theorem definable_iff (M : Model P A X D) (goal : X → Tuple D Γ → Prop) :
     (∃ q : Wide unlimited P A Γ, ∀ x r, answer M x r q ↔ goal x r) ↔
@@ -327,10 +306,7 @@ theorem definable_iff (M : Model P A X D) (goal : X → Tuple D Γ → Prop) :
     exact (h x r).symm.trans ((invariant e q).trans (h y t))
   · intro h
     let I := {i : X × Tuple D Γ // ¬goal i.1 i.2}
-    let pick (i : I) := characteristic M i.val.1 i.val.2
-    let q (i : I) := Classical.choose (pick i)
-    have spec (i : I) (x r) : answer M x r (q i) ↔ equivalent M Γ i.val.1 i.val.2 x r :=
-      Classical.choose_spec (pick i) x r
+    obtain ⟨q,spec⟩ := (Core.fixed _).mpr (fun i : I => characteristic M i.val.1 i.val.2)
     refine ⟨.meet trivial (fun i => .neg (q i)),fun x r => ⟨?_,?_⟩⟩
     · intro a
       apply Classical.byContradiction
@@ -777,14 +753,11 @@ theorem Sample.gap {a b : Event} (h : Sample N v) (ha : a ∈ N) (hb : b ∈ N) 
   · rw [unrestricted,← finite_branch]
     exact (h.anonymous ha hb).transfer (Γ := []) ()
   · intro j
-    let m := least (· ∈ N) (· = v) (record N v b)
-    have p : joint (· ∈ N) (· = v) allEvents (record N v b) (value m) :=
-      ⟨m,consistent _ _ _,fun _ _ _ _ => rfl⟩
-    rw [← j] at p
-    obtain ⟨u,fit,same⟩ := p
-    have forward : u.water a v ∧ u.drink a v ∧ u.indicated a v := pos u fit
-    have w := congrArg Prod.fst (same a v rfl rfl)
-    exact neg ((forward_iff _ _ _ a v).mpr (show m.water a v from Eq.mp w forward.1))
+    have members (i) : i ∈ record N v a ↔ i ∈ record N v b := by
+      simpa only [List.append_nil] using
+        (recorded N v ha [] i).trans (recorded N v hb [] i).symm
+    have e := named_iff.mpr (joint_iff_profile.mp ⟨members,j⟩)
+    exact neg ((sound (e [occurrence,occurrence] (a,v,())) earlier).mp pos)
 
 /-- 补问直接复查两个事件的原始先后记录，不询问水停等判断。 -/
 def before (N : List Event) (v a i : Event) :=
@@ -805,36 +778,41 @@ theorem Sample.before_iff (h : Sample N v) {a : Event} (ha : a ∈ N) (i : Event
 def sufficient (N : List Event) (v : Event) (L : List Event) :=
   ∀ a ∈ N, ∀ b ∈ N, (∀ i ∈ L, before N v a i ↔ before N v b i) → a = b
 
+/- 已知一项联合读数 W 时，只需在同一读数内区分呕前的候选事件。
+   由 before_iff，异答对的差异坐标恰为这两项本身。 -/
+private theorem Sample.omissions (h : Sample N v) (W : Event → Prop) (L : List Event) :
+    (∀ a b, a ∈ N → b ∈ N → (W a ↔ W b) →
+      (∀ i ∈ L, before N v a i ↔ before N v b i) → a = b) ↔
+    ∀ a ∈ N, a ∉ L → ∀ b ∈ N, b ∉ L → (W a ↔ W b) → a = b := by
+  have test := Core.separates (· ∈ N) W id (fun i a => before N v a i) (· ∈ L)
+  simp only [Core.Determines,Prod.mk.injEq,and_imp,funext_iff,Subtype.forall,
+    eq_iff_iff,id_eq,ne_eq] at test
+  rw [test]
+  constructor
+  · intro find a ha na b hb nb same
+    apply Classical.byContradiction
+    intro ne
+    obtain ⟨i,hi,diff⟩ := find a b ha hb same ne
+    rw [h.before_iff ha,h.before_iff hb] at diff
+    exact diff ⟨fun e => False.elim (na (e ▸ hi)),fun e => False.elim (nb (e ▸ hi))⟩
+  · intro ok a b ha hb same ne
+    by_cases pa : a ∈ L
+    · exact ⟨a,pa,by simp [h.before_iff ha,h.before_iff hb,ne]⟩
+    by_cases pb : b ∈ L
+    · exact ⟨b,pb,by simp [h.before_iff ha,h.before_iff hb,Ne.symm ne]⟩
+    exact (ne (ok a ha pa b hb pb same)).elim
+
 theorem Sample.sufficient_iff (h : Sample N v) (L : List Event) :
     sufficient N v L ↔ ∀ a ∈ N, a ∉ L → ∀ b ∈ N, b ∉ L → a = b := by
-  constructor
-  · intro s a ha na b hb nb
-    apply s a ha b hb
-    intro i hi
-    rw [h.before_iff ha,h.before_iff hb]
-    exact ⟨fun e => False.elim (na (e ▸ hi)),fun e => False.elim (nb (e ▸ hi))⟩
-  · intro s a ha b hb e
-    by_cases pa : a ∈ L
-    · exact (h.before_iff hb a).mp ((e a pa).mp ((h.before_iff ha a).mpr rfl))
-    by_cases pb : b ∈ L
-    · exact ((h.before_iff ha b).mp ((e b pb).mpr ((h.before_iff hb b).mpr rfl))).symm
-    exact s a ha pa b hb pb
+  have test := h.omissions (fun _ => True) L
+  simp only [iff_self,true_implies] at test
+  rw [← test]
+  exact ⟨fun f a b ha hb => f a ha b hb,fun f a ha b hb => f a b ha hb⟩
 
 theorem count_cover {I : Type} [DecidableEq I] {s t : List I} (d : s.Nodup)
-    (f : ∀ x ∈ s, x ∈ t) : s.length ≤ t.length := by
-  induction s generalizing t with
-  | nil => exact Nat.zero_le _
-  | cons a s ih =>
-    obtain ⟨n,m⟩ := List.nodup_cons.mp d
-    have k := ih (t := t.erase a) m (by
-      intro i hi
-      have r : i ≠ a := fun e => n (e ▸ hi)
-      exact (List.mem_erase_of_ne r).mpr (f i (by simp [hi])))
-    have b := f a (by simp)
-    rw [List.length_erase_of_mem b] at k
-    have p := List.idxOf_lt_length_of_mem b
-    simp only [List.length_cons]
-    omega
+    (f : ∀ x ∈ s, x ∈ t) : s.length ≤ t.length :=
+  Irredundance.count d Eq (fun x h => ⟨x,f x h,rfl⟩)
+    (fun _ _ _ _ _ a b => a.trans b.symm)
 
 theorem Sample.minimum (h : Sample N v) (nd : N.Nodup) {a : Event} (ha : a ∈ N) :
     sufficient N v (N.erase a) ∧ (N.erase a).length = N.length - 1 ∧
@@ -912,18 +890,12 @@ def assisted (N : List Event) (v : Event) (W : Event → Prop) (L : List Event) 
 
 theorem Sample.assisted_iff (h : Sample N v) (W : Event → Prop) (L : List Event) :
     assisted N v W L ↔ ∀ a ∈ N, a ∉ L → ∀ b ∈ N, b ∉ L → (W a ↔ W b) → a = b := by
+  rw [← h.omissions W L]
   constructor
-  · intro s a ha na b hb nb q
-    apply s a ha b hb ((h.linked_iff W ha).trans (q.trans (h.linked_iff W hb).symm))
-    intro i hi
-    rw [h.before_iff ha,h.before_iff hb]
-    exact ⟨fun e => False.elim (na (e ▸ hi)),fun e => False.elim (nb (e ▸ hi))⟩
-  · intro s a ha b hb q e
-    by_cases pa : a ∈ L
-    · exact (h.before_iff hb a).mp ((e a pa).mp ((h.before_iff ha a).mpr rfl))
-    by_cases pb : b ∈ L
-    · exact ((h.before_iff ha b).mp ((e b pb).mpr ((h.before_iff hb b).mpr rfl))).symm
-    exact s a ha pa b hb pb ((h.linked_iff W ha).symm.trans (q.trans (h.linked_iff W hb)))
+  · intro s a b ha hb q
+    exact s a ha b hb ((h.linked_iff W ha).trans (q.trans (h.linked_iff W hb).symm))
+  · intro s a ha b hb q
+    exact s a b ha hb ((h.linked_iff W ha).symm.trans (q.trans (h.linked_iff W hb)))
 
 theorem Sample.split_minimum (h : Sample N v) (nd : N.Nodup) (W : Event → Prop)
     {a b} (ha : a ∈ N) (hb : b ∈ N) (wa : W a) (wb : ¬W b) :
@@ -1356,19 +1328,6 @@ theorem encoding (f : Nat → Bool) (d : Nat) :
 def express (f : Nat → Bool) (d : Nat) :=
   ∃ q : Sentence [], depth q ≤ d ∧ ∀ m, closed (some m) q ↔ f m
 
-theorem express_iff (f : Nat → Bool) (d : Nat) :
-    express f d ↔ ∀ m, d ≤ m → f m = f d := by
-  constructor
-  · rintro ⟨q,b,h⟩ m hm
-    exact Bool.eq_iff_iff.mpr ((h m).symm.trans
-      ((below m q (Nat.le_trans b hm)).trans ((below d q b).symm.trans (h d))))
-  · intro tail
-    obtain ⟨k,u⟩ := encoding f d
-    refine ⟨encode f d,by rw [k]; exact Nat.le_refl _,fun m => (u m).trans ?_⟩
-    by_cases h : d ≤ m
-    · rw [Nat.min_eq_right h,tail m h]
-    · rw [Nat.min_eq_left (by omega)]
-
 theorem depth_classes (m n k : Nat) :
     (∀ p : Sentence [], depth p ≤ k → (closed (some m) p ↔ closed (some n) p)) ↔
       min m k = min n k := by
@@ -1385,6 +1344,28 @@ theorem depth_classes (m n k : Nat) :
     by_cases h : m = n
     · rw [h]
     exact (below m p (by omega)).trans (below n p (by omega)).symm
+
+/-- 深度界先确定可见的次数分档，再由生成的问句实现任意一个分档读出函数。 -/
+theorem express_iff (f : Nat → Bool) (d : Nat) :
+    express f d ↔ ∀ m, d ≤ m → f m = f d := by
+  let bucket := fun m => min m d
+  have via : express f d ↔ Core.Determines (fun _ => True) bucket f := by
+    constructor
+    · rintro ⟨q,b,h⟩ m n _ _ eq
+      exact Bool.eq_iff_iff.mpr
+        ((h m).symm.trans (((depth_classes m n d).mpr eq q b).trans (h n)))
+    · intro h
+      obtain ⟨g,k⟩ := (Core.recover_iff _ _ _).mpr h
+      obtain ⟨bound,test⟩ := encoding g d
+      exact ⟨_,Nat.le_of_eq bound,fun m => (test m).trans (iff_of_eq (congrArg (· = true) (k m trivial)))⟩
+  rw [via]
+  constructor
+  · exact fun h m hm => h m d trivial trivial (by unfold bucket; omega)
+  · intro h m n _ _ e
+    unfold bucket at e
+    by_cases k : m = n
+    · exact congrArg f k
+    exact (h m (by omega)).trans (h n (by omega)).symm
 
 namespace Selection
 /- 任意限制复查后允许的终端域。限制施加在可见步到达时，隐步仍逐个添加。 -/
@@ -1626,9 +1607,7 @@ theorem missing :
     follows 3 2 ∧ ¬follows 3 3 ∧ follows 4 2 ∧ 4 + 2 = 3 + 3 ∧
     (∀ p : Sentence [], depth p ≤ 2 → (closed (some 2) p ↔ closed (some 3) p)) ∧
     (∀ p : Sentence [], depth p ≤ 4 → (closed (some 4) p ↔ closed (some 5) p)) := by
-  refine ⟨rfl,by decide,rfl,rfl,?_,?_⟩
-  · exact fun p h => (below 2 p h).trans (below 3 p (by omega)).symm
-  · exact fun p h => (below 4 p h).trans (below 5 p (by omega)).symm
+  exact ⟨rfl,by decide,rfl,rfl,(depth_classes 2 3 2).mpr rfl,(depth_classes 4 5 4).mpr rfl⟩
 
 /-- 《金匮玉函经》卷六“三兩”另作二或三次试算。减次数另设为独立条件。 -/
 def alternative (m : Nat) : Bool := m == 2 || m == 3

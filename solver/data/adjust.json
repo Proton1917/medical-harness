@@ -1,0 +1,1137 @@
+{
+  "operations": {
+    "加药": "add",
+    "加味": "add",
+    "复纳": "add",
+    "去药": "remove",
+    "减味": "remove",
+    "增至": "set",
+    "复用": "keep"
+  },
+  "forms": {
+    "WB/103": {
+      "id": 1,
+      "book": "WB",
+      "line": 103,
+      "rules": [
+        {
+          "id": "WB01A.19@15",
+          "needs": [
+            [
+              "胸膈闷"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01A.19@17",
+          "needs": [
+            [
+              "渴甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01A.19@18",
+          "needs": [
+            [
+              "项肿",
+              "咽痛"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01A.19@19",
+          "needs": [
+            [
+              "衄"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {
+            "豆豉": [
+              "豆豉指淡豆豉",
+              "淡豆豉"
+            ]
+          }
+        },
+        {
+          "id": "WB01A.19@20",
+          "needs": [
+            [
+              "衄"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01A.19@21",
+          "needs": [
+            [
+              "咳"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01A.19@22",
+          "needs": [
+            [
+              "二三日",
+              "病犹在肺",
+              "热渐入里"
+            ]
+          ],
+          "blocks": [],
+          "phase": "二三日",
+          "bindings": {}
+        },
+        {
+          "id": "WB01A.19@23",
+          "needs": [
+            [
+              "承接麦地",
+              "再不解"
+            ],
+            [
+              "承接麦地",
+              "小便短"
+            ]
+          ],
+          "blocks": [
+            [
+              "初起"
+            ]
+          ],
+          "phase": "续察",
+          "bindings": {},
+          "carry": "WB01A.19@22",
+          "evidence": [
+            "WB01A.19@24",
+            "WB01A.20@80"
+          ]
+        }
+      ],
+      "notes": "原列淡豆豉与去豆豉须核同指。后段承接麦地与起病阶段分问。",
+      "links": [
+        [
+          "第二日",
+          "二三日"
+        ],
+        [
+          "第三日",
+          "二三日"
+        ]
+      ]
+    },
+    "WB/111": {
+      "id": 339,
+      "book": "WB",
+      "line": 111,
+      "rules": [
+        {
+          "id": "WB01B.7@4",
+          "needs": [
+            [
+              "二三日不解",
+              "气粗似喘",
+              "燥在气分"
+            ]
+          ],
+          "blocks": [],
+          "phase": "二三日不解",
+          "bindings": {}
+        },
+        {
+          "id": "WB01B.7@5",
+          "needs": [
+            [
+              "舌绛暮热",
+              "甚燥",
+              "邪初入营"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01B.7@6",
+          "needs": [
+            [
+              "在血分"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01B.7@7",
+          "needs": [
+            [
+              "在血分"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01B.7@8",
+          "needs": [
+            [
+              "肺热甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01B.7@9",
+          "needs": [
+            [
+              "渴"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "犀角承邪初入营支。微渴不直接作方后渴，二三日不解另给。"
+    },
+    "WB/151": {
+      "id": 345,
+      "book": "WB",
+      "line": 151,
+      "rules": [
+        {
+          "id": "WB01B.47@6",
+          "needs": [
+            [
+              "虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "得吐止后服与不吐再服另按服后反应核对。"
+    },
+    "WB/169": {
+      "id": 347,
+      "book": "WB",
+      "line": 169,
+      "rules": [
+        {
+          "id": "WB01C.15@1",
+          "needs": [
+            [
+              "热痰盛"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01C.15@2",
+          "needs": [
+            [
+              "咯痰不清"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01C.15@3",
+          "needs": [
+            [
+              "热毒盛"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01C.15@4",
+          "needs": [
+            [
+              "渐欲神昏"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/309": {
+      "id": 363,
+      "book": "WB",
+      "line": 309,
+      "rules": [
+        {
+          "id": "WB01F.16@3",
+          "needs": [
+            [
+              "咽不痛",
+              "喉阻甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "喉阻与咽部不痛分列。服如银翘散法不转入银翘散加减。"
+    },
+    "WB/324": {
+      "id": 366,
+      "book": "WB",
+      "line": 324,
+      "rules": [
+        {
+          "id": "WB01F.31@7",
+          "needs": [
+            [
+              "虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "不吐再服、吐停后服另核。"
+    },
+    "WB/368": {
+      "id": 372,
+      "book": "WB",
+      "line": 368,
+      "rules": [
+        {
+          "id": "WB01H.14@4",
+          "needs": [
+            [
+              "久热",
+              "久咳"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/392": {
+      "id": 375,
+      "book": "WB",
+      "line": 392,
+      "rules": [
+        {
+          "id": "WB01I.11@1",
+          "needs": [
+            [
+              "无汗",
+              "脉弦甚"
+            ],
+            [
+              "无汗",
+              "脉紧"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01I.11@2",
+          "needs": [
+            [
+              "汗后",
+              "咳不止"
+            ]
+          ],
+          "blocks": [],
+          "phase": "汗后",
+          "bindings": {}
+        },
+        {
+          "id": "WB01I.11@3",
+          "needs": [
+            [
+              "汗后",
+              "咳不止"
+            ]
+          ],
+          "blocks": [],
+          "phase": "汗后",
+          "bindings": {}
+        },
+        {
+          "id": "WB01I.11@4",
+          "needs": [
+            [
+              "兼泄泻腹满"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01I.11@5",
+          "needs": [
+            [
+              "头痛",
+              "眉棱骨痛"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB01I.11@6",
+          "needs": [
+            [
+              "热甚"
+            ]
+          ],
+          "blocks": [
+            [
+              "泄泻腹满"
+            ]
+          ],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "汗后咳不止另有去加。去羌活只约束后段不留，不反推曾用。",
+      "links": [
+        [
+          "兼泄泻腹满",
+          "泄泻腹满"
+        ],
+        [
+          "泄泻腹满",
+          "兼泄泻腹满"
+        ],
+        [
+          "汗后咳不止",
+          "汗后"
+        ],
+        [
+          "汗后咳不止",
+          "咳不止"
+        ]
+      ]
+    },
+    "WB/505": {
+      "id": 388,
+      "book": "WB",
+      "line": 505,
+      "rules": [
+        {
+          "id": "WB02B.29@1",
+          "needs": [
+            [
+              "咳嗽胶痰"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02B.29@2",
+          "needs": [
+            [
+              "咳嗽胶痰"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02B.29@3",
+          "needs": [
+            [
+              "咳嗽胶痰"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02B.29@4",
+          "needs": [
+            [
+              "咳嗽胶痰"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02B.29@5",
+          "needs": [
+            [
+              "咳嗽胶痰"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/607": {
+      "id": 399,
+      "book": "WB",
+      "line": 607,
+      "rules": [
+        {
+          "id": "WB02E.11@4",
+          "needs": [
+            [
+              "虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02E.11@5",
+          "needs": [
+            [
+              "虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/648": {
+      "id": 405,
+      "book": "WB",
+      "line": 648,
+      "rules": [
+        {
+          "id": "WB02F.22@4",
+          "needs": [
+            [
+              "阳素虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/677": {
+      "id": 411,
+      "book": "WB",
+      "line": 677,
+      "rules": [
+        {
+          "id": "WB02G.6@2",
+          "needs": [
+            [
+              "脐上筑"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {
+            "术": [
+              "术指白术",
+              "白术"
+            ]
+          }
+        },
+        {
+          "id": "WB02G.6@3",
+          "needs": [
+            [
+              "脐上筑"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.6@4",
+          "needs": [
+            [
+              "吐多"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {
+            "术": [
+              "术指白术",
+              "白术"
+            ]
+          }
+        },
+        {
+          "id": "WB02G.6@5",
+          "needs": [
+            [
+              "吐多"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.6@6",
+          "needs": [
+            [
+              "下多"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {
+            "术": [
+              "术指白术",
+              "白术"
+            ]
+          }
+        },
+        {
+          "id": "WB02G.6@7",
+          "needs": [
+            [
+              "悸"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.6@8",
+          "needs": [
+            [
+              "渴欲饮水"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {
+            "术": [
+              "术指白术",
+              "白术"
+            ]
+          }
+        },
+        {
+          "id": "WB02G.6@9",
+          "needs": [
+            [
+              "腹中痛"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.6@10",
+          "needs": [
+            [
+              "寒"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.6@11",
+          "needs": [
+            [
+              "腹满"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {
+            "术": [
+              "术指白术",
+              "白术"
+            ]
+          }
+        },
+        {
+          "id": "WB02G.6@12",
+          "needs": [
+            [
+              "腹满"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "术是否指白术另给。足前成是合原量的总数，去与还用同见须核先后。"
+    },
+    "WB/694": {
+      "id": 413,
+      "book": "WB",
+      "line": 694,
+      "rules": [
+        {
+          "id": "WB02G.22@4",
+          "needs": [
+            [
+              "兼转筋"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.22@5",
+          "needs": [
+            [
+              "兼转筋"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.22@6",
+          "needs": [
+            [
+              "兼转筋"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02G.22@7",
+          "needs": [
+            [
+              "厥"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/736": {
+      "id": 421,
+      "book": "WB",
+      "line": 736,
+      "rules": [
+        {
+          "id": "WB02H.23@5",
+          "needs": [
+            [
+              "痰火"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02H.23@6",
+          "needs": [
+            [
+              "痰火"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02H.23@7",
+          "needs": [
+            [
+              "瘀血"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/776": {
+      "id": 429,
+      "book": "WB",
+      "line": 776,
+      "rules": [
+        {
+          "id": "WB02H.63@4",
+          "needs": [
+            [
+              "虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02H.63@5",
+          "needs": [
+            [
+              "虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/781": {
+      "id": 430,
+      "book": "WB",
+      "line": 781,
+      "rules": [
+        {
+          "id": "WB02I.5@4",
+          "needs": [
+            [
+              "痛甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02I.5@5",
+          "needs": [
+            [
+              "痛甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/876": {
+      "id": 447,
+      "book": "WB",
+      "line": 876,
+      "rules": [
+        {
+          "id": "WB02J.55@5",
+          "needs": [
+            [
+              "渴甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02J.55@6",
+          "needs": [
+            [
+              "渴甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "只核本条明列的两项；加减如伤寒论中法所及另考。"
+    },
+    "WB/959": {
+      "id": 460,
+      "book": "WB",
+      "line": 959,
+      "rules": [
+        {
+          "id": "WB02L.6@4",
+          "needs": [
+            [
+              "土虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB02L.6@5",
+          "needs": [
+            [
+              "气虚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "生甘草原列仅作「錢」，所用校读量须复核。"
+    },
+    "WB/1031": {
+      "id": 467,
+      "book": "WB",
+      "line": 1031,
+      "rules": [
+        {
+          "id": "WB03B.28@7",
+          "needs": [
+            [
+              "喘"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03B.28@8",
+          "needs": [
+            [
+              "自汗"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03B.28@9",
+          "needs": [
+            [
+              "自汗"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03B.28@10",
+          "needs": [
+            [
+              "自汗"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03B.28@11",
+          "needs": [
+            [
+              "悸"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03B.28@12",
+          "needs": [
+            [
+              "悸"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03B.28@13",
+          "needs": [
+            [
+              "悸"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "同味加药重复出现时不将未定量相加。"
+    },
+    "WB/1130": {
+      "id": 483,
+      "book": "WB",
+      "line": 1130,
+      "rules": [
+        {
+          "id": "WB03E.6@4",
+          "needs": [
+            [
+              "脉虚大而芤"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/1145": {
+      "id": 486,
+      "book": "WB",
+      "line": 1145,
+      "rules": [
+        {
+          "id": "WB03E.21@4",
+          "needs": [
+            [
+              "欲复阴"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03E.21@5",
+          "needs": [
+            [
+              "欲复阴"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03E.21@6",
+          "needs": [
+            [
+              "欲复阳"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03E.21@7",
+          "needs": [
+            [
+              "欲复阳"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": ""
+    },
+    "WB/1151": {
+      "id": 487,
+      "book": "WB",
+      "line": 1151,
+      "rules": [
+        {
+          "id": "WB03E.27@4",
+          "needs": [
+            [
+              "腹满"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        },
+        {
+          "id": "WB03E.27@5",
+          "needs": [
+            [
+              "胁痛甚"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "痛甚限本条胁痛。"
+    },
+    "WB/1171": {
+      "id": 490,
+      "book": "WB",
+      "line": 1171,
+      "rules": [
+        {
+          "id": "WB03F.14@4",
+          "needs": [
+            [
+              "便溏"
+            ]
+          ],
+          "blocks": [],
+          "phase": "本次",
+          "bindings": {}
+        }
+      ],
+      "notes": "久病恶汤作丸的剂型变化须另查。"
+    }
+  }
+}

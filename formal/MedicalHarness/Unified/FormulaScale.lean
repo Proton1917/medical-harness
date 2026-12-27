@@ -1,4 +1,6 @@
-import Std
+import MedicalHarness.Studies.X10
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Irredundance
 
 /-! 同药目各位已对齐时，问哪些量比、制备与给药问题能互答。
     先在各自量纲中比较。药位缺量、可比性与单位读法须在应用前另核。 -/
@@ -12,37 +14,34 @@ def ratios := ∀ i j, block i = block j → x i * y j = x j * y i
 def rescale := ∀ d, ∃ k : Rat, 0 < k ∧ ∀ i, block i = d → y i = k * x i
 
 private theorem cancel_right {a b c : Rat} (hc : 0 < c) (eq : a*c = b*c) : a = b := by
-  by_cases h : a < b
-  · have := Rat.mul_lt_mul_of_pos_right h hc
-    grind
-  by_cases h' : b < a
-  · have := Rat.mul_lt_mul_of_pos_right h' hc
-    grind
-  grind
+  simpa only [Rat.mul_div_cancel (Rat.ne_of_gt hc)] using congrArg (· / c) eq
+
+/-- 两个药位同倍率的局部判据。只要求作分母的那一方有正量。 -/
+private theorem same_rate {a b u v : Rat} (ha : 0 < a) (hb : 0 < b) :
+    a*v = b*u ↔ u/a = v/b := by
+  have left : u/a*(a*b) = b*u := by
+    rw [← Rat.mul_assoc,Rat.div_mul_cancel (Rat.ne_of_gt ha),Rat.mul_comm]
+  have right : v/b*(a*b) = a*v := by
+    rw [Rat.mul_comm a b,← Rat.mul_assoc,Rat.div_mul_cancel (Rat.ne_of_gt hb),Rat.mul_comm]
+  rw [← left,← right]
+  exact ⟨fun eq => cancel_right (Rat.mul_pos ha hb) eq.symm,fun eq => by rw [eq]⟩
 
 /-- 每种量纲的全部量比相同，恰能从任一有量药位恢复本量纲的共同倍率。 -/
 theorem ratios_iff (px : ∀ i, 0 < x i) (py : ∀ i, 0 < y i) :
     ratios block x y ↔ rescale block x y := by
   constructor
-  · intro r d
-    by_cases used : ∃ i, block i = d
-    · obtain ⟨a,ha⟩ := used
-      let k := y a / x a
-      have eq : k * x a = y a := Rat.div_mul_cancel (by have := px a; grind)
-      have pos : 0 < k := by
-        by_cases h : 0 < k
-        · exact h
-        have e := Rat.mul_le_mul_of_nonneg_right (show k ≤ 0 by grind)
-          (show 0 ≤ x a by have := px a; grind)
-        have := py a
-        grind
-      refine ⟨k,pos,?_⟩
-      intro i hi
-      apply cancel_right (px a)
-      have e := r i a (hi.trans ha.symm)
-      rw [← eq] at e
-      grind
-    · exact ⟨1, by decide, fun i h => (used ⟨i,h⟩).elim⟩
+  · intro r
+    let rate (i : I) : {k : Rat // 0 < k} :=
+      ⟨y i / x i,(Rat.lt_div_iff (px i)).mpr (by simpa using py i)⟩
+    letI : Nonempty {k : Rat // 0 < k} := ⟨⟨1,by decide⟩⟩
+    have det : Core.Determines (fun _ => True) block rate :=
+      fun i j _ _ h => Subtype.ext ((same_rate (px i) (px j)).mp (r i j h))
+    obtain ⟨f,hf⟩ := (Core.recover_iff _ _ _).mpr det
+    intro d
+    refine ⟨(f d).val,(f d).property,?_⟩
+    intro i hi
+    rw [← hi,hf i trivial]
+    exact (Rat.div_mul_cancel (Rat.ne_of_gt (px i))).symm
   · intro t i j h
     obtain ⟨k,_,eq⟩ := t (block j)
     rw [eq i h, eq j rfl]
@@ -81,11 +80,8 @@ theorem largest_with (px : ∀ i, 0 < x i) (a : I) :
   intro keep
   refine ⟨⟨rfl,rfl⟩,?_,?_⟩
   · intro i hi
-    have e := hi.2
-    have h : (y a / x a) * x a = y a := Rat.div_mul_cancel (by have := px a; grind)
-    rw [← h] at e
-    apply cancel_right (px a)
-    grind
+    rw [← (same_rate (px i) (px a)).mp hi.2]
+    exact (Rat.div_mul_cancel (Rat.ne_of_gt (px i))).symm
   · intro p k pa h i pi
     refine ⟨(h i pi).1,?_⟩
     rw [(h a pa).2,(h i pi).2]
@@ -157,58 +153,35 @@ def accepts (s j w : Rat) : Test → Prop
 def serves (need : Test → Prop) (s j w : Rat) :=
   0 < s ∧ 0 < j ∧ 0 < w ∧ ∀ t, need t → accepts s j w t
 
-/-- 穷尽任意要求集合。三个取值组覆盖全部相容情形；两组不可兼得的要求分别极小。 -/
+private theorem tests (P : Test → Prop) : (∀ t, P t) ↔
+    P .sameSJ ∧ P .sameJW ∧ P .fourS ∧ P .fourJ ∧ P .sixteenJ :=
+  ⟨fun h => ⟨h _,h _,h _,h _,h _⟩,by intro h t; cases t <;> grind⟩
+
+/-- 任意正进率可满足的比较，在这三组中总有一组能全部保留。 -/
+theorem cover (p : Test → Prop) (h : ∃ s j w, serves p s j w) :
+    serves p 4 4 4 ∨ serves p 16 16 16 ∨ serves p 4 16 16 := by
+  obtain ⟨s,j,w,ok⟩ := h
+  simp only [serves,tests,accepts] at ok ⊢
+  grind
+
+/-- 三组解逐一代回，恰得两组极小障碍。 -/
 theorem shared_iff (p : Test → Prop) :
     (∃ s j w, serves p s j w) ↔
     ¬(p .fourJ ∧ p .sixteenJ) ∧ ¬(p .sameSJ ∧ p .fourS ∧ p .sixteenJ) := by
-  constructor
-  · rintro ⟨s,j,w,_,_,_,h⟩
-    have a : p .fourJ → j = 4 := h .fourJ
-    have b : p .sixteenJ → j = 16 := h .sixteenJ
-    have c : p .sameSJ → s = j := h .sameSJ
-    have d : p .fourS → s = 4 := h .fourS
-    grind
-  · intro free
-    by_cases b : p .sixteenJ
-    · by_cases d : p .fourS
-      · refine ⟨4,16,16,by decide,by decide,by decide,?_⟩
-        intro t
-        cases t <;> simp only [accepts] <;> grind
-      · refine ⟨16,16,16,by decide,by decide,by decide,?_⟩
-        intro t
-        cases t <;> simp only [accepts] <;> grind
-    · refine ⟨4,4,4,by decide,by decide,by decide,?_⟩
-      intro t
-      cases t <;> simp only [accepts] <;> grind
-
-/-- 每个相容选择都被下列三种之一包含。 -/
-theorem cover (p : Test → Prop) (h : ∃ s j w, serves p s j w) :
-    serves p 4 4 4 ∨ serves p 16 16 16 ∨ serves p 4 16 16 := by
-  have free := (shared_iff p).mp h
-  by_cases b : p .sixteenJ
-  · by_cases d : p .fourS
-    · right; right
-      refine ⟨by decide,by decide,by decide,?_⟩
-      intro t
-      cases t <;> simp only [accepts] <;> grind
-    · right; left
-      refine ⟨by decide,by decide,by decide,?_⟩
-      intro t
-      cases t <;> simp only [accepts] <;> grind
-  · left
-    refine ⟨by decide,by decide,by decide,?_⟩
-    intro t
-    cases t <;> simp only [accepts] <;> grind
+  have choices : (∃ s j w, serves p s j w) ↔
+      serves p 4 4 4 ∨ serves p 16 16 16 ∨ serves p 4 16 16 := by
+    refine ⟨cover p,?_⟩
+    rintro (h|h|h) <;> exact ⟨_,_,_,h⟩
+  rw [choices]
+  simp only [serves,tests,accepts]
+  grind
 
 /-- 三组各自已逼定全部三个量制参数，故不能再添一个原来不通过的比较。 -/
 theorem maximal (s j w : Rat) :
     (serves (accepts 4 4 4) s j w ↔ s = 4 ∧ j = 4 ∧ w = 4) ∧
     (serves (accepts 16 16 16) s j w ↔ s = 16 ∧ j = 16 ∧ w = 16) ∧
     (serves (accepts 4 16 16) s j w ↔ s = 4 ∧ j = 16 ∧ w = 16) := by
-  have all : ∀ P : Test → Prop, (∀ t, P t) ↔
-      P .sameSJ ∧ P .sameJW ∧ P .fourS ∧ P .fourJ ∧ P .sixteenJ :=
-    fun P => ⟨fun h => ⟨h _,h _,h _,h _,h _⟩,by intro h t; cases t <;> grind⟩
-  simp only [serves, all, accepts]
+  simp only [serves,tests,accepts]
   grind
 
 /-- 大承气汤两味对温病、两书乌梅丸两味和小半夏加茯苓汤两味。
@@ -369,18 +342,14 @@ theorem endpoint_iff {α : Type} (start y : α) (ops : List α) :
 theorem order_iff {α : Type} (start : α) (ops : List α) :
     (∀ y z, endpoint start ops y → endpoint start ops z → y = z) ↔
     ∃ v, ∀ y ∈ ops, y = v := by
-  simp only [endpoint_iff]
-  constructor
-  · intro unique
-    cases ops with
-    | nil => exact ⟨start,by simp⟩
-    | cons v tail => exact ⟨v, fun _ h => unique _ _ (.inr h) (.inr (by simp))⟩
-  · rintro ⟨v,h⟩ y z hy hz
-    rcases hy with ⟨rfl,rfl⟩|hy
-    · simp_all
-    rcases hz with ⟨rfl,rfl⟩|hz
-    · simp at hy
-    exact (h y hy).trans (h z hz).symm
+  letI : Nonempty α := ⟨start⟩
+  have common : (∃ v, ∀ y ∈ ops, y = v) ↔
+      Core.Determines (· ∈ ops) (fun _ => ()) id := by
+    rw [← Core.recover_iff]
+    exact ⟨fun ⟨v,h⟩ => ⟨fun _ => v,fun y hy => (h y hy).symm⟩,
+      fun ⟨f,h⟩ => ⟨f (),fun y hy => (h y hy).symm⟩⟩
+  rw [common]
+  by_cases empty : ops = [] <;> simp [endpoint_iff,empty,Core.Determines]
 
 /-- 理中两段都把术作为多种加减的对象。按半两计，去为零，恢复原量为六，增至为九。 -/
 def simultaneous (remove restore raise : Bool) :=
@@ -388,12 +357,13 @@ def simultaneous (remove restore raise : Bool) :=
 
 theorem compatible_iff (d r t : Bool) :
     simultaneous d r t ↔ ¬(d ∧ r) ∧ ¬(d ∧ t) ∧ ¬(r ∧ t) := by
-  unfold simultaneous
-  constructor
-  · rintro ⟨n,h⟩
-    grind
-  · intro e
-    exact ⟨if d then 0 else if t then 9 else 6,by split <;> grind⟩
+  let ops := (if d then [0] else []) ++ (if r then [6] else []) ++ (if t then [9] else [])
+  have writes : simultaneous d r t ↔ ∃ v, ∀ y ∈ ops, y = v := by
+    apply exists_congr
+    intro v
+    cases d <;> cases r <;> cases t <;> simp [ops,eq_comm]
+  rw [writes,← order_iff 6]
+  cases d <;> cases r <;> cases t <;> simp [ops,endpoint_iff] <;> grind
 
 /-- 把“还用”弱读为要求有术，只比较最终状态，不硬定恢复后的重量。 -/
 theorem present_iff (d r t : Bool) :
@@ -402,7 +372,9 @@ theorem present_iff (d r t : Bool) :
   · rintro ⟨n,h⟩
     grind
   · intro e
-    exact ⟨if d then 0 else if t then 9 else 6,by split <;> grind⟩
+    -- 足前已要求九格时也满足有术，无须再恢复至六格。
+    obtain ⟨n,h⟩ := (compatible_iff d (r && !t) t).mpr (by simp; grind)
+    exact ⟨n,by cases t <;> simp at h ⊢ <;> grind⟩
 
 /-- 若按行文顺序执行，先去、还用、足前、再去。前两处去术取其析取。 -/
 def written (first restore thirst last : Bool) : Nat :=
@@ -416,14 +388,15 @@ theorem thirst_iff (first restore last s w : Bool) :
 /-- 最后去术隐去还用和足前两项。只追加一个有三种回答的问题不够。 -/
 theorem one_insufficient (q : Bool → Bool → Fin 3) :
     ∃ r t u v, (r,t) ≠ (u,v) ∧ written true r t true = written true u v true ∧ q r t = q u v := by
-  have small : ∀ a b c d : Fin 3, a=b ∨ a=c ∨ a=d ∨ b=c ∨ b=d ∨ c=d := by decide
-  rcases small (q false false) (q false true) (q true false) (q true true) with h|h|h|h|h|h
-  · exact ⟨false,false,false,true,by decide,rfl,h⟩
-  · exact ⟨false,false,true,false,by decide,rfl,h⟩
-  · exact ⟨false,false,true,true,by decide,rfl,h⟩
-  · exact ⟨false,true,true,false,by decide,rfl,h⟩
-  · exact ⟨false,true,true,true,by decide,rfl,h⟩
-  · exact ⟨true,false,true,true,by decide,rfl,h⟩
+  apply Classical.byContradiction
+  intro distinguish
+  let states := [(false,false),(false,true),(true,false),(true,true)]
+  have bound := Irredundance.count (xs := states) (ys := List.finRange 3)
+    (by decide) (fun x y => q x.1 x.2 = y)
+    (fun _ _ => ⟨_,by simp,rfl⟩)
+    (fun x _ y _ _ u v => Classical.byContradiction fun diff =>
+      distinguish ⟨x.1,x.2,y.1,y.2,diff,rfl,u.trans v.symm⟩)
+  exact (by decide : ¬states.length ≤ (List.finRange 3).length) bound
 
 /-- 两个文本推算问题足够。先另设不触发足前的背景，再保持足前原条件，皆不作末次去术。 -/
 theorem two_suffice (r t u v : Bool) :
@@ -465,3 +438,78 @@ theorem stop_narrowing (linked scope first sweat better other : Prop) :
     exact h.elim e.1 e.2
 
 end MedicalHarness.Unified.FormulaScale
+
+namespace MedicalHarness.Unified.FormulaScale.Wuling
+open MedicalHarness.Studies.X10
+
+/-! 《伤寒论》〔71〕和《金匮要略》〔12.31〕。同一药名在两书所在的位置要同答。
+这里只按药列次序顺读，末位停留。煎服次序另查。 -/
+
+def paired (i j : Fin 5) : Prop :=
+  songNames[i.val]'(by rw [same_bag.1.length_eq, same_bag.2.2.2]; exact i.isLt) =
+  jinNames[j.val]'(by rw [same_bag.2.2.2]; exact j.isLt)
+
+def advance (_ : Unit) (i : Fin 5) : Fin 5 :=
+  ⟨min (i.val + 1) 4, by omega⟩
+
+def atEnd (i : Fin 5) : Bool := i == 4
+
+/-- 不要求顺读时，第一二位、第三四位、第五位恰分三组。 -/
+theorem static_iff {Y : Type} (q : Fin 5 → Y) :
+    (∀ i j, paired i j → q i = q j) ↔
+      Core.Determines (fun _ => True) (fun i : Fin 5 => i.val / 2) q := by
+  have shape : ∀ i j : Fin 5, i.val / 2 = j.val / 2 ↔ i = j ∨ paired i j := by
+    unfold paired
+    decide
+  constructor
+  · intro h i j _ _ e
+    exact ((shape i j).mp e).elim (congrArg q) (h i j)
+  · exact fun h i j e => h i j trivial trivial ((shape i j).mpr (.inr e))
+
+/-- 跨书按同一药名给同答且每步能更新，所能保留的问题恰是常量。 -/
+theorem stable_answers {Y : Type} (q : Fin 5 → Y) :
+    (∃ k : Fin 5 → List Unit → Y, (∀ i j, paired i j → k i = k j) ∧
+      Core.stable advance k ∧ Core.Determines (fun _ => True) k q) ↔
+      ∀ i, q i = q 0 := by
+  rw [Core.stable_iff]
+  constructor
+  · intro h i
+    have step := h 0 1 (by unfold paired; decide)
+    have a : q 0 = q 1 := step []
+    have b : q 1 = q 2 := step [()]
+    have c : q 2 = q 3 := step [(),()]
+    have d : q 3 = q 4 := step [(),(),()]
+    have cases5 : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
+    rcases cases5 with rfl | rfl | rfl | rfl | rfl <;> simp only [a,b,c,d]
+  · intro h i j _ w
+    exact (h _).trans (h _).symm
+
+/-- 在 X10 的统一折铢试设下，逐名同量。末位问题现在同答，顺读一步即有反例。 -/
+theorem first_difference :
+    SameDose 24 6 ∧ (∀ i j, paired i j → atEnd i = atEnd j) ∧
+    paired 2 3 ∧ atEnd (advance () 2) ≠ atEnd (advance () 3) := by
+  refine ⟨scale_open.1, ?_⟩
+  unfold paired
+  decide
+
+/-- 任意可顺读的编码能识别末位，当且仅当五个位置各自可辨。 -/
+theorem end_iff {Y : Type} (k : Fin 5 → Y) (move : Core.stable advance k) :
+    Core.Determines (fun _ => True) k atEnd ↔ Function.Injective k := by
+  constructor
+  · intro h i j e
+    have all := (Core.preserves_steps advance atEnd k move).mp h i j trivial trivial e
+    have separate : ∀ u v : Fin 5,
+        (∀ n : Fin 5, atEnd (Core.forward advance (List.replicate n.val ()) u) =
+          atEnd (Core.forward advance (List.replicate n.val ()) v)) → u = v := by decide
+    exact separate i j (fun n => congrFun all (List.replicate n.val ()))
+  · exact fun h i j _ _ e => congrArg atEnd (h e)
+
+/-- 无论如何增设分类，只要仍按两书同药同答且能顺读，就不能识别末位。 -/
+theorem no_end {Y : Type} (k : Fin 5 → Y)
+    (same : ∀ i j, paired i j → k i = k j) (move : Core.stable advance k) :
+    ¬Core.Determines (fun _ => True) k atEnd := by
+  intro h
+  have eq := (end_iff k move).mp h (same 0 1 (by unfold paired; decide))
+  exact (by decide : (0 : Fin 5) ≠ 1) eq
+
+end MedicalHarness.Unified.FormulaScale.Wuling

@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Coverage
 import MedicalHarness.Global.Interpretation.Classification
+import MedicalHarness.Unified.Core
 
 /-! 由来源律、对应和本家律组成的一条跨书路径。先证任意背景中的收窄条件，
 再对无额外律的小片段求出所有允许回答。全表哪些路径满足条件另由数据验证。 -/
@@ -18,22 +19,7 @@ def Gain (t : Theory M) (u : Theory N) (q : M → Prop) (p : N → Prop) :=
 
 theorem gain_iff (t : Theory M) (u : Theory N) (q : M → Prop) (p : N → Prop) :
     Gain t u q p ↔ Underdetermined t q ∧ Forced u p := by
-  constructor
-  · rintro ⟨localBoth,combined⟩
-    obtain ⟨a,ha,pa⟩ := localBoth true
-    obtain ⟨b,hb,pb⟩ := localBoth false
-    obtain ⟨c,hc,_⟩ := (combined true).mpr rfl
-    refine ⟨⟨⟨a,ha,pa.mpr rfl⟩,⟨b,hb,fun h => Bool.noConfusion (pb.mp h)⟩⟩,⟨c,hc⟩,?_⟩
-    intro m hm
-    exact Classical.byContradiction fun n => Bool.noConfusion
-      ((combined false).mp ⟨m,hm,⟨fun h => (n h).elim,fun e => Bool.noConfusion e⟩⟩)
-  · rintro ⟨⟨⟨x,hx,a⟩,⟨y,hy,b⟩⟩,⟨z,hz⟩,all⟩
-    constructor
-    · intro bit
-      cases bit
-      · exact ⟨y,hy,⟨fun e => (b e).elim,fun e => Bool.noConfusion e⟩⟩
-      · exact ⟨x,hx,⟨fun _ => rfl,fun _ => a⟩⟩
-    · exact fun _ => ⟨fun ⟨_,h,e⟩ => e.mp (all _ h),fun eq => ⟨z,hz,⟨fun _ => eq,fun _ => all _ hz⟩⟩⟩
+  simp [Gain, Answers, Bool.forall_bool, Underdetermined, Global.forced_iff, Reachable, and_comm]
 
 /-- 允许真析取、时间和公共量等附加限制。正向推导适用于所有扩充；
     反面须另给满足全部限制的完整模型。 -/
@@ -64,14 +50,9 @@ theorem split_minima {test : (A → Prop) → Prop}
   by_cases h : Within first other
   · have reverse := ((minimal_iff mono other).mp two).2 _ h one.1
     exact .inl (funext fun i => propext ⟨h i,reverse i⟩)
-  · right
-    apply Classical.byContradiction
-    intro n
-    apply h
-    intro i hi
-    apply Classical.byContradiction
-    intro missing
-    exact n ⟨i,hi,fun a ha => ⟨fit a ha,fun e => missing (e ▸ ha)⟩⟩
+  · simp [Within] at h
+    obtain ⟨i,hi,missing⟩ := h
+    exact .inr ⟨i,hi,fun a ha => ⟨fit a ha,fun e => missing (e ▸ ha)⟩⟩
 
 /-- 目标书所用的实参键。允许多条来源映到同一个有据的键。 -/
 abbrev Key := Interpretation.Classification.Target String String
@@ -128,14 +109,13 @@ theorem consequence (d : Data K) {m : Model K} (ok : d.Fits m) (b : K) :
     对目标间另有互斥、析取的体系只适用 global_gain 的单向保证。 -/
 theorem exact_projection (d : Data K) (answers : K → Prop) :
     (∃ m, d.Fits m ∧ m.target = answers) ↔ Within d.need answers := by
-  constructor
-  · rintro ⟨m,ok,rfl⟩
-    exact d.consequence ok
-  · intro sup
-    have ok := d.inhabited
-    exact ⟨{d.minimal with target := answers},
-      ⟨ok.1,ok.2.1,ok.2.2.1,fun b c h => sup b (.inr ⟨c,h⟩),
-        fun b p => sup b (.inl p)⟩,rfl⟩
+  refine (Core.projection (Within d.need) d.Fits Model.target
+    (fun _ ok => d.consequence ok) ?_ answers).symm
+  intro a sup
+  have ok := d.inhabited
+  exact ⟨{d.minimal with target := a},
+    ⟨ok.1,ok.2.1,ok.2.2.1,fun b c h => sup b (.inr ⟨c,h⟩),
+      fun b p => sup b (.inl p)⟩,rfl⟩
 
 theorem exact_forced (d : Data K) (b : K) :
     Forced d.Fits (fun m => m.target b) ↔ d.need b :=
@@ -174,9 +154,10 @@ theorem substitute (d : Data K) (answers : K → Prop) :
     同一份合法记录足以打破任何单值恢复。 -/
 theorem no_private_decoder (d : Data K) (b : K) (missing : ¬d.need b) :
     ¬∃ decode : Data K → Prop, ∀ m, d.Fits m → (decode d ↔ m.target b) := by
-  rintro ⟨_,h⟩
+  intro read
+  have det := (Core.predicate d.Fits (fun _ => d) (fun m => m.target b)).mp read
   obtain ⟨⟨x,hx,a⟩,⟨y,hy,n⟩⟩ := (d.open_iff b).mpr missing
-  exact n ((h y hy).mp ((h x hx).mpr a))
+  exact n ((det x y hx hy rfl).mp a)
 
 /-- 不知道哪一种来源证明会成立也可以迫使目标成立。只有同时撤净所有来源
     并排除独立途径，才能恢复未定。 -/
@@ -262,7 +243,8 @@ theorem site_minimum {Code : Type} (encode : Bool × Bool → Code)
     (decode : Code → Bool × Bool)
     (exactAt : ∀ w n, decode (encode (w,n)) = (w,n)) :
     Function.Injective encode := by
-  rintro ⟨w,n⟩ ⟨w',n'⟩ e
-  exact (exactAt w n).symm.trans ((congrArg decode e).trans (exactAt w' n'))
+  have det := (Core.recover_iff (fun _ => True) encode id).mp
+    ⟨decode,fun x _ => exactAt x.1 x.2⟩
+  exact fun {x y} => det x y trivial trivial
 
 end MedicalHarness.Unified.CrossInference

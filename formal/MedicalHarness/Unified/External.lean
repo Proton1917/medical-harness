@@ -1,4 +1,4 @@
-import MedicalHarness.Global.StateSpace
+import MedicalHarness.Unified.Validation
 
 /-! 在只给一项分类的条件下，检验是否能恢复另一项二值判断。
 每行是一种不同输入的全部有效配对数。规则同一行只能选同一个输出集合。 -/
@@ -50,25 +50,10 @@ theorem lower {rs : List Row} (p : Plan rs) (b : Nat) (h : budget p ≤ b) :
   induction p generalizing b with
   | empty => simp [optimum, errors]
   | @next r rs a t ih =>
-    cases a with
-    | yes =>
-      simp only [budget, extra, Nat.zero_add] at h
-      have := ih b h
-      rw [optimum, errors]
-      simp only [lost]
-      split <;> omega
-    | no =>
-      simp only [budget, extra, Nat.zero_add] at h
-      have := ih b h
-      rw [optimum, errors]
-      simp only [lost]
-      split <;> omega
-    | both =>
-      simp only [budget, extra] at h
-      have := ih (b - size r) (by omega)
-      rw [optimum, errors]
-      simp only [lost]
-      split <;> omega
+    rw [budget] at h
+    have tail := ih (b - extra r a) (by omega)
+    rw [optimum, errors]
+    cases a <;> simp only [extra, lost, Nat.sub_zero] at h tail ⊢ <;> split <;> omega
 
 theorem attainable (rs : List Row) (b : Nat) :
     ∃ p : Plan rs, budget p ≤ b ∧ errors p = optimum rs b := by
@@ -112,13 +97,15 @@ theorem complete_iff (rs : List Row) (mixed : ∀ r ∈ rs, 0 < r.yes ∧ 0 < r.
     rw [optimum, List.map_cons, List.sum_cons]
     split <;> omega
 
-/-- 任何一行内有两个相反见证，均已触发既有的恢复反例。 -/
+/-- 行号相同的两个相反见证直接阻断该表上的单值恢复。 -/
 theorem mixed_obstruction {X K : Type} (code : X → K) (q : X → Prop) (k : K)
     (yes : ∃ x, code x = k ∧ q x) (no : ∃ y, code y = k ∧ ¬q y) :
     ¬∃ f : K → Prop, ∀ x, f (code x) ↔ q x := by
   obtain ⟨x,ex,hx⟩ := yes
   obtain ⟨y,ey,hy⟩ := no
-  exact MedicalHarness.Global.StateSpace.indistinguishable code q x y (ex.trans ey.symm) hx hy
+  rintro ⟨f,h⟩
+  have same := (Core.predicate (fun _ => True) code q).mp ⟨f,fun z _ => h z⟩
+  exact hy ((same x y trivial trivial (ex.trans ey.symm)).mp hx)
 
 /-- Wong 等表 11，气虚项。行按量表是否判入排列，列为医师判断。 -/
 def hongKong : List Row := [⟨69,524⟩, ⟨64,391⟩]
@@ -149,11 +136,10 @@ def gap (a b missing : Nat) (d : Int) : Prop :=
 theorem gap_iff (a b missing : Nat) (d : Int) :
     gap a b missing d ↔
     (b : Int) - a - missing ≤ d ∧ d ≤ (b : Int) - a + missing := by
-  constructor
-  · rintro ⟨_, _, _, _⟩
-    omega
-  · intro h
-    refine ⟨((b : Int) - a - d).toNat, (d + a - b).toNat, ?_, ?_⟩ <;> omega
+  have net := Validation.correction ((b : Int) - a) missing missing missing d
+  simp only [Nat.min_self, Prod.exists] at net
+  rw [net]
+  constructor <;> rintro ⟨x,y,h⟩ <;> exact ⟨y,x,by omega⟩
 
 /-- 以参与总人数为上限，量表与医师间的方向差稳健，远期重测的方向差可反转。 -/
 theorem completion_sensitivity :

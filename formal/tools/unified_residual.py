@@ -589,6 +589,56 @@ def anchors(t,old,low,heart,spleen):
     return lo&set(old)
 
 
+def reading_impact(t, low):
+    """同一批跨读法反例，回到两张各自固定的全规范表上重验。"""
+    from unified_reading import build
+    reading = build(t.g)
+    new = reading["table"]
+    require(reading["fixed"] == t.fixed and reading["shared"] == t.shared and
+            reading["topic"] == PERSON, "两表的公共量或受诊者不同")
+    cases = t.project(low)
+    prior = {frozenset(xs): path for xs,path,_ in rows(t.baseline)}
+    # 第234条的24组另有发热。两张整表都沿原式，允许在保留发热时重放原路径。
+    paths = {s: prior[s if s in prior else s-{34120}] for s in cases}
+    used = {j for path in paths.values() for j in path}
+    require(not used.intersection(reading["changed"]) and
+            all(new["program"]["laws"][j] == t.original["laws"][j] for j in used) and
+            all(frozenset() in t.conditions[s] for s in cases), "原反证路径或读法依赖已变")
+    print("跨读法反例", len(cases), "其中补发热", len(cases-prior.keys()), "共用原律", len(used))
+
+    def replay(table, bound, prune=False):
+        p = table["program"]
+        on = [j for j in table["profiles"]["joint"]["active"] if not (prune and j==27001)]
+        enabled = set(on)
+        domain = relevant(p["laws"],on)[0]
+        require(all(s <= domain and legal(p["atoms"],s) for s in probes), "旧输入越出本表外给域")
+        for s,path in paths.items():
+            _trace(p["laws"],enabled,s,path)
+        given = [sorted(s|bound|t.fixed) for s in probes]
+        z = _solve(p,on,given)
+        _audit(p,on,dict(z,inputs=given))
+        require(not any(z["model"][:len(roots)]) and
+                all(not m or legal(p["atoms"],m) and {x for x in m if abs(x) in t.shared}==t.fixed
+                    for m in z["model"]), "旧反例失效或逐撤见证未通过")
+        return {drops[b["input"]-len(roots)] for b in z["bad"] if b["input"]>=len(roots)}
+
+    for bound in (set(),{PERSON}):
+        roots = sorted(minimal_keys({s-bound for s in cases}),key=ordered_codes)
+        drops = [(s,x) for s in roots for x in sorted(s)]
+        probes = roots+[s-{x} for s,x in drops]
+        a,b = replay(t.g,bound),replay(new,bound)
+        require(b == replay(new,bound,True), "去掉27001后逐撤判定改变")
+        for name,lost in (("原表",a),("合读",b)):
+            print("固定受诊者" if bound else "原域",name,"仍拒",len(roots),
+                  "其中极小",len(roots)-len({s for s,x in lost}),
+                  "逐撤",len(drops),"可补",len(drops)-len(lost),
+                  "仍拒时撤去的项",sorted(Counter(x for s,x in lost).items()))
+        for s,x in drops:
+            if ((s,x) in a) != ((s,x) in b):
+                print("逐撤改判",ordered_codes(s),"撤",x,"合读可补" if (s,x) in a else "合读受阻")
+    print("合读去掉27001后，上述输入及逐撤判定均未改变")
+
+
 def texts():
     archive = DATA.parents[1]/"formal"/".lake"/"tmp"/"library"
     review = {
@@ -615,7 +665,8 @@ def main():
     parser.add_argument("--row",type=int,help="查放宽规范后的原号，0 至 4815")
     parser.add_argument("--detail",action="store_true",help="打印所有同答类及最弱读法的原号、原句键和推论")
     parser.add_argument("--norms",action="store_true",help="重建任意规范开关所用的全部正向支持及两组保留规范的边界")
-    parser.add_argument("--texts",action="store_true",help="另用本机已有书库核对外书原文")
+    parser.add_argument("--reading",action="store_true",help="按原表和联合释读重验170组共同反例，比较逐撤后的可补性")
+    parser.add_argument("--texts",action="store_true",help="另用已留存的电子文本核对外书原文")
     parser.add_argument("--list",action="store_true",help="打印全部极小观察及解释支持，另列心、脾两组中的入选情况")
     args=parser.parse_args()
     if args.texts:
@@ -633,6 +684,8 @@ def main():
         low = t.typed_mask(False,SPLEEN)
         heart,spleen = (t.typed_mask(True,key) for key in (HEART,SPLEEN))
         core = anchors(t,old,low,heart,spleen)
+        if args.reading:
+            reading_impact(t,low)
         groups = questions(t,old,core,args.detail)
         if args.list:
             h,s = t.project(heart),t.project(spleen)

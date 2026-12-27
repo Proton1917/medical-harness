@@ -146,41 +146,42 @@ theorem minimum (rows : List A) (nd : rows.Nodup) (k : A → Nat) (c : A → A �
     · exact lin f g) sep
   simp [known] at h
   have lengths : (rows.filter (fun r => k r ≤ 2)).length + (extra rows k).length = rows.length := by
-    clear h sep nd
-    induction rows with
-    | nil => rfl
-    | cons r rs ih =>
-      unfold extra at *
-      by_cases a : k r ≤ 2
-      · simp [a, Nat.not_lt.mpr a] at *
-        omega
-      · simp [a, Nat.lt_of_not_ge a] at *
-        omega
+    simpa [extra,List.countP_eq_length_filter] using
+      (List.length_eq_countP_add_countP (fun r => k r ≤ 2) (l := rows)).symm
   omega
 
 section
 omit [DecidableEq A]
 
+/-- 起初高阶格已同。每轮只要严格上位格的贡献相同，本格就相同。
+    依次确定二项、单项和总数格，既可比较两张候选表，也可比较前后两轮。 -/
+private theorem threeSteps (rows : List A) (k : A → Nat) (c : A → A → Bool)
+    (x y : Nat → Vec A)
+    (start : ∀ r ∈ rows, 2 < k r → x 0 r = y 0 r)
+    (step : ∀ j r, r ∈ rows →
+      tailSum k c r (x j) rows = tailSum k c r (y j) rows → x (j+1) r = y (j+1) r) :
+    ∀ r ∈ rows, x 3 r = y 3 r := by
+  suffices ∀ j r, r ∈ rows → 3 ≤ k r + j → x j r = y j r from
+    fun r hr => this 3 r hr (by omega)
+  intro j
+  induction j with
+  | zero => exact fun r hr h => start r hr (by omega)
+  | succ j ih =>
+    exact fun r hr h => step j r hr (higher rows k c r _ _ fun s hs e => ih s hs (by omega))
+
 theorem recover (rows : List A) (k : A → Nat) (c : A → A → Bool) (x y : Vec A)
     (low : ∀ f ∈ known rows k c, f x = f y)
     (up : ∀ s ∈ extra rows k, x s = y s) :
     ∀ r ∈ rows, x r = y r := by
-  have step : ∀ j : Nat, ∀ r ∈ rows, 3 ≤ k r + j → x r = y r := by
-    intro j
-    induction j with
-    | zero =>
-      intro r hr a
-      exact up r (by simp [extra,hr]; omega)
-    | succ j ih =>
-      intro r hr a
-      by_cases g : 2 < k r
-      · exact up r (by simp [extra,hr,g])
-      have eq := low (observe rows k c r) (List.mem_map.mpr
-        ⟨r,by simp [hr]; omega,rfl⟩)
-      have e := higher rows k c r x y (fun s hs hs' => ih s hs (by omega))
-      unfold observe at eq
-      omega
-  exact fun r hr => step 3 r hr (by omega)
+  have high (r) (hr : r ∈ rows) (g : 2 < k r) := up r (by simp [extra,hr,g])
+  refine threeSteps rows k c (fun _ => x) (fun _ => y) high ?_
+  intro _ r hr e
+  dsimp only at e ⊢
+  by_cases g : 2 < k r
+  · exact high r hr g
+  have eq := low (observe rows k c r) (List.mem_map.mpr ⟨r,by simp [hr]; omega,rfl⟩)
+  unfold observe at eq
+  omega
 
 def cells (rows : List A) (k : A → Nat) : List (Test A) :=
   (extra rows k).map (fun r x => x r)
@@ -210,21 +211,16 @@ def data (rows : List A) (k : A → Nat) (c : A → A → Bool) (x : Vec A) : Ve
 
 theorem inversion (rows : List A) (k : A → Nat) (c : A → A → Bool) (given : Vec A) :
     ∀ r ∈ rows, data rows k c (decode rows k c given 3) r = given r := by
-  have stable : ∀ j : Nat, ∀ r ∈ rows, 3 ≤ k r + j →
-      decode rows k c given (j+1) r = decode rows k c given j r := by
-    intro j
-    induction j with
-    | zero =>
-      intro r _ h
-      simp [decode,show k r > 2 by omega]
-    | succ j ih =>
-      intro r _ h
-      have e := higher rows k c r _ _ (fun s hs hs' => ih s hs (by omega))
+  have stable := threeSteps rows k c (fun j => decode rows k c given (j+1))
+    (decode rows k c given) (by intro r _ h; simp [decode,h]) (by
+      intro j r _ e
+      dsimp only at e ⊢
       rw [decode]
       simp only [e]
-      rw [show decode rows k c given (j+1) r = _ from congrFun (decode.eq_2 ..) r]
+      rw [show decode rows k c given (j+1) r = _ from congrFun (decode.eq_2 ..) r])
   intro r hr
-  have h := stable 3 r hr (by omega)
+  have h := stable r hr
+  dsimp only at h
   rw [decode] at h
   simp only at h
   unfold data observe
@@ -364,14 +360,9 @@ theorem splitHits (x : Sample I) (i : I × Bool) (is : List (I × Bool)) :
     hits x is = hits (select i x) is + hits (select (opposite i) x) is := by
   induction is generalizing x with
   | nil =>
-    simp only [hits, select, opposite]
-    induction x with
-    | nil => rfl
-    | cons r rs ih =>
-      by_cases h : r i.1 = i.2
-      · simp [h]; omega
-      · have g : r i.1 = !i.2 := by cases e : r i.1 <;> cases f : i.2 <;> simp_all
-        simp [g]; omega
+    have flip : ∀ a b : Bool, (!decide (a = b)) = (a == !b) := by decide
+    simpa [hits,select,opposite,List.countP_eq_length_filter,flip] using
+      List.length_eq_countP_add_countP (fun r => r i.1 == i.2) (l := x)
   | cons j js ih =>
     have comm (a b : I × Bool) : select a (select b x) = select b (select a x) := by
       simp [select,List.filter_filter,Bool.and_comm]

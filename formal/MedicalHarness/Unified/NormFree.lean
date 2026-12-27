@@ -1,4 +1,4 @@
-import MedicalHarness.Global.Solver.Options
+import MedicalHarness.Unified.Irredundance
 
 /-! 同一次选择中的许可或建议，与另一项禁止是否互斥，可以逐对规定。
     有向闭包先于选择。任何读法都须另核同项肯否，不能改写成两种语气。 -/
@@ -191,18 +191,26 @@ variable {I X : Type}
 def agree (D : X → Prop) (solve : (I → Prop) → X → Prop) (a b : I → Prop) :=
   ∀ x, D x → (solve a x ↔ solve b x)
 
+/-- 一个诊断输入读出一个开关的反面，故仅一个方向的可补包含
+    就能沿反方向恢复有效开关的包含。这一步不要求放宽律。 -/
+theorem reverse_inclusion (D : X → Prop) (solve : (I → Prop) → X → Prop)
+    (live : I → Prop)
+    (one : ∀ i, live i → ∃ x, D x ∧ ∀ a, solve a x ↔ ¬a i)
+    (a b : I → Prop) (sub : ∀ x, D x → solve a x → solve b x) :
+    ∀ i, live i → b i → a i := by
+  intro i hi hb
+  obtain ⟨x,hx,test⟩ := one i hi
+  exact Classical.byContradiction fun n => (test b).mp (sub x hx ((test a).mpr n)) hb
+
 theorem distinguish (D : X → Prop) (solve : (I → Prop) → X → Prop)
     (live : I → Prop)
     (one : ∀ i, live i → ∃ x, D x ∧ ∀ a, solve a x ↔ ¬a i)
     (only : ∀ a b, (∀ i, live i → (a i ↔ b i)) → agree D solve a b)
     (a b : I → Prop) :
     agree D solve a b ↔ ∀ i, live i → (a i ↔ b i) := by
-  refine ⟨?_,only a b⟩
-  intro same i hi
-  obtain ⟨x,hx,test⟩ := one i hi
-  have contra := (test a).symm.trans ((same x hx).trans (test b))
-  exact ⟨fun h => Classical.byContradiction fun n => contra.mpr n h,
-         fun h => Classical.byContradiction fun n => contra.mp n h⟩
+  refine ⟨fun same i hi => ?_,only a b⟩
+  exact ⟨reverse_inclusion D solve live one b a (fun x h => (same x h).mpr) i hi,
+    reverse_inclusion D solve live one a b (fun x h => (same x h).mp) i hi⟩
 
 /-- 无损保留所有最宽松输入的最大开关集。可以共同保留需独立回验；
     单项未发现反例不足以充当这个前提。 -/
@@ -257,35 +265,18 @@ theorem listed_string (v : List Bool) (n : Nat) (size : v.length = n) : v ∈ st
 
 theorem capacity (u v : List (List Bool)) (nodup : u.Nodup)
     (inside : ∀ x ∈ u, x ∈ v) : u.length ≤ v.length := by
-  induction u generalizing v with
-  | nil => simp
-  | cons a u ih =>
-    obtain ⟨fresh,distinct⟩ := List.nodup_cons.mp nodup
-    have head := inside a (by simp)
-    have sub : ∀ x ∈ u, x ∈ v.erase a := by
-      intro x hx
-      have neq : x ≠ a := fun eq => fresh (eq ▸ hx)
-      exact (List.mem_erase_of_ne neq).mpr (inside x (by simp [hx]))
-    have h := ih _ distinct sub
-    rw [List.length_erase_of_mem head] at h
-    cases v with
-    | nil => simp at head
-    | cons => simp at h ⊢; omega
+  exact Irredundance.count nodup Eq (fun x hx => ⟨x,inside x hx,rfl⟩)
+    (fun _ _ _ _ _ x y => x.trans y.symm)
 
 /-- 若 n 个可辨开关任取，任何能区分全部回答域的二值问法最坏至少要问 n 次。 -/
 theorem query_bound (n k : Nat) (answers : List Bool → List Bool)
     (size : ∀ v ∈ strings n, (answers v).length = k)
     (separates : ∀ u ∈ strings n, ∀ v ∈ strings n, answers u = answers v → u = v) :
     n ≤ k := by
-  have distinct : ((strings n).map answers).Nodup := by
-    apply List.pairwise_map.mpr
-    exact List.Pairwise.imp_of_mem (fun ha hb ne eq => ne (separates _ ha _ hb eq)) (no_repeat n)
-  have subsetAll : ∀ x ∈ (strings n).map answers, x ∈ strings k := by
-    intro x hx
-    obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hx
-    exact listed_string _ _ (size v hv)
-  have h := capacity _ _ distinct subsetAll
-  rw [List.length_map,count_strings,count_strings] at h
+  have h := Irredundance.count (ys := strings k) (no_repeat n) (fun v y => answers v = y)
+    (fun v hv => ⟨_,listed_string _ _ (size v hv),rfl⟩)
+    (fun u hu v hv _ a b => separates u hu v hv (a.trans b.symm))
+  rw [count_strings,count_strings] at h
   exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp h
 
 end MedicalHarness.Unified.NormFree

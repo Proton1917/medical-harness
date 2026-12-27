@@ -1,6 +1,7 @@
 import MedicalHarness.Global.Books.BC
 import MedicalHarness.Global.Books.JG
 import MedicalHarness.Studies.SH11B
+import MedicalHarness.Unified.Core
 
 /-! 在固定方本和施用事件上比较方药规则。主列、制法、剂次、反应、建议分开解释。 -/
 namespace MedicalHarness.Unified.Medication
@@ -49,8 +50,10 @@ theorem root_required {K : Type} (key : Claim → K)
     ∃ m, Fits BC346.allRows m ∧ ¬∃ f : K → Prop, ∀ x, f (key x) ↔ m x := by
   obtain ⟨m,hm,r,_,_,w,_⟩ := BC.role_models False False
   refine ⟨m,hm,?_⟩
-  rintro ⟨f,ok⟩
-  exact w.mp ((ok _).mp (merged ▸ (ok _).mpr r))
+  have read := Core.predicate (fun _ => True) key m
+  simp only [true_implies] at read
+  rw [read]
+  exact fun det => w.mp ((det _ _ merged).mp r)
 
 /-- 固定同一对相畏或相杀材料。两项仅给一项时，另一项正反均可。
     此处的反面是序录“不尔”读作明禁的范围。 -/
@@ -70,8 +73,9 @@ theorem no_unary_decoder {U : Type} (extra : U) (d : Drug) (hd : d ∈ BC.trio) 
   obtain ⟨m,hm,_⟩ := BC.role_models True False
   refine ⟨⟨m,hm⟩,?_⟩
   rintro ⟨f,h⟩
-  have v := h m hm true (BC.column_limit.2.1 d hd).1
-  exact (by decide : true ≠ false) ((v true).symm.trans (v false))
+  have det := (Core.recover_iff (fun _ => True) (fun _ => extra) (BC000.allowed true)).mp
+    ⟨f m,fun needs _ => h m hm true (BC.column_limit.2.1 d hd).1 needs⟩
+  exact (by decide : true ≠ false) (det true false trivial trivial rfl)
 
 /-- 三味等分作为复方查询。任意逐味的整数评分相加后作一次阈值比较，
     均不能在此四个正份数输入上如实判断。 -/
@@ -139,20 +143,52 @@ def Triggers (e p : Option Bool) (s j : Prop) :=
   ∃ x y, Completes e x ∧ Completes p y ∧
     (s ↔ X20.nextSong (x = true) (y = true)) ∧ (j ↔ X20.nextJin (x = true))
 
+/-- 另本“下少”要求已下并且量少。量少蕴含已下；量少未记不作未下。
+    narrow 为固定读法，不能按患者另取。 -/
+def Variant (e p little : Option Bool) (narrow s j : Prop) :=
+  ∃ x y z, Completes e x ∧ Completes p y ∧ Completes little z ∧
+    (z = true → x = true) ∧
+    (s ↔ X20.nextSong (x = true) (y = true ∧ (narrow → z = true))) ∧
+    (j ↔ X20.nextJin (x = true))
+
+/-- 三个可缺测坐标的全部联合答案。未下且明载量少的输入没有补全。 -/
+theorem variant_iff (e p l : Option Bool) (narrow s j : Prop) :
+    Variant e p l narrow s j ↔
+      (Completes e false ∧ Completes l false ∧ ¬s ∧ j) ∨
+      (Completes e true ∧ Completes p false ∧ ¬s ∧ ¬j) ∨
+      (Completes e true ∧ Completes p true ∧ Completes l true ∧ s ∧ ¬j) ∨
+      (Completes e true ∧ Completes p true ∧ Completes l false ∧ (s ↔ ¬narrow) ∧ ¬j) := by
+  obtain ⟨w,hw⟩ := SH.extensible p
+  obtain ⟨u,hu⟩ := SH.extensible l
+  constructor
+  · rintro ⟨x,y,z,hx,hy,hz,h,hs,hj⟩
+    cases x <;> cases y <;> cases z <;>
+      simp [X20.nextSong,X20.nextJin] at h hs hj <;> grind
+  · rintro (⟨a,b,c,d⟩|⟨a,b,c,d⟩|⟨a,b,c,d,f⟩|⟨a,b,c,d,f⟩)
+    · exact ⟨false,w,false,a,hw,b,by simp [X20.nextSong,X20.nextJin,c,d]⟩
+    · exact ⟨true,false,u,a,b,hu,by simp [X20.nextSong,X20.nextJin,c,d]⟩
+    · exact ⟨true,true,true,a,b,c,by simp [X20.nextSong,X20.nextJin,d,f]⟩
+    · exact ⟨true,true,false,a,b,c,by simp [X20.nextSong,X20.nextJin,d,f]⟩
+
+/-- 程度未记、且不用“下少”限制时，逐个共同补全投影。
+    反向可把“下少”取为假，不改变已下与否或病仍在与否。 -/
+theorem variant_projection (e p : Option Bool) (s j : Prop) :
+    Variant e p none False s j ↔ Triggers e p s j := by
+  constructor
+  · rintro ⟨x,y,_,hx,hy,_,_,hs,hj⟩
+    exact ⟨x,y,hx,hy,by simpa using hs,hj⟩
+  · rintro ⟨x,y,hx,hy,hs,hj⟩
+    exact ⟨x,y,false,hx,hy,by simp [Completes],by simp,by simpa using hs,hj⟩
+
 /-- 双向刻画全部部分记录。第二项未记在未下支上无碍。 -/
 theorem triggers_iff (e p : Option Bool) (s j : Prop) :
     Triggers e p s j ↔
       (Completes e true ∧ Completes p true ∧ s ∧ ¬j) ∨
       (Completes e false ∧ ¬s ∧ j) ∨
       (Completes e true ∧ Completes p false ∧ ¬s ∧ ¬j) := by
-  obtain ⟨y,hy⟩ := SH.extensible p
-  constructor
-  · rintro ⟨x,z,hx,hz,hs,hj⟩
-    cases x <;> cases z <;> simp [X20.nextSong,X20.nextJin] at hs hj <;> grind
-  · rintro (⟨he,hp,hs,hj⟩|⟨he,hs,hj⟩|⟨he,hp,hs,hj⟩)
-    · exact ⟨true,true,he,hp,by simp [X20.nextSong,hs],by simp [X20.nextJin,hj]⟩
-    · exact ⟨false,y,he,hy,by simp [X20.nextSong,hs],by simp [X20.nextJin,hj]⟩
-    · exact ⟨true,false,he,hp,by simp [X20.nextSong,hs],by simp [X20.nextJin,hj]⟩
+  rw [← variant_projection, variant_iff]
+  simp only [completes_iff]
+  grind
 
 theorem four_records :
     (∀ s j, Triggers (some true) (some true) s j ↔ s ∧ ¬j) ∧
@@ -197,12 +233,19 @@ theorem joint_iff (s j exactS exactJ same : Prop) :
   · rintro ⟨a,b⟩
     refine ⟨s ∨ (same ∧ j), j ∨ (same ∧ s), ⟨Or.inl,?_⟩,⟨Or.inl,?_⟩,?_⟩ <;> grind
 
+theorem variant_domain (x y z narrow exactS exactJ : Prop) :
+    Joint (X20.nextSong x (y ∧ (narrow → z))) (X20.nextJin x) exactS exactJ True ↔
+      (exactS → x) ∧ (exactJ → ¬(x ∧ y ∧ (narrow → z))) := by
+  simp only [joint_iff,X20.nextSong,X20.nextJin]
+  grind
+
 /-- 无论模型怎样内部表示，所有允许输入都有共同要求的最大域。 -/
 theorem largest_domain (D : Prop → Prop → Prop) (exactS exactJ : Prop) :
     (∀ x y, D x y → Joint (X20.nextSong x y) (X20.nextJin x) exactS exactJ True) ↔
     ∀ x y, D x y → (exactS → x) ∧ (exactJ → ¬(x ∧ y)) := by
-  simp only [joint_iff,X20.nextSong,X20.nextJin]
-  grind
+  have ordinary (x y : Prop) := variant_domain x y False False exactS exactJ
+  simp only [false_implies, and_true] at ordinary
+  simp only [ordinary]
 
 theorem universal_iff (exactS exactJ : Prop) :
     (∀ x y, Joint (X20.nextSong x y) (X20.nextJin x) exactS exactJ True) ↔
@@ -226,27 +269,16 @@ theorem answer_iff (e p : Option Bool) (exactS exactJ : Prop) :
       (Completes e false ∧ ¬exactS) ∨
       (Completes e true ∧ Completes p false ∧ ¬exactS ∧ ¬exactJ)) ∧
     (Answer e p exactS exactJ False ↔ Completes e true ∧ Completes p false) := by
-  constructor
-  · constructor
-    · rintro ⟨s,j,tr,hs,hj⟩
-      rw [triggers_iff] at tr
-      unfold Rule at hs hj
-      grind
-    · rintro (⟨a,b,c⟩|⟨a,c⟩|⟨a,b,c,d⟩)
-      · exact ⟨True,False,(triggers_iff _ _ _ _).mpr (.inl ⟨a,b,trivial,id⟩),
-          by simp [Rule],by simp [Rule,c]⟩
-      · exact ⟨False,True,(triggers_iff _ _ _ _).mpr (.inr (.inl ⟨a,id,trivial⟩)),
-          by simp [Rule,c],by simp [Rule]⟩
-      · exact ⟨False,False,(triggers_iff _ _ _ _).mpr (.inr (.inr ⟨a,b,id,id⟩)),
-          by simp [Rule,c],by simp [Rule,d]⟩
-  · constructor
-    · rintro ⟨s,j,tr,hs,hj⟩
-      rw [triggers_iff] at tr
-      unfold Rule at hs hj
-      grind
-    · rintro ⟨a,b⟩
-      exact ⟨False,False,(triggers_iff _ _ _ _).mpr (.inr (.inr ⟨a,b,id,id⟩)),
-        by simp [Rule],by simp [Rule]⟩
+  -- 取同一补全给出的两项触发值，再读要求。穷尽真值不要求补记缺失的观察。
+  have bits (F : Prop → Prop) : (∃ t, F t) ↔ F True ∨ F False := by
+    constructor
+    · rintro ⟨t,h⟩
+      rcases Classical.propComplete t with rfl|rfl
+      · exact .inl h
+      · exact .inr h
+    · rintro (h|h) <;> exact ⟨_,h⟩
+  simp only [Answer,bits,triggers_iff,Rule]
+  grind
 end NextDay
 
 /-- 两书同指一次给药的“下”、同指次日要求，且能独立判断病仍在。
@@ -357,12 +389,13 @@ theorem dose_key_iff {K : Type} (key : Dose → K) (records : Dose → Prop)
     (∀ history : Dose → Response, ∃ f : K → Prop,
      ∀ d, records d → (f (key d) ↔ Stop d (history d))) ↔
     ∀ a b, records a → records b → key a = key b → a = b := by
+  have read (h : Dose → Response) := Core.predicate records key (fun d => Stop d (h d))
+  simp only [read]
   constructor
   · intro recover a b ha hb eq
     apply Classical.byContradiction
     intro diff
     let history := fun d => if d = a then Response.mk true true true else ⟨none,none,none⟩
-    obtain ⟨f,h⟩ := recover history
     have yes : Stop a (history a) := by
       rcases (valid a ha).2 with g | ⟨c,n⟩
       · simp [stop_projection a _ (.inl g),g,history]
@@ -370,10 +403,9 @@ theorem dose_key_iff {K : Type} (key : Dose → K) (records : Dose → Prop)
     have no : ¬Stop b (history b) := by
       have scope := (valid b hb).2.imp_right And.left
       simp [stop_projection b _ scope,history,Ne.symm diff,SH.stop]
-    exact no ((h b hb).mp (eq ▸ (h a ha).mpr yes))
-  · intro inj history
-    refine ⟨fun k => ∃ d, records d ∧ key d = k ∧ Stop d (history d),fun d hd => ?_⟩
-    exact ⟨fun ⟨b,hb,e,h⟩ => inj b d hb hd e ▸ h,fun h => ⟨d,hd,rfl,h⟩⟩
+    exact no ((recover history a b ha hb eq).mp yes)
+  · intro inj history a b ha hb eq
+    rw [inj a b ha hb eq]
 
 /-- 同一病程、同一方本但给药事件不同，消去事件与序数的键已经不足。 -/
 theorem two_doses :
@@ -414,45 +446,6 @@ theorem swapped_response :
     fun _ => some true,?_⟩
   simp [first,later,review,AtDay,Event.Before,Event.DayGap,(answer_iff _ _ _ _).1,
     completes_iff]
-
-/-- 另本“下少”要求已下并且量少。量少蕴含已下；量少未记不作未下。
-    narrow 为固定读法，不能按患者另取。 -/
-def Variant (e p little : Option Bool) (narrow s j : Prop) :=
-  ∃ x y z, Completes e x ∧ Completes p y ∧ Completes little z ∧
-    (z = true → x = true) ∧
-    (s ↔ X20.nextSong (x = true) (y = true ∧ (narrow → z = true))) ∧
-    (j ↔ X20.nextJin (x = true))
-
-/-- 三个可缺测坐标的全部联合答案。未下且明载量少的输入没有补全。 -/
-theorem variant_iff (e p l : Option Bool) (narrow s j : Prop) :
-    Variant e p l narrow s j ↔
-      (Completes e false ∧ Completes l false ∧ ¬s ∧ j) ∨
-      (Completes e true ∧ Completes p false ∧ ¬s ∧ ¬j) ∨
-      (Completes e true ∧ Completes p true ∧ Completes l true ∧ s ∧ ¬j) ∨
-      (Completes e true ∧ Completes p true ∧ Completes l false ∧ (s ↔ ¬narrow) ∧ ¬j) := by
-  obtain ⟨w,hw⟩ := SH.extensible p
-  obtain ⟨u,hu⟩ := SH.extensible l
-  constructor
-  · rintro ⟨x,y,z,hx,hy,hz,h,hs,hj⟩
-    cases x <;> cases y <;> cases z <;>
-      simp [X20.nextSong,X20.nextJin] at h hs hj <;> grind
-  · rintro (⟨a,b,c,d⟩|⟨a,b,c,d⟩|⟨a,b,c,d,f⟩|⟨a,b,c,d,f⟩)
-    · exact ⟨false,w,false,a,hw,b,by simp [X20.nextSong,X20.nextJin,c,d]⟩
-    · exact ⟨true,false,u,a,b,hu,by simp [X20.nextSong,X20.nextJin,c,d]⟩
-    · exact ⟨true,true,true,a,b,c,by simp [X20.nextSong,X20.nextJin,d,f]⟩
-    · exact ⟨true,true,false,a,b,c,by simp [X20.nextSong,X20.nextJin,d,f]⟩
-
-theorem variant_projection (e p : Option Bool) (s j : Prop) :
-    Variant e p none False s j ↔ Triggers e p s j := by
-  rw [variant_iff,triggers_iff]
-  simp only [completes_iff]
-  grind
-
-theorem variant_domain (x y z narrow exactS exactJ : Prop) :
-    Joint (X20.nextSong x (y ∧ (narrow → z))) (X20.nextJin x) exactS exactJ True ↔
-      (exactS → x) ∧ (exactJ → ¬(x ∧ y ∧ (narrow → z))) := by
-  simp only [joint_iff,X20.nextSong,X20.nextJin]
-  grind
 
 /-- 临床反应未知时的并用结论依赖“下后”读法。
     即使已知病仍在，按“下少”读也允许已下但不属少，两支均不触发。 -/

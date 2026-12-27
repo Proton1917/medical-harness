@@ -1,4 +1,6 @@
 import MedicalHarness.Global.Coverage
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.NormFree
 
 /-! 分类、脉证、腹诊和处置语气同表试验。每个开关控制一组固定规则，
     仅在基础读法不再变动后才按加入约束的方向比较。 -/
@@ -39,14 +41,20 @@ theorem greatest (domain : X → Prop) (good : conservative domain base test t)
     (outside : ∀ i, ¬t i → ∃ y, domain y ∧ Possible (base y) ∧
        ∀ m, base y m → ¬test i y m) :
     conservative domain base test s ↔ Within s t := by
-  constructor
-  · intro ok i hi
-    apply Classical.byContradiction
-    intro n
-    obtain ⟨y,hy,k,block⟩ := outside i n
-    obtain ⟨m,h,a⟩ := ok y hy k
-    exact block m h (a i hi)
-  · exact fun sub y hy k => restrict sub (good y hy k)
+  -- 在固定基础上增加约束，空开关组正好给出原输入的可补性。
+  let solve := fun u y => Possible (accepts base test u y)
+  have empty (y) : solve (fun _ => False) y ↔ Possible (base y) := by
+    simp [solve,Possible,accepts]
+  have same (u) : conservative domain base test u ↔
+      NormFree.agree domain solve u (fun _ => False) :=
+    ⟨fun h y hy => ⟨restrict (fun _ => False.elim),fun k => h y hy ((empty y).mp k)⟩,
+     fun h y hy k => (h y hy).mpr ((empty y).mpr k)⟩
+  rw [same]
+  refine NormFree.greatest domain solve t (fun _ _ sub _ => restrict sub)
+    ((same t).mp good) ?_ s
+  intro i no
+  obtain ⟨y,hy,k,block⟩ := outside i no
+  exact ⟨y,hy,(empty y).mpr k,fun ⟨m,h,a⟩ => block m h (a i rfl)⟩
 
 end Switches
 
@@ -83,6 +91,31 @@ theorem simultaneous_repair (on off : A → Prop) (B : (A → Prop) → Prop)
     ∃ v, fits (fun r => R r ∨ extra r) s v ∧ B v := by
   have h := repair on off seed safe ok
   exact ⟨_,⟨h.1,fun r hr => hr.elim (h.2 r) (add r)⟩,hb⟩
+
+/-- 在固定给证与同一背景下消去无来源的前件和无后继的正项。
+    这是可补性分组的充分方向。只取不会读取被改各项的问题；
+    问宜方和部位时，这一步通常不能使用。 -/
+theorem terminal_projection {Y : Type} (on off : A → Prop) (B : (A → Prop) → Prop)
+    (extra : Law A → Prop) (q : (A → Prop) → Y)
+    (seed : ∀ x, s x → ¬off x)
+    (safe : ∀ r, R r → (∀ x ∈ r.needs, ¬on x) ∧
+       ∀ y, r.gives = some y → off y → ∃ x ∈ r.needs, off x ∧ ¬on x)
+    (rest : ∀ r, extra r →
+      (∃ x ∈ r.needs, off x ∧ ¬on x) ∨ ∃ y, r.gives = some y ∧ on y)
+    (stable : ∀ v, B v → B (revise on off v))
+    (forget : ∀ v, q (revise on off v) = q v) :
+    ExactProjection (Core.image (fun v => fits R s v ∧ B v) q)
+      (fun v => fits (fun r => R r ∨ extra r) s v ∧ B v) q := by
+  apply Core.projection
+  · exact fun v h => ⟨v,⟨⟨h.1.1,fun r k => h.1.2 r (.inl k)⟩,h.2⟩,rfl⟩
+  · rintro _ ⟨v,⟨h,b⟩,rfl⟩
+    refine ⟨revise on off v,⟨⟨(repair on off seed safe h).1,?_⟩,stable v b⟩,forget v⟩
+    rintro r (a | a)
+    · exact (repair on off seed safe h).2 r a
+    · intro hit
+      rcases rest r a with ⟨x,e,g,n⟩ | ⟨y,e,hp⟩
+      · exact False.elim (((hit x e).resolve_left n).2 g)
+      · exact ⟨y,e,.inl hp⟩
 
 end Guard
 
@@ -149,8 +182,10 @@ theorem full_iff {M : Type} (r : Reading) (full : M → Prop)
   ⟨fun ⟨m,h⟩ => (local_exact r).mp (project m h), witness⟩
 
 /-- 从低位到高位依次为 w、d、B、C、n、t、x。 -/
-def mask (k : Nat) : Reading :=
-  ⟨k.testBit 0,k.testBit 1,k.testBit 2,k.testBit 3,k.testBit 4,k.testBit 5,k.testBit 6⟩
+def reading (s : Fin 7 → Prop) : Reading :=
+  ⟨s 0,s 1,s 2,s 3,s 4,s 5,s 6⟩
+
+def mask (k : Nat) : Reading := reading (fun i => k.testBit i.val)
 
 def allowed (k : Nat) :=
   let bit := k.testBit
@@ -160,10 +195,47 @@ def allowed (k : Nat) :=
 theorem bridge (k : Nat) : allowed k = true ↔ Possible (localRules (mask k)) := by
   rw [local_exact]
   have neg (b : Bool) : (!b) = true ↔ ¬b = true := by cases b <;> decide
-  simp only [allowed,obstacle,mask,floats,neg,Bool.and_eq_true,Bool.or_eq_true,and_assoc]
+  simp only [allowed,obstacle,mask,reading,floats,neg,Bool.and_eq_true,Bool.or_eq_true,and_assoc]
+  rfl
 
 def top (k : Nat) :=
   allowed k && (List.range 7).all (fun j => k.testBit j || !(allowed (k ||| (1 <<< j))))
+
+/-- 七项条件只加强固定表。程序逐项试开所得的极大点，恰好没有更大的可行组。 -/
+theorem top_iff (k : Nat) :
+    let on := fun i : Fin 7 => k.testBit i.val = true
+    top k ↔ Possible (localRules (mask k)) ∧
+      ∀ t, Within on t → Possible (localRules (reading t)) → Within t on := by
+  intro on
+  let P := fun t => Possible (localRules (reading t))
+  have down (s t) (sub : Within s t) : P t → P s := by
+    simp only [P,local_exact]
+    apply mt
+    simp only [obstacle,floats,reading]
+    exact Or.imp (And.imp (Or.imp (sub 0) (sub 1))
+      (Or.imp (And.imp (sub 2) (sub 4)) (And.imp (sub 3) (sub 5))))
+      (And.imp (sub 6) (And.imp (sub 4) (sub 5)))
+  have add (i : Fin 7) : P (fun j => on j ∨ j = i) ↔ allowed (k ||| (1 <<< i.val)) := by
+    rw [bridge]
+    have eq : (fun j => on j ∨ j = i) =
+        (fun j : Fin 7 => (k ||| (1 <<< i.val)).testBit j.val = true) := by
+      funext j
+      simp only [on,Nat.testBit_or,Nat.shiftLeft_eq,Nat.one_mul,Nat.testBit_two_pow,
+        Bool.or_eq_true,decide_eq_true_eq,Fin.ext_iff]
+      exact propext (or_congr Iff.rfl eq_comm)
+    rw [eq]
+    rfl
+  refine Iff.trans ?_ (Core.maximal_iff P down on).symm
+  simp only [top,Bool.and_eq_true,List.all_eq_true,List.mem_range,add,Bool.or_eq_true]
+  refine and_congr (bridge k) ⟨?_,?_⟩
+  · intro h i n
+    have off := (h i.val i.isLt).resolve_left n
+    simpa using off
+  · intro h j hj
+    have v := h ⟨j,hj⟩
+    simp [on] at v
+    simp
+    grind
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1000000 in
@@ -210,6 +282,7 @@ theorem no_recovery {I M N : Type} (old : M → Prop) (newBase : N → Prop)
     (s : I → Prop) :
     ¬ExactProjection old (fun n => newBase n ∧ ∀ i, s i → adds i n) project := by
   obtain ⟨n,h,a,no⟩ := counter
-  exact fun exactness => no (forcedOld.2 _ ((exactness _).mpr ⟨n,⟨h,fun i _ => a i⟩,rfl⟩))
+  exact fun exactness => no (((Core.forall_iff exactness ask).mp forcedOld.2) n
+    ⟨h,fun i _ => a i⟩)
 end Recovery
 end MedicalHarness.Unified.JointTrials

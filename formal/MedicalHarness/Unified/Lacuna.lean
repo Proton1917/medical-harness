@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Interpretation.Alternatives
+import MedicalHarness.Unified.Core
 
 /-! 从有平行文字的候选位推导计数界限。相同条号可以指不同段。
 逐书所列拟方只在所说的药列层面做配对。 -/
@@ -129,8 +130,10 @@ theorem paired_image :
     (0,0) ∉ pairs := by decide
 
 theorem second_identifies {x y z : Nat} (h : (x,z) ∈ pairs) (k : (y,z) ∈ pairs) : x = y := by
-  simp [pairs] at h k
-  omega
+  -- 只用胶姜汤一侧查第一条相合记录，逐一核实它也回答其余同类记录。
+  let lookup j := ((pairs.find? fun p => p.2 == j).map Prod.fst).getD pairs.length
+  have det := (Core.recover_iff (· ∈ pairs) Prod.snd Prod.fst).mp ⟨lookup,by decide⟩
+  exact det (x,z) (y,z) h k rfl
 
 theorem first_loses :
     (1,0) ∈ pairs ∧ (1,3) ∈ pairs ∧ (0 : Nat) ≠ 3 := by decide
@@ -138,6 +141,10 @@ theorem first_loses :
 /-- 单一全局来源。两个问题分别可按一本书回答，不能各自挑一本再说同出一书。 -/
 theorem scope_obstruction :
     (∃ p ∈ pairs, p.1 = 0) ∧ (∃ p ∈ pairs, p.2 = 0) ∧
-    ¬∃ p ∈ pairs, p.1 = 0 ∧ p.2 = 0 := by decide
+    ¬∃ p ∈ pairs, p.1 = 0 ∧ p.2 = 0 := by
+  obtain ⟨_,_,first,second,missing⟩ := paired_image
+  refine ⟨List.mem_map.mp (first 0 (by decide)),List.mem_map.mp (second 0 (by decide)),?_⟩
+  rintro ⟨⟨a,b⟩,h,rfl,rfl⟩
+  exact missing h
 
 end MedicalHarness.Unified.Lacuna

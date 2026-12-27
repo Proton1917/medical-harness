@@ -1,0 +1,1757 @@
+{
+  "dimensions": {
+    "钱": "mass",
+    "片": "count",
+    "枚": "count",
+    "两": "mass",
+    "铢": "mass",
+    "个": "count",
+    "斤": "mass",
+    "合": "capacity",
+    "升": "capacity",
+    "钱匕": "vessel",
+    "尺": "length",
+    "茎": "count",
+    "把": "count",
+    "具": "count",
+    "斗": "capacity",
+    "握": "count",
+    "分": "mass",
+    "枝": "count",
+    "条": "count",
+    "匙": "capacity",
+    "丸": "count",
+    "酒杯": "capacity",
+    "烧酒杯": "capacity",
+    "茶匙": "capacity",
+    "杯": "capacity",
+    "粒": "count",
+    "对": "count"
+  },
+  "independent": [
+    "mass"
+  ],
+  "scales": {
+    "h2": {
+      "dimension": "mass",
+      "unit": "钱",
+      "rates": {
+        "斤": "160",
+        "两": "10",
+        "钱": "1",
+        "分": "1/10"
+      }
+    }
+  },
+  "templates": {
+    "SH195": {
+      "book": "SH",
+      "line": 195,
+      "name": "桂枝汤",
+      "materials": [
+        "桂枝",
+        "芍药",
+        "甘草",
+        "生姜",
+        "大枣"
+      ],
+      "sites": [
+        "桂枝",
+        "芍药",
+        "甘草",
+        "生姜",
+        "大枣"
+      ]
+    },
+    "JG2086": {
+      "book": "JG",
+      "line": 2086,
+      "name": "桂枝汤",
+      "materials": [
+        "桂枝",
+        "芍药",
+        "甘草",
+        "生姜",
+        "大枣"
+      ],
+      "sites": [
+        "桂枝",
+        "芍药",
+        "甘草",
+        "生姜",
+        "大枣"
+      ]
+    },
+    "JG2700": {
+      "book": "JG",
+      "line": 2700,
+      "name": "桂枝汤",
+      "materials": [
+        "桂枝",
+        "芍药",
+        "甘草",
+        "生姜",
+        "大枣"
+      ],
+      "sites": [
+        "桂枝",
+        "芍药",
+        "甘草",
+        "生姜",
+        "大枣"
+      ]
+    },
+    "WB100": {
+      "book": "WB",
+      "line": 100,
+      "name": "桂枝汤",
+      "materials": [
+        "桂枝",
+        "芍药",
+        "炙甘草",
+        "生姜",
+        "大枣"
+      ],
+      "sites": [
+        "桂枝",
+        "芍药",
+        "甘草",
+        "生姜",
+        "大枣"
+      ]
+    },
+    "WB103": {
+      "book": "WB",
+      "line": 103,
+      "name": "银翘散",
+      "materials": [
+        "连翘",
+        "银花",
+        "苦桔梗",
+        "薄荷",
+        "竹叶",
+        "生甘草",
+        "芥穗",
+        "淡豆豉",
+        "牛蒡子"
+      ],
+      "sites": [
+        "连翘",
+        "银花",
+        "苦桔梗",
+        "薄荷",
+        "竹叶",
+        "甘草",
+        "芥穗",
+        "淡豆豉",
+        "牛蒡子"
+      ]
+    },
+    "SH751": {
+      "book": "SH",
+      "line": 751,
+      "name": "白虎汤",
+      "materials": [
+        "知母",
+        "石膏",
+        "甘草",
+        "粳米"
+      ],
+      "sites": [
+        "知母",
+        "石膏",
+        "甘草",
+        "粳米"
+      ]
+    },
+    "WB117": {
+      "book": "WB",
+      "line": 117,
+      "name": "白虎汤",
+      "materials": [
+        "生石膏",
+        "知母",
+        "生甘草",
+        "白粳米"
+      ],
+      "sites": [
+        "石膏",
+        "知母",
+        "甘草",
+        "粳米"
+      ]
+    }
+  },
+  "cases": {
+    "A03": {
+      "name": "桂枝汤",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第一卷　風淫病案·傷風案（內科）",
+      "paragraph": "60",
+      "detail": "列",
+      "procedure": "服後呷熱稀粥一杯",
+      "note": "呷粥一杯不定一升余，生白芍若按生制则与炒法相异",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "川桂枝（八分）",
+          "material": "川桂枝",
+          "prep": [],
+          "site": "桂枝",
+          "trial": true,
+          "terms": [
+            {
+              "value": "8",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "光杏仁（三錢）",
+          "material": "光杏仁（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "清炙甘草（五分）",
+          "material": "清炙甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": true,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "鮮生薑（一錢）",
+          "material": "鮮生薑",
+          "prep": [],
+          "site": "生姜",
+          "trial": true,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "生白芍（七分）",
+          "material": "生白芍",
+          "prep": [],
+          "site": "芍药",
+          "trial": true,
+          "terms": [
+            {
+              "value": "7",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "大紅棗（二枚）",
+          "material": "大紅棗",
+          "prep": [],
+          "site": "大枣",
+          "trial": true,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "枚"
+            }
+          ]
+        }
+      ]
+    },
+    "A13": {
+      "name": "白虎汤",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第一卷　風淫病案·風溫暴泄案（內科）",
+      "paragraph": "194",
+      "detail": "列",
+      "procedure": ".",
+      "note": "未列粳米。另方甘蔗汁不入主列",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "鮮霍斛（二兩）",
+          "material": "鮮霍斛（二兩）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "鮮沙參（三錢）",
+          "material": "鮮沙參（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "川貝母（三錢）",
+          "material": "川貝母（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "生甘草（一錢）",
+          "material": "生甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "生石膏（二兩）",
+          "material": "生石膏",
+          "prep": [],
+          "site": "石膏",
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "鮮生地（二兩）",
+          "material": "鮮生地（二兩）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "raw": "鮮竹葉（三錢）",
+          "material": "鮮竹葉（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "raw": "鮮蘆根（二兩）",
+          "material": "鮮蘆根（二兩）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 9,
+          "raw": "肥知母（三錢）",
+          "material": "肥知母",
+          "prep": [],
+          "site": "知母",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 10,
+          "raw": "麥冬肉（三錢）",
+          "material": "麥冬肉（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 11,
+          "raw": "竺黃片（三錢）",
+          "material": "竺黃片（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        }
+      ]
+    },
+    "A14": {
+      "name": "银翘散",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第一卷　風淫病案·風溫火逆案（內科）",
+      "paragraph": "205",
+      "detail": "列",
+      "procedure": ".",
+      "note": "给大力子与牛蒡子最宽对齐仍缺两位。衄后不能借当时衄证。未见白茅根、侧柏炭、栀子炭",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "蜜銀花（三錢）",
+          "material": "蜜銀花",
+          "prep": [],
+          "site": "银花",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "青連翹（三錢）",
+          "material": "青連翹",
+          "prep": [],
+          "site": "连翘",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "大力子（三錢）",
+          "material": "大力子",
+          "prep": [],
+          "site": "牛蒡子",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "苦桔梗（二錢）",
+          "material": "苦桔梗",
+          "prep": [],
+          "site": "苦桔梗",
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "薄荷（三錢）",
+          "material": "薄荷",
+          "prep": [],
+          "site": "薄荷",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "淡竹葉（三錢）",
+          "material": "淡竹葉",
+          "prep": [],
+          "site": "竹叶",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "raw": "生白芍（三錢）",
+          "material": "生白芍（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "raw": "生甘草（八分）",
+          "material": "生甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "8",
+              "unit": "分"
+            }
+          ]
+        }
+      ]
+    },
+    "A15": {
+      "name": "桂枝汤",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第二卷　寒淫病案·傷寒陰結案（內科）",
+      "paragraph": "924",
+      "detail": "列",
+      "procedure": "去核",
+      "note": "明去芍药，枣去核与吴氏一项相合，个不换枚",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "桂枝尖（一錢）",
+          "material": "桂枝尖",
+          "prep": [],
+          "site": "桂枝",
+          "trial": true,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "黑附子（一錢）",
+          "material": "黑附子（一錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "炙甘草（五分）",
+          "material": "炙甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "生薑（一錢）",
+          "material": "生姜",
+          "prep": [],
+          "site": "生姜",
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "大棗（二個，去核）",
+          "material": "大枣",
+          "prep": [
+            "去核"
+          ],
+          "site": "大枣",
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "个"
+            }
+          ]
+        }
+      ]
+    },
+    "A16": {
+      "name": "白虎汤",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第二卷　寒淫病案·傷寒夾痰案（內科）",
+      "paragraph": "1042",
+      "detail": "列",
+      "procedure": "俾煎湯一大碗，分三次溫飲下",
+      "note": "各三钱兼清半夏。分三次温饮与吴氏分服相合，大碗与杯不可换算",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "生石膏細末（四兩）",
+          "material": "生石膏細末",
+          "prep": [],
+          "site": "石膏",
+          "trial": true,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "知母（一兩）",
+          "material": "知母",
+          "prep": [],
+          "site": "知母",
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "清半夏",
+          "material": "清半夏",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "甘草（各三錢）",
+          "material": "甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "粳米（四錢）",
+          "material": "粳米",
+          "prep": [],
+          "site": "粳米",
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        }
+      ]
+    },
+    "A17": {
+      "name": "桂枝汤",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第二卷　寒淫病案·風寒夾痰飲案（內科）",
+      "paragraph": "1074",
+      "detail": "加味",
+      "procedure": ".",
+      "note": "干姜、五味子各五分，细辛三分为本次明加，主列未展",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "乾薑",
+          "material": "乾薑",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "五味子",
+          "material": "五味子",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "細辛",
+          "material": "細辛",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "分"
+            }
+          ]
+        }
+      ]
+    },
+    "A18": {
+      "name": "白虎汤",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第二卷　寒淫病案·傷寒兼伏熱案（內科）",
+      "paragraph": "1094",
+      "detail": "列",
+      "procedure": "煎至米熟，取清湯三茶鍾，分三次溫飲下，病愈後停服",
+      "note": "米熟与仲景一项相合。病愈后停与病退减须区分",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "生石膏（四兩，不可煅，用煅則傷人）",
+          "material": "生石膏",
+          "prep": [
+            "不可煅"
+          ],
+          "site": "石膏",
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "知母（一兩）",
+          "material": "知母",
+          "prep": [],
+          "site": "知母",
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "甘草（四錢）",
+          "material": "甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "粳米（五錢）",
+          "material": "粳米",
+          "prep": [],
+          "site": "粳米",
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "青連翹（三錢）",
+          "material": "青連翹（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        }
+      ]
+    },
+    "A19": {
+      "name": "银翘散",
+      "book": "1087",
+      "chapter": "初集　四時六淫病案·第六卷　火淫病案·春溫兼寒案（內科）",
+      "paragraph": "2885",
+      "detail": "列",
+      "procedure": "先用活水蘆根一兩，煎湯代水",
+      "note": "芦根另作煎汤，不断与鲜苇根同物。未明杵散",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "金銀花（三錢）",
+          "material": "金銀花",
+          "prep": [],
+          "site": "银花",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "青連翹（三錢）",
+          "material": "青連翹",
+          "prep": [],
+          "site": "连翘",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "焦山梔（三錢）",
+          "material": "焦山梔（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "淡豆豉（三錢）",
+          "material": "淡豆豉",
+          "prep": [],
+          "site": "淡豆豉",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "蘇薄荷（錢半）",
+          "material": "蘇薄荷",
+          "prep": [],
+          "site": "薄荷",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3/2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "蘇葉梗（錢半）",
+          "material": "蘇葉梗（錢半）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3/2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "raw": "牛蒡子（錢半）",
+          "material": "牛蒡子",
+          "prep": [],
+          "site": "牛蒡子",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3/2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "raw": "苦桔梗（一錢）",
+          "material": "苦桔梗",
+          "prep": [],
+          "site": "苦桔梗",
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 9,
+          "raw": "生甘草（五分）",
+          "material": "生甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        }
+      ]
+    },
+    "A20": {
+      "name": "银翘散",
+      "book": "1087",
+      "chapter": "二集　傳染病案·第八卷　時疫喉痧病案·瘟毒喉痧案",
+      "paragraph": "3590",
+      "detail": "名",
+      "procedure": ".",
+      "note": "次服之散无独立药列，后列为汤",
+      "slots": []
+    },
+    "A21": {
+      "name": "银翘散",
+      "book": "1087",
+      "chapter": "二集　傳染病案·第十二卷　時行痘疫病案·春溫疫痘案",
+      "paragraph": "4447",
+      "detail": "列",
+      "procedure": ".",
+      "note": "咳明见，列未见杏仁。青箬尖不径充竹叶，鲜芦根另查用途",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "淨銀花（二錢）",
+          "material": "淨銀花",
+          "prep": [],
+          "site": "银花",
+          "trial": true,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "淨蟬衣（七分）",
+          "material": "淨蟬衣（七分）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "7",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "冬桑葉（二錢）",
+          "material": "冬桑葉（二錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "苦桔梗（一錢）",
+          "material": "苦桔梗",
+          "prep": [],
+          "site": "苦桔梗",
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "青連翹（三錢）",
+          "material": "青連翹",
+          "prep": [],
+          "site": "连翘",
+          "trial": true,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "牛蒡子（錢半）",
+          "material": "牛蒡子",
+          "prep": [],
+          "site": "牛蒡子",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3/2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "raw": "粉丹皮（錢半）",
+          "material": "粉丹皮（錢半）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3/2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "raw": "生甘草（五分）",
+          "material": "生甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 9,
+          "raw": "鮮蘆根（五錢）",
+          "material": "鮮蘆根（五錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 10,
+          "raw": "青箬尖（二錢）",
+          "material": "青箬尖（二錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        }
+      ]
+    },
+    "B13": {
+      "name": "银翘散",
+      "book": "1089",
+      "chapter": "風溫濕熱（附伏邪伏署）",
+      "paragraph": "543",
+      "detail": "列",
+      "procedure": "薄荷七分合包",
+      "note": "薄荷在飞滑石括号内按药位列一次。红灵丹另调。竹茹不充竹叶",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "淡豆豉（三錢）",
+          "material": "淡豆豉",
+          "prep": [],
+          "site": "淡豆豉",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "枳實（三錢五分，切）",
+          "material": "枳實（三錢五分，切）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            },
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "銀花（三錢）",
+          "material": "银花",
+          "prep": [],
+          "site": "银花",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "六曲（四錢）",
+          "material": "六曲（四錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "黑山梔（三錢）",
+          "material": "黑山梔（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "竹茹（三錢）",
+          "material": "竹茹（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "raw": "連翹（三錢）",
+          "material": "连翘",
+          "prep": [],
+          "site": "连翘",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "raw": "楂炭（三錢）",
+          "material": "楂炭（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 9,
+          "raw": "淡芩炭（三錢五分）",
+          "material": "淡芩炭（三錢五分）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            },
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 10,
+          "raw": "紫貝齒（一兩，生杵）",
+          "material": "紫貝齒（一兩，生杵）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 11,
+          "raw": "赤芍（三錢）",
+          "material": "赤芍（三錢）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 12,
+          "raw": "飛滑石（四錢，薄荷七分合包）",
+          "material": "飛滑石（四錢，薄荷七分合包）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 13,
+          "raw": "紅靈丹（一分，用枇書露一兩調服）",
+          "material": "紅靈丹（一分，用枇書露一兩調服）",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 14,
+          "raw": "薄荷七分",
+          "material": "薄荷",
+          "prep": [
+            "合包"
+          ],
+          "site": "薄荷",
+          "trial": false,
+          "terms": [
+            {
+              "value": "7",
+              "unit": "分"
+            }
+          ]
+        }
+      ]
+    },
+    "D12": {
+      "name": "白虎汤",
+      "book": "1093",
+      "chapter": "熱病·熱病夾食重證",
+      "paragraph": "127",
+      "detail": "片",
+      "procedure": ".",
+      "note": "仅首方片段。第132段自注第三诊，不能用其知母补比",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "石膏用至四兩",
+          "material": "石膏",
+          "prep": [],
+          "site": "石膏",
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "硝、黃各用四錢",
+          "material": "硝、黃各用四錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        }
+      ]
+    },
+    "D13": {
+      "name": "桂枝汤",
+      "book": "1093",
+      "chapter": "奔豚·婦人產後奔豚證",
+      "paragraph": "322",
+      "detail": "列",
+      "procedure": ".",
+      "note": "与下一方桂枝四钱、肉桂另炖分开",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "桂枝六錢",
+          "material": "桂枝",
+          "prep": [],
+          "site": "桂枝",
+          "trial": false,
+          "terms": [
+            {
+              "value": "6",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "芍藥四錢",
+          "material": "芍药",
+          "prep": [],
+          "site": "芍药",
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "炙甘草三錢",
+          "material": "炙甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "生薑二錢",
+          "material": "生姜",
+          "prep": [],
+          "site": "生姜",
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "紅棗十枚",
+          "material": "紅棗",
+          "prep": [],
+          "site": "大枣",
+          "trial": true,
+          "terms": [
+            {
+              "value": "10",
+              "unit": "枚"
+            }
+          ]
+        }
+      ]
+    },
+    "D14": {
+      "name": "桂枝汤",
+      "book": "1093",
+      "chapter": "奔豚·青年體弱奔豚證",
+      "paragraph": "333",
+      "detail": "列",
+      "procedure": ".",
+      "note": "肉桂单列，不加到桂枝用量",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "桂枝三錢",
+          "material": "桂枝",
+          "prep": [],
+          "site": "桂枝",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "芍藥三錢",
+          "material": "芍药",
+          "prep": [],
+          "site": "芍药",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "炙甘草二錢",
+          "material": "炙甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "上肉桂五分",
+          "material": "上肉桂五分",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "生薑一錢五分",
+          "material": "生姜",
+          "prep": [],
+          "site": "生姜",
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            },
+            {
+              "value": "5",
+              "unit": "分"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "紅棗六枚",
+          "material": "紅棗",
+          "prep": [],
+          "site": "大枣",
+          "trial": true,
+          "terms": [
+            {
+              "value": "6",
+              "unit": "枚"
+            }
+          ]
+        }
+      ]
+    },
+    "D15": {
+      "name": "白虎汤",
+      "book": "1093",
+      "chapter": "痙病·婦人驚恐痙病",
+      "paragraph": "431",
+      "detail": "列",
+      "procedure": ".",
+      "note": "未列粳米。炙甘草对照吴氏生甘草须另核",
+      "slots": [
+        {
+          "position": 1,
+          "raw": "生石膏三兩",
+          "material": "生石膏",
+          "prep": [],
+          "site": "石膏",
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "两"
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "raw": "肥知母四錢",
+          "material": "肥知母",
+          "prep": [],
+          "site": "知母",
+          "trial": true,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "raw": "炙甘草二錢",
+          "material": "炙甘草",
+          "prep": [],
+          "site": "甘草",
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "raw": "錦紋軍三錢",
+          "material": "錦紋軍三錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "raw": "生黃芩三錢",
+          "material": "生黃芩三錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 6,
+          "raw": "上川連一錢",
+          "material": "上川連一錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "1",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "raw": "粉葛根四錢",
+          "material": "粉葛根四錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "raw": "瓜蔞根四錢",
+          "material": "瓜蔞根四錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "4",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 9,
+          "raw": "遠志肉三錢",
+          "material": "遠志肉三錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "3",
+              "unit": "钱"
+            }
+          ]
+        },
+        {
+          "position": 10,
+          "raw": "石菖蒲二錢",
+          "material": "石菖蒲二錢",
+          "prep": [],
+          "site": null,
+          "trial": false,
+          "terms": [
+            {
+              "value": "2",
+              "unit": "钱"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "complete": "列",
+  "role": "member"
+}

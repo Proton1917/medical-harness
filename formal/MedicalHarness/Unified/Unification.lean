@@ -1,4 +1,5 @@
 import MedicalHarness.Unified.Projection
+import MedicalHarness.Unified.Core
 
 /-! 一个病史上的共同赋值。各家可共用某个已核实的坐标，也可用各自不同的坐标。
 未被任何一家直接看见的通路单独消元。这里的谓词是明确的约束，不用真假标签
@@ -96,10 +97,8 @@ theorem reconstruct (k : Family I A) (xs : List A) (partition : hidden k xs)
 /-- 同时拼成整组，包含任意局部语句和局部模型之间的依赖。 -/
 theorem simultaneous (k : Family I A) (xs : List A) (partition : hidden k xs) :
     ExactProjection (admissible k xs) (fits k) (view k) := by
-  intro r
-  constructor
-  · exact fun ok => ⟨_,reconstruct k xs partition r ok⟩
-  · rintro ⟨v,ok,rfl⟩
+  refine Core.projection _ _ _ ?_ (fun r ok => ⟨_,reconstruct k xs partition r ok⟩)
+  · intro v ok
     refine ⟨forget k v ok,?_⟩
     intro c hc
     obtain ⟨a,b,t,e⟩ := to_table k.bridge xs v ok.2 c hc
@@ -109,20 +108,14 @@ theorem simultaneous (k : Family I A) (xs : List A) (partition : hidden k xs) :
     exact ⟨a,b,t,Iff.trans ⟨fun ⟨_,_,p⟩ => p,fun p => ⟨i,hi,p⟩⟩ e⟩
 
 def supported (k : Family I A) (xs : List A) (i : I) (m : A → Prop) :=
-  ∃ r, admissible k xs r ∧ r i = m
+  Core.image (admissible k xs) (fun r => r i) m
 
 def whole (k : Family I A) (i : I) (m : A → Prop) :=
   k.theory i m ∧ ∀ a, m a → k.visible i a
 
 theorem one (k : Family I A) (xs : List A) (partition : hidden k xs) (i : I) :
-    ExactProjection (supported k xs i) (fits k) (fun v => view k v i) := by
-  intro m
-  constructor
-  · rintro ⟨r,h,rfl⟩
-    obtain ⟨v,hv,e⟩ := (simultaneous k xs partition r).mp h
-    exact ⟨v,hv,congrFun e i⟩
-  · rintro ⟨v,h,rfl⟩
-    exact ⟨_,(simultaneous k xs partition _).mpr ⟨v,h,rfl⟩,rfl⟩
+    ExactProjection (supported k xs i) (fits k) (fun v => view k v i) :=
+  Core.compose (p := fun r : Row I A => r i) (fun _ => Iff.rfl) (simultaneous k xs partition)
 
 theorem upper (k : Family I A) (xs : List A) (i : I) (m : A → Prop)
     (h : supported k xs i m) : whole k i m := by
@@ -189,15 +182,8 @@ theorem same_parameter {Θ S : Type} (ks : Θ → Family I A) (hide : Θ → Lis
     (evidence : S → Row I A → Prop) :
     (∃ t, choose t ∧ ∀ s, domain s → ∃ v, fits (ks t) v ∧ evidence s (view (ks t) v)) ↔
     ∃ t, choose t ∧ ∀ s, domain s → ∃ r, admissible (ks t) (hide t) r ∧ evidence s r := by
-  constructor
-  · rintro ⟨t,h,all⟩
-    refine ⟨t,h,fun s hs => ?_⟩
-    obtain ⟨v,p,e⟩ := all s hs
-    exact ⟨_,(simultaneous _ _ (ok t) _).mpr ⟨v,p,rfl⟩,e⟩
-  · rintro ⟨t,h,all⟩
-    refine ⟨t,h,fun s hs => ?_⟩
-    obtain ⟨r,p,e⟩ := all s hs
-    obtain ⟨v,hv,rfl⟩ := (simultaneous _ _ (ok t) _).mp p
-    exact ⟨_,hv,e⟩
+  exact exists_congr fun t => and_congr_right fun _ => forall_congr' fun s =>
+    imp_congr_right fun _ => ((Core.all_tests _ _ _).mp
+      (simultaneous _ _ (ok t)) (evidence s)).symm
 
 end MedicalHarness.Unified.Unification

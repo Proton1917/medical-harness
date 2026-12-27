@@ -1,4 +1,5 @@
 import MedicalHarness.Global.Interpretation.LabelClosure
+import MedicalHarness.Unified.Core
 
 /-! 三处受阻的条件、保真约简以及改读后极小反证的变化。 -/
 namespace MedicalHarness.Unified.Branches
@@ -154,30 +155,28 @@ variable {s : X → Prop} {hard ban offer : X → J → Prop}
     这是模型投影等式，不要求对可撤回的输出使用单调推理。 -/
 theorem priority_projection (s : X → Prop) (hard ban offer : X → J → Prop) (x : X) :
     (∃ v, priority s hard ban offer (x,v)) ↔ background s hard ban x := by
-  constructor
-  · exact fun ⟨_,base,h,b,_⟩ => ⟨base,fun j k n => b j n (h j k)⟩
-  · rintro ⟨base,no⟩
-    refine ⟨fun j => hard x j ∨ (offer x j ∧ ¬ban x j),base,fun _ h => .inl h,?_,
-      fun _ o n => .inr ⟨o,n⟩⟩
-    exact fun j b a => a.elim (fun h => no j h b) (fun h => h.2 b)
+  -- 对齐的键已经是同次、同法、同一语气的 j。先按完整背景剔除被禁的指征。
+  have test := Core.signed (fun j => hard x j ∨ (offer x j ∧ ¬ban x j)) (ban x) id
+  simp [or_imp,forall_and] at test
+  simp only [priority,background,exists_and_left]
+  simpa only [and_assoc,and_left_comm,and_comm] using and_congr_right (a := s x) (fun _ => test)
 
 /-- 指征已经有据时，对所有补全都必须给最终结论恰要求禁令不再可能。
     选取某一份无禁令的赋值远远不够。 -/
 theorem priority_forced (j : J) (ready : ∀ x, background s hard ban x → offer x j) :
     Forced (priority s hard ban offer) (fun m => m.2 j) ↔
     Forced (background s hard ban) (fun x => ¬ban x j) := by
-  constructor
-  · rintro ⟨⟨⟨x,v⟩,m⟩,all⟩
-    refine ⟨⟨x,(priority_projection _ _ _ _ _).mp ⟨v,m⟩⟩,?_⟩
-    intro y base b
-    obtain ⟨w,h⟩ := (priority_projection _ _ _ offer _).mpr base
-    exact h.2.2.1 j b (all _ h)
-  · rintro ⟨⟨x,k⟩,no⟩
-    obtain ⟨v,p⟩ := (priority_projection _ _ _ offer _).mpr k
-    refine ⟨⟨(x,v),p⟩,?_⟩
-    rintro ⟨y,w⟩ h
-    have base := (priority_projection _ _ _ _ _).mp ⟨w,h⟩
-    exact h.2.2.2 j (ready y base) (no y base)
+  have exactness : ExactProjection (background s hard ban) (priority s hard ban offer)
+      Prod.fst := by
+    apply Core.projection
+    · exact fun m h => (priority_projection _ _ _ _ _).mp ⟨m.2,h⟩
+    · intro x h
+      obtain ⟨v,k⟩ := (priority_projection _ _ _ offer _).mpr h
+      exact ⟨(x,v),k,rfl⟩
+  rw [projection_forced exactness]
+  refine and_congr_right fun _ => ⟨fun f m h b => h.2.2.1 j b (f m h),?_⟩
+  intro f m h
+  exact h.2.2.2 j (ready _ ((exactness _).mpr ⟨m,h,rfl⟩)) (f m h)
 
 /-- 与求解器和优先策略无关的损失下界。若一份只补证的记录可以实现，
     且其中有同次禁令，则原记录不可能强制相斥结论。 -/

@@ -14,24 +14,23 @@ def ends (xs : List Span) (l u : Rat) :=
   (∃ p ∈ xs, ratio p = l) ∧ (∃ p ∈ xs, ratio p = u) ∧
   ∀ p ∈ xs, l ≤ ratio p ∧ ratio p ≤ u
 
-/-- 给同一把尺。只要端点出现，全部行和两个端点允许的尺度与偏差完全一致。 -/
-theorem envelope {xs : List Span} {l u r e : Rat} (h : ends xs l u) (hr : 0 < r) :
-    shared xs r e ↔ 1-e ≤ r*l ∧ r*u ≤ 1+e := by
+/-- 所有行共用正系数。下限只查最小比值，上限只查最大比值。
+    上下两式可用不同系数，因而也包含要求正反两向同时受限的情形。 -/
+private theorem extremes {xs : List Span} {l u a b : Rat} (h : ends xs l u)
+    (ha : 0 < a) (hb : 0 < b) (d e : Rat) :
+    (∀ p ∈ xs, d ≤ a*ratio p ∧ b*ratio p ≤ e) ↔ d ≤ a*l ∧ b*u ≤ e := by
   obtain ⟨⟨p,hp,rfl⟩,⟨q,hq,rfl⟩,bd⟩ := h
   constructor
-  · intro k
-    exact ⟨(k p hp).1,(k q hq).2⟩
-  · rintro ⟨a,b⟩ s hs
-    have pos : (0:Rat) ≤ r := by grind
-    exact ⟨Rat.le_trans a (Rat.mul_le_mul_of_nonneg_left (bd s hs).1 pos),
-      Rat.le_trans (Rat.mul_le_mul_of_nonneg_left (bd s hs).2 pos) b⟩
+  · exact fun k => ⟨(k p hp).1,(k q hq).2⟩
+  · rintro ⟨x,y⟩ s hs
+    exact ⟨Rat.le_trans x (Rat.mul_le_mul_of_nonneg_left (bd s hs).1 (by grind)),
+      Rat.le_trans (Rat.mul_le_mul_of_nonneg_left (bd s hs).2 (by grind)) y⟩
+
+theorem envelope {xs : List Span} {l u r e : Rat} (h : ends xs l u) (hr : 0 < r) :
+    shared xs r e ↔ 1-e ≤ r*l ∧ r*u ≤ 1+e := extremes h hr hr _ _
 
 theorem positive_quotient {a b : Rat} (ha : 0 < a) (hb : 0 < b) : 0 < a/b := by
-  have hh := Rat.div_mul_cancel (a := a) (b := b) (by grind)
-  by_cases h : 0 < a/b
-  · exact h
-  · have k := Rat.mul_le_mul_of_nonneg_right (show a/b ≤ 0 by grind) (show 0 ≤ b by grind)
-    grind
+  simpa [Rat.lt_div_iff hb] using ha
 
 /-- 两端反向等偏，若别的正尺度能以同样小的偏差容纳所有行，必等于原尺度。 -/
 theorem balanced {xs : List Span} {l u : Rat} (h : ends xs l u)
@@ -75,13 +74,13 @@ theorem all_ends : ends allRows (3/5) (8/3) := by
 
 theorem foot_bound :
     shared spans (12/13) (5/13) ∧ ∀ r e, 0 < r → shared spans r e →
-      5/13 ≤ e ∧ (e = 5/13 → r = 12/13) :=
-  balanced foot_ends (by decide +kernel) (by decide +kernel) _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      5/13 ≤ e ∧ (e = 5/13 → r = 12/13) := by
+  with_unfolding_all exact (minimax foot_ends (by decide +kernel) (by decide +kernel)).2.2
 
 theorem global_bound :
     shared allRows (30/49) (31/49) ∧ ∀ r e, 0 < r → shared allRows r e →
-      31/49 ≤ e ∧ (e = 31/49 → r = 30/49) :=
-  balanced all_ends (by decide +kernel) (by decide +kernel) _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      31/49 ≤ e ∧ (e = 31/49 → r = 30/49) := by
+  with_unfolding_all exact (minimax all_ends (by decide +kernel) (by decide +kernel)).2.2
 
 /-- 所有非负候选偏差与正尺度的答案均须保真。 -/
 def sufficient (xs ys : List Span) :=
@@ -112,19 +111,12 @@ theorem minimal (ys : List Span) (sub : ∀ z ∈ ys, z ∈ allRows) :
     sufficient allRows ys ↔ low ∈ ys ∧ high ∈ ys := by
   constructor
   · intro keep
-    constructor
-    · apply indispensable (r := 3/5) (e := 3/5) sub keep (by decide +kernel) (by decide +kernel)
-      · intro h
-        have := (global_bound.2 _ _ (by decide +kernel) h).1
-        grind
-      · unfold covers
-        decide +kernel
-    · apply indispensable (r := 80/99) (e := 17/33) sub keep (by decide +kernel) (by decide +kernel)
-      · intro h
-        have := (global_bound.2 _ _ (by decide +kernel) h).1
-        grind
-      · unfold covers
-        decide +kernel
+    have need (p : Span) (r e : Rat) (test : 0 < r ∧ 0 ≤ e ∧ e < 31/49 ∧
+        ∀ z ∈ allRows, z ≠ p → covers r e (ratio z)) : p ∈ ys :=
+      indispensable sub keep test.1 test.2.1
+        (fun h => Rat.not_lt.mpr (global_bound.2 _ _ test.1 h).1 test.2.2.1) test.2.2.2
+    exact ⟨need low (3/5) (3/5) (by unfold covers; decide +kernel),
+      need high (80/99) (17/33) (by unfold covers; decide +kernel)⟩
   · rintro ⟨p,q⟩
     exact enough sub all_ends p q (by decide +kernel) (by decide +kernel)
 
@@ -143,13 +135,9 @@ theorem two_more : sufficient allRows (spans ++ [low,high]) ∧
   refine ⟨(comparisons _ (by decide)).mpr (by decide),?_⟩
   intro extras sub keep
   obtain ⟨l,h⟩ := (comparisons extras sub).mp keep
-  match extras with
-  | [] => simp at l
-  | [a] =>
-    have neq : low ≠ high := by decide
-    simp at l h
-    exact (neq (l.trans h.symm)).elim
-  | _::_::_ => simp
+  exact Irredundance.count (xs := [low,high]) (ys := extras) (by decide) Eq
+    (fun p hp => ⟨p,by simp at hp; rcases hp with rfl|rfl <;> assumption,rfl⟩)
+    (fun _ _ _ _ _ a b => a.trans b.symm)
 
 /-- 交换参照书会倒转比值和端点。 -/
 def reverse := allRows.map fun p => (p.1,p.2.2,p.2.1)
@@ -159,7 +147,7 @@ theorem reverse_bound :
       31/49 ≤ e ∧ (e = 31/49 → r = 48/49) := by
   have h : ends reverse (3/8) (5/3) :=
     ⟨⟨("巨虛上廉",3,8),by decide +kernel⟩,⟨("衝陽",5,3),by decide +kernel⟩,by decide +kernel⟩
-  exact balanced h (by decide +kernel) (by decide +kernel) _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  with_unfolding_all exact (minimax h (by decide +kernel) (by decide +kernel)).2.2
 
 
 /-- 任意后续增补仍可替换原记录。反向只须检验不增补的情形。 -/
@@ -185,30 +173,23 @@ def bilateral (xs : List Span) (r k : Rat) :=
 theorem bilateral_iff {xs : List Span} {l u k : Rat} (h : ends xs l u)
     (hl : 0 < l) (hu : 0 < u) (hk : 0 < k) :
     (∃ r, 0 < r ∧ bilateral xs r k) ↔ u ≤ k*k*l := by
+  have check {r : Rat} (hr : 0 < r) : bilateral xs r k ↔ 1 ≤ k*(r*l) ∧ r*u ≤ k := by
+    simpa only [bilateral,Rat.mul_assoc] using extremes h (Rat.mul_pos hk hr) hr 1 k
   constructor
   · rintro ⟨r,hr,pass⟩
-    obtain ⟨⟨p,hp,rfl⟩,⟨q,hq,rfl⟩,bd⟩ := h
-    have left := Rat.mul_le_mul_of_nonneg_right (pass p hp).1 (show 0 ≤ ratio q by grind)
-    have right := Rat.mul_le_mul_of_nonneg_left (pass q hq).2
-      (show 0 ≤ k*ratio p by have := Rat.mul_pos hk hl; grind)
-    rw [Rat.one_mul,show k*(r*ratio p)*ratio q = k*ratio p*(r*ratio q) by
-      grind] at left
-    rw [show k*ratio p*k = k*k*ratio p by grind] at right
-    exact Rat.le_trans left right
+    obtain ⟨a,b⟩ := (check hr).mp pass
+    have left := Rat.mul_le_mul_of_nonneg_right a (show 0 ≤ u by grind)
+    have right := Rat.mul_le_mul_of_nonneg_left b
+      (show 0 ≤ k*l by have := Rat.mul_pos hk hl; grind)
+    grind
   · intro bound
     let r := k/u
     have hr : 0 < r := positive_quotient hk hu
     have cancel : r*u = k := Rat.div_mul_cancel (by grind)
-    refine ⟨r,hr,?_⟩
-    intro p hp
-    have lo := Rat.mul_le_mul_of_nonneg_left (h.2.2 p hp).1
-      (show 0 ≤ k*k by have := Rat.mul_pos hk hk; grind)
-    have hi := Rat.mul_le_mul_of_nonneg_left (h.2.2 p hp).2 (show 0 ≤ r by grind)
-    refine ⟨?_, Rat.le_trans hi (by grind)⟩
-    by_cases a : k*(r*ratio p) < 1
+    refine ⟨r,hr,(check hr).mpr ⟨?_,by grind⟩⟩
+    by_cases a : k*(r*l) < 1
     · have lt := Rat.mul_lt_mul_of_pos_right a hu
-      rw [Rat.one_mul,show k*(r*ratio p)*u = k*(r*u)*ratio p by
-        grind,cancel] at lt
+      rw [Rat.one_mul,show k*(r*l)*u = k*(r*u)*l by grind,cancel] at lt
       exact False.elim (by grind)
     · grind
 

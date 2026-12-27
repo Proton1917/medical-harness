@@ -1,4 +1,4 @@
-import MedicalHarness.Global.Joint
+import MedicalHarness.Unified.Irredundance
 
 /-!
 同一份观察有多种解释。先定整表读法，再问某一输入可否补全。
@@ -9,7 +9,7 @@ open MedicalHarness.Global.Joint
 
 variable {X G I R M : Type}
 
-def Sub (u v : X → Prop) := ∀ x, u x → v x
+abbrev Sub (u v : X → Prop) := Within u v
 
 /-- 只许把读法参数放在前件。医学判断、选项和原有共享值均在左侧。 -/
 def indexed (r : Law X) (keys : List G) : Law (X ⊕ G) :=
@@ -102,17 +102,8 @@ def siteFits (given heart spleen : Prop) (site : Bool) :=
 
 theorem site_iff (given heart spleen : Prop) :
     (¬∃ site, siteFits given heart spleen site) ↔ given ∧ heart ∧ spleen := by
-  constructor
-  · intro h
-    by_cases a : given
-    · refine ⟨a,?_,?_⟩
-      · exact Classical.byContradiction fun n => h ⟨true,fun _ => n⟩
-      · exact Classical.byContradiction fun n => h ⟨false,fun _ => n⟩
-    · exact False.elim (h ⟨true,fun ha => False.elim (a ha)⟩)
-  · rintro ⟨g,h,s⟩ ⟨b,f⟩
-    cases b
-    · exact f g s
-    · exact f g h
+  simp [siteFits,Bool.exists_bool]
+  grind
 
 theorem two_cases :
     (∃ b, siteFits True True False b) ∧ (∃ b, siteFits True False True b) ∧
@@ -138,15 +129,8 @@ theorem residual_iff (obs : I → X → Prop) (need : I → G → Prop)
     (s : X → Prop) (mask : G → Prop) (x : X) :
     blocks obs need (fun y => s y ∨ y = x) mask ↔
     ∃ i, Sub (fun y => obs i y ∧ y ≠ x) s ∧ Sub (need i) mask := by
-  constructor
-  · rintro ⟨i,h,k⟩
-    exact ⟨i,fun y hy => (h y hy.1).resolve_right hy.2,k⟩
-  · rintro ⟨i,h,k⟩
-    refine ⟨i,?_,k⟩
-    intro y hy
-    by_cases e : y = x
-    · exact Or.inr e
-    · exact Or.inl (h y ⟨hy,e⟩)
+  exact exists_congr fun i => and_congr_left fun _ =>
+    Irredundance.remaining_iff (obs i) s (· = x)
 
 /-- 已给心热争和暑温第二十二条除面赤外的前件。
     未明否面赤，面赤仍可能通过另一条推论被排除。 -/
@@ -241,22 +225,6 @@ theorem follow (p : Plan Q) (a b : Q → Bool)
     rw [transcript,transcript,←eq]
     exact congrArg (a q :: ·) (ih _ fun x h => same x (by simp [route,h]))
 
-private theorem length_bound [DecidableEq A] (u v : List A)
-    (fresh : u.Nodup) (mem : ∀ x ∈ u, x ∈ v) : u.length ≤ v.length := by
-  induction u generalizing v with
-  | nil => simp
-  | cons a u ih =>
-    obtain ⟨no,rest⟩ := List.nodup_cons.mp fresh
-    have small : ∀ x ∈ u, x ∈ v.erase a := by
-      intro x hx
-      apply (List.mem_erase_of_ne (fun e : x = a => no (e ▸ hx))).mpr
-      exact mem x (by simp [hx])
-    have h := ih _ rest small
-    rw [List.length_erase_of_mem (mem a (by simp))] at h
-    cases v with
-    | nil => exact False.elim (List.not_mem_nil (mem a (by simp)))
-    | cons => simp at h ⊢; omega
-
 /-- 固定同一个中心答卷。若每组都能只改变这一组，沿中心答卷运行的任何
     完整问法都须逐组命中。这比仅按可能答卷总数给出的信息量下界强。 -/
 theorem adaptive_bound [DecidableEq A] (p : Plan Q) (a : Q → Bool)
@@ -265,13 +233,11 @@ theorem adaptive_bound [DecidableEq A] (p : Plan Q) (a : Q → Bool)
     (locality : ∀ i ∈ classes, ∀ q, group q ≠ i → a q = vary i q)
     (distinct : ∀ i ∈ classes, transcript a p ≠ transcript (vary i) p) :
     classes.length ≤ (route a p).length := by
-  have sub : ∀ i ∈ classes, i ∈ (route a p).map group := by
-    intro i hi
-    by_cases here : i ∈ (route a p).map group
-    · exact here
-    exact False.elim (distinct i hi (follow p a _ fun q h =>
-      locality i hi q fun e => here (List.mem_map.mpr ⟨q,h,e⟩)))
-  simpa using length_bound classes _ fresh sub
+  apply Irredundance.count fresh (fun i q => group q = i)
+  · intro i hi
+    exact Classical.byContradiction fun miss =>
+      distinct i hi (follow p a _ fun q h => locality i hi q fun e => miss ⟨q,h,e⟩)
+  · exact fun _ _ _ _ _ x y => x.symm.trans y
 
 /-- 反向构造。只要每一旧例都是某组所问例的合取，问这一组即可恢复整列。
     空合取表示所有解释下都受阻。 -/
@@ -284,5 +250,45 @@ theorem reconstruct (ask : Q → Prop) (parts : Q → Q → Prop)
   rw [pa q,pb q]
   exact ⟨fun h x hx => (same x (direct q x hx)).mp (h x hx),
          fun h x hx => (same x (direct q x hx)).mpr (h x hx)⟩
+
+/-- 只列一个二值问答策略在 n 次以内可到的终点。
+    允许某些回答提前结束，也允许下一问依赖此前全部答复。 -/
+def leaves : Nat → Plan Q → List (List Bool)
+  | 0, .done => [[]]
+  | 0, .ask _ _ => []
+  | _+1, .done => [[]]
+  | n+1, .ask _ next =>
+    (leaves n (next false)).map (false :: ·) ++ (leaves n (next true)).map (true :: ·)
+
+/-- 至少要区分多少种联合回答，与现有诊次实际问了多少次是两种不同计数。 -/
+theorem binary_bound (p : Plan Q) (a : A → Q → Bool) (cases : List A) (n : Nat)
+    (distinct : cases.Nodup)
+    (separate : ∀ x ∈ cases, ∀ y ∈ cases, transcript (a x) p = transcript (a y) p → x = y)
+    (short : ∀ x ∈ cases, (transcript (a x) p).length ≤ n) :
+    cases.length ≤ 2^n := by
+  have h : ∀ k, ∀ t : Plan Q, (leaves k t).length ≤ 2^k ∧
+      ∀ r, (transcript r t).length ≤ k → transcript r t ∈ leaves k t := by
+    intro k
+    induction k with
+    | zero => intro t; cases t <;> simp [leaves,transcript]
+    | succ k ih =>
+      rintro (_ | ⟨q,next⟩)
+      · exact ⟨by simpa [leaves] using (Nat.two_pow_pos (k+1)), by simp [leaves,transcript]⟩
+      · constructor
+        · simp only [leaves,List.length_append,List.length_map,Nat.pow_succ]
+          have a₀ := (ih (next false)).1
+          have a₁ := (ih (next true)).1
+          omega
+        · intro r
+          simp only [transcript,List.length_cons,Nat.succ_le_succ_iff,leaves,List.mem_append]
+          intro bound
+          have ok := (ih (next (r q))).2 r bound
+          generalize r q = b at ok ⊢
+          cases b
+          · exact .inl (List.mem_map.mpr ⟨_,ok,rfl⟩)
+          · exact .inr (List.mem_map.mpr ⟨_,ok,rfl⟩)
+  refine Nat.le_trans (Irredundance.count distinct (fun x y => transcript (a x) p = y)
+    (fun x hx => ⟨_, (h n p).2 _ (short x hx),rfl⟩) ?_) (h n p).1
+  exact fun x hx y hy _ e f => separate x hx y hy (e.trans f.symm)
 
 end MedicalHarness.Unified.Residual

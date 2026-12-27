@@ -2,7 +2,7 @@ import MedicalHarness.Studies.SWMore21
 import MedicalHarness.Studies.LSMore
 import MedicalHarness.Studies.Conflict
 
-/-! 六经血气常数。三个表都沿用各篇的读法，另试《甲乙经》少阴一格。
+/-! 六经血气常数。三个表都沿用各篇的读法，另试元刻《灵枢》所见少阴异读。
 仅在这些“多少”判断中比较两项的先后顺序，不从经名推出跨篇同值。 -/
 namespace MedicalHarness.Studies.X19
 open MedicalHarness.Research MedicalHarness.Export
@@ -139,9 +139,9 @@ def findings : List Finding := [
    "各篇分别有模型。合成同值表时，厥阴在五音五味与另两篇相反，太阴在血气形志与另两篇相反。仅要求其中任一经跨篇同值就矛盾。",
    .conflict,[``SWMore21.columnsRows,``LSMore.separate_amounts,``from_tables,``local_consistency,
      ``merged_iff,``differences,``all_impossible], details false⟩,
-  ⟨"X19.selection","只在选定经名上要求同值，换用《甲乙经》少阴异读有何影响？",quotes,
+  ⟨"X19.selection","只在选定经名上要求同值，换用元刻《灵枢》所见少阴异读有何影响？",quotes,
    ["每经分别决定是否要求三篇同值。不要求同值时仍保留三条记录。",
-    "仅把五音五味的少阴格换作《甲乙经》与《类经》所录多血少气，其余格不动。"],
+    "仅把《五音五味》少阴换作元刻胡氏本的多血少气，文渊阁本《甲乙经》卷一第十六及《类经》卷三亦如此。CM042 的《甲乙经》另读，须按整段分本。"],
    "底本可在太阳、少阳、阳明、少阴四经任取子集，六十四组中十六组相容。换读后少阴也不能同值，只余八组相容。不能把《类经》的三阴皆反套在项目底本上。",
    .proved,[``from_tables,``local_consistency,``merged_iff,``subset_iff,``test_iff,``tally],
    details true⟩]

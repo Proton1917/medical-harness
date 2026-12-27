@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Books.NJ.Volumes
-import Std
+import MedicalHarness.Unified.Measurement
+import MedicalHarness.Unified.Irredundance
 
 /-! 《灵枢》与《难经》的形量、受量与平人留量。
     只试所列观察能否由同一换算或同一存量恢复。胃、小肠、回肠、广肠
@@ -66,25 +67,26 @@ def Fits {ι κ : Type} (base qty : ι → Nat) (tag : ι → κ) :=
 theorem fit_iff {ι κ : Type} (base qty : ι → Nat) (tag : ι → κ)
     (pos : ∀ i, 0 < base i) :
     Fits base qty tag ↔ ∀ i j, tag i = tag j → qty i * base j = qty j * base i := by
+  -- 可见的是组别，要恢复的是有理比值。未出现的组不约束系数。
+  let ratio i := mkRat (qty i) (base i)
+  have eq (i j : ι) : ratio i = ratio j ↔ qty i * base j = qty j * base i := by
+    unfold ratio
+    rw [Rat.mkRat_eq_iff (Nat.ne_of_gt (pos i)) (Nat.ne_of_gt (pos j))]
+    exact Int.ofNat_inj
+  have recover := Core.recover_iff (fun _ => True) tag ratio
+  simp only [Core.Determines,true_implies,eq] at recover
+  rw [← recover]
   constructor
-  · rintro ⟨a,b,h⟩ i j same
-    have eq := (h i).2
-    rw [same] at eq
-    apply Nat.eq_of_mul_eq_mul_left (h j).1
-    calc
-      _ = qty i * b (tag j) * base j := by ac_rfl
-      _ = base i * a (tag j) * base j := by rw [eq]
-      _ = base j * a (tag j) * base i := by ac_rfl
-      _ = _ := by rw [← (h j).2]; ac_rfl
-  · intro h
-    classical
-    have choose (t : κ) : ∃ a b, ∀ i, tag i = t → 0 < b ∧ qty i * b = base i * a := by
-      by_cases e : ∃ i, tag i = t
-      · obtain ⟨j,rfl⟩ := e
-        exact ⟨qty j,base j,fun i hi => ⟨pos j,(h i j hi).trans (Nat.mul_comm _ _)⟩⟩
-      · exact ⟨0,1,fun i hi => (e ⟨i,hi⟩).elim⟩
-    exact ⟨fun t => (choose t).choose,fun t => (choose t).choose_spec.choose,
-      fun i => (choose (tag i)).choose_spec.choose_spec i rfl⟩
+  · rintro ⟨a,b,h⟩
+    refine ⟨fun t => mkRat (a t) (b t), fun i => ?_⟩
+    apply (Rat.mkRat_eq_iff (Nat.ne_of_gt (h i).1) (Nat.ne_of_gt (pos i))).mpr
+    exact congrArg Int.ofNat ((Nat.mul_comm _ _).trans (h i).2.symm)
+  · rintro ⟨f,h⟩
+    refine ⟨fun t => (f t).num.natAbs,fun t => (f t).den,fun i => ⟨(f _).den_pos,?_⟩⟩
+    have cross := (Rat.mkRat_eq_iff (Nat.ne_of_gt (pos i)) (f (tag i)).den_nz).mp
+      ((h i).symm.trans (Rat.mkRat_self _).symm)
+    simpa only [Int.natAbs_mul,Int.natAbs_natCast,Nat.mul_comm (base i)] using
+      congrArg Int.natAbs cross
 
 def cubic (i : Fin 4) := span i * bore i * bore i
 
@@ -100,13 +102,10 @@ theorem four_required :
   refine ⟨(coefficients _).mpr (fun _ _ h => h),?_⟩
   rintro ⟨t,h⟩
   have f := (coefficients t).mp h
-  have a := f 0 1
-  have b := f 0 2
-  have c := f 0 3
-  have d := f 1 2
-  have e := f 1 3
-  have g := f 2 3
-  omega
+  have size := Irredundance.count (xs := List.finRange 4) (ys := List.finRange 3)
+    (by decide) (fun i k => t i = k)
+    (fun i _ => ⟨t i,by simp,rfl⟩) (fun i _ j _ _ e g => f i j (e.trans g.symm))
+  simp at size
 
 /-- 放开广肠未明列的水量。只在规定的整格内，能与前三行中任一行共用系数的情形。 -/
 theorem missing_water (w : Nat) :
@@ -177,15 +176,8 @@ theorem rate_exact (small : Nat) (i : Fin 4) :
 theorem two_groups {κ : Type} (tag : Fin 4 → κ) :
     Curve bore (rate 7288) tag ↔ tag 1 ≠ tag 2 := by
   rw [curve_iff _ _ _ indices (by decide)]
-  have test : ∀ i j, bore i ≤ bore j → rate 7288 i ≤ rate 7288 j ∨ i = 1 ∧ j = 2 := by
-    decide
-  constructor
-  · intro h e
-    exact (by decide : ¬ rate 7288 1 ≤ rate 7288 2) (h 1 2 e (by decide))
-  · intro h i j e le
-    rcases test i j le with u | ⟨rfl,rfl⟩
-    · exact u
-    · exact (h e).elim
+  -- 展开四行后，二者同组且直径不逆序的条件只在小肠与回肠处失效。
+  simp [Fin.forall_fin_succ,bore,rate,span,volume,four]
 
 theorem pair_releases :
     Curve bore (rate 7288) (fun i => decide (i = 1)) ∧
@@ -197,25 +189,8 @@ theorem pair_releases :
 /-- 仅撤掉小肠的受量，保留另外三段。刻画所有能恢复单调性的本格取值。 -/
 theorem small_range (v : Nat) : Curve bore (rate v) (fun _ => ()) ↔ v ≤ 6400 := by
   rw [curve_iff _ _ _ indices (by decide)]
-  constructor
-  · intro h
-    have k : 273 * v ≤ 416 * 4200 := h 1 2 rfl (by decide)
-    omega
-  · intro h i j _ le
-    have ord : ∀ a b, bore a ≤ bore b →
-        (a = 1 ∧ b ≠ 1) ∨ (a ≠ 1 ∧ b ≠ 1) ∨ a = b := by decide
-    have lo : ∀ a, a ≠ 1 → 1747200 ≤ rate 7288 a := by decide
-    have other : ∀ a b, a ≠ 1 → b ≠ 1 → bore a ≤ bore b →
-        rate 7288 a ≤ rate 7288 b := by decide
-    have keep (k) (e : k ≠ 1) : rate v k = rate 7288 k := by
-      have c : ∀ a : Fin 4, a ≠ 1 → a = 0 ∨ a = 2 ∨ a = 3 := by decide
-      rcases c k e with rfl | rfl | rfl <;> rfl
-    rcases ord i j le with ⟨rfl,hj⟩ | ⟨hi,hj⟩ | rfl
-    · rw [keep j hj]
-      exact Nat.le_trans (show 273 * v ≤ 1747200 by omega) (lo j hj)
-    · rw [keep i hi,keep j hj]
-      exact other i j hi hj le
-    · exact Nat.le_refl _
+  simp [Fin.forall_fin_succ,bore,rate,span,volume,four]
+  omega
 
 /-- 若保留另三项并另给总量，单调性和精确求和同时成立的充要条件。 -/
 theorem total_range (total : Nat) :
@@ -286,21 +261,21 @@ theorem initial_stock (g w a b : Nat) (stomach : g = 200*24 ∧ w = 150*24) :
 def Distributed (a b c v : Nat) :=
   ∃ x y z, x ≤ a ∧ y ≤ b ∧ z ≤ c ∧ x+y+z = v
 
-theorem distribution (a b c v : Nat) : Distributed a b c v ↔ v ≤ a+b+c := by
-  constructor
-  · rintro ⟨x,y,z,h,k,l,rfl⟩
-    omega
-  · intro le
-    exact ⟨min a v,min b (v-a),v-a-b,by omega,by omega,by omega,by omega⟩
-
 theorem first_part (a b c v x : Nat) :
     (∃ y z, x ≤ a ∧ y ≤ b ∧ z ≤ c ∧ x+y+z = v) ↔
       x ≤ a ∧ x ≤ v ∧ v ≤ x+b+c := by
+  have split := Measurement.split_iff (0,b) (0,c) (v-x)
+  simp [Measurement.inside,Measurement.combine] at split
   constructor
   · rintro ⟨y,z,h,k,l,rfl⟩
     omega
-  · intro le
-    exact ⟨min b (v-x),v-x-b,by omega,by omega,by omega,by omega⟩
+  · rintro ⟨h,k,l⟩
+    obtain ⟨y,u,z,w,e⟩ := split.mp (by omega)
+    exact ⟨y,z,h,u,w,by omega⟩
+
+theorem distribution (a b c v : Nat) : Distributed a b c v ↔ v ≤ a+b+c := by
+  simp only [Distributed,first_part]
+  exact ⟨fun ⟨x,h⟩ => by omega,fun h => ⟨min a v,by omega⟩⟩
 
 theorem transfer_range (x : Nat) :
     (∃ y z, x ≤ 7288 ∧ y ≤ 4200 ∧ z ≤ 2235 ∧ x+y+z = 8400) ↔
@@ -391,23 +366,21 @@ theorem at_time {k w : Nat} (time : k ≤ 14) {a : Nat → Nat} (history : Ledge
 theorem transfer_quantifiers (k w : Nat) (time : k ≤ 14) :
     ((∃ a, Ledger a ∧ Transfer k w a) ↔ 272 ≤ w ∨ 1 ≤ k) ∧
     ((∀ a, Ledger a → Transfer k w a) ↔ 272 ≤ w ∨ 9 ≤ k) := by
+  -- 先将完整病史精确投到第 k 次累计量，再分别检验存在和全称。
+  let possible r := r ≤ 3600 ∧ r ≤ 600*k ∧ 600*k ≤ 4800+r
+  have proj : Global.ExactProjection possible Ledger (fun a => a k) :=
+    fun r => (trajectory k r time).symm
+  have someTime := Global.projection_reachable proj (fun r => 272 ≤ w+r)
+  have all := Core.forall_iff proj (fun r => 272 ≤ w+r)
+  simp only [Global.Reachable,Function.comp_apply] at someTime
+  have reduce (a) : Ledger a ∧ Transfer k w a ↔ Ledger a ∧ 272 ≤ w + a k :=
+    and_congr_right (at_time time)
+  simp (config := {contextual := true}) only [reduce,at_time time]
+  rw [← someTime,← all]
+  unfold possible
   constructor
-  · constructor
-    · rintro ⟨a,h,m⟩
-      have p := (at_time time h).mp m
-      have u := h.2.2 k time
-      omega
-    · intro e
-      obtain ⟨a,h,r⟩ := (trajectory k (min 3600 (600*k)) time).mpr (by omega)
-      exact ⟨a,h,(at_time time h).mpr (by omega)⟩
-  · constructor
-    · intro e
-      obtain ⟨a,h,r⟩ := (trajectory k (600*k-4800) time).mpr (by omega)
-      have p := (at_time time h).mp (e a h)
-      omega
-    · intro e a h
-      have p := h.2.2 k time
-      exact (at_time time h).mpr (by omega)
+  · exact ⟨fun ⟨r,h⟩ => by omega,fun h => ⟨min 3600 (600*k),by omega⟩⟩
+  · exact ⟨fun h => by have := h (600*k-4800) (by omega); omega,fun h r hr => by omega⟩
 
 theorem same_total_two_histories :
     ∃ a b, Ledger a ∧ Ledger b ∧ Transfer 1 0 a ∧ ¬Transfer 1 0 b ∧
@@ -493,20 +466,11 @@ theorem each_needed (i : Nat) (first : 1 ≤ i) (last : i ≤ 8) :
     ∃ a b, Ledger a ∧ Ledger b ∧
       (∀ t, t ≤ 8 → t ≠ i → clipped a t = clipped b t) ∧
       Transfer i 0 a ∧ ¬Transfer i 0 b := by
-  have p : Prefix (fun t => if i ≤ t then 272 else 0) := by
+  have jump (j : Nat) (hj : 1 ≤ j) : Prefix (fun t => if j ≤ t then 272 else 0) := by
     dsimp only [Prefix]
-    constructor
-    · split <;> omega
-    · intro k hk
-      split <;> split <;> omega
-  have q : Prefix (fun t => if i < t then 272 else 0) := by
-    dsimp only [Prefix]
-    constructor
-    · split <;> omega
-    · intro k hk
-      split <;> split <;> omega
-  obtain ⟨a,h,u⟩ := (prefix_iff _).mpr p
-  obtain ⟨b,g,v⟩ := (prefix_iff _).mpr q
+    exact ⟨if_neg (by omega), fun k _ => by split <;> split <;> omega⟩
+  obtain ⟨a,h,u⟩ := (prefix_iff _).mpr (jump i first)
+  obtain ⟨b,g,v⟩ := (prefix_iff _).mpr (jump (i+1) (by omega))
   refine ⟨a,b,h,g,?_,?_⟩
   · intro t ht ne
     rw [u t ht,v t ht]
@@ -514,7 +478,7 @@ theorem each_needed (i : Nat) (first : 1 ≤ i) (last : i ≤ 8) :
   · rw [at_time (by omega) h,at_time (by omega) g]
     have x := u i last
     have y := v i last
-    simp [clipped] at x y
+    simp [clipped, show ¬i+1 ≤ i by omega] at x y
     omega
 
 /-! 合并检查。各读法独立给入，不凭容量选择直径或方向。 -/
@@ -530,8 +494,9 @@ theorem joint_rows (length x y z water p q : Nat) (hq : 0 < q) :
   rw [LS30.required_length,X15.same_segment,ratio_iff _ _ _ _ _ hq]
   have cap : List.ofFn (volume (NJMore.grain + water) 0) = X15.regroup ↔
       water = 1528 := by
-    change ([8400,5760+water,4200,2235] : List Nat) = [8400,7288,4200,2235] ↔ _
-    simp
+    change Measurement.divideGut NJMore.grain water = X15.regroup ↔ _
+    rw [X15.same_parts.1,Measurement.grouped_iff]
+    unfold NJMore.grain
     omega
   rw [cap]
   omega

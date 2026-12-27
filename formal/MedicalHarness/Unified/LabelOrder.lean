@@ -1,3 +1,6 @@
+import MedicalHarness.Global.Coverage
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Interface
 import MedicalHarness.Unified.Projection
 
 /-! 同一诊次。正、反证据各占一列，两者均未给也有意义。先比较模型容许的
@@ -33,16 +36,9 @@ theorem extend_answers (s : System A) (hidden : List A)
     (see : I → A) (kept : ∀ i, see i ∉ hidden) (values : I → Prop) :
     (∃ m, models s m ∧ ∀ i, m (see i) ↔ values i) ↔
     (∃ m, models (project s hidden) m ∧ ∀ i, m (see i) ↔ values i) := by
-  constructor
-  · rintro ⟨m,h,e⟩
-    refine ⟨m,?_,e⟩
-    clear kept
-    induction hidden generalizing s with
-    | nil => exact h
-    | cons a xs ih => exact ih _ (forward a s m h)
-  · rintro ⟨m,h,e⟩
-    obtain ⟨ok,keep⟩ := construction s hidden m h
-    exact ⟨_,ok,fun i => (keep _ (kept i)).trans (e i)⟩
+  simpa only [funext_iff,eq_iff_iff] using
+    Projection.exact s hidden (fun m i => m (see i))
+      (fun _ _ eq => funext fun i => propext (eq _ (kept i))) values
 
 /-- 其余各列，包括负证据和隐量，完全相同而本列取值不同。 -/
 def Switch (good : (I → V) → Prop) (i : I) :=
@@ -53,13 +49,10 @@ def Switch (good : (I → V) → Prop) (i : I) :=
 theorem recover_iff {good : (I → V) → Prop} (read : I → Prop)
     (i : I) (change : Switch good i) :
     (∀ u v, good u → good v → (∀ j, read j → u j = v j) → u i = v i) ↔ read i := by
-  constructor
-  · intro h
-    apply Classical.byContradiction
-    intro missing
-    obtain ⟨u,v,hu,hv,ne,same⟩ := change
-    exact ne (h u v hu hv fun j hj => same j fun e => missing (e ▸ hj))
-  · exact fun h _ _ _ _ eq => eq i h
+  obtain ⟨u,v,hu,hv,ne,same⟩ := change
+  simpa using Core.least (Y := fun _ : I => V) good (fun _ => ()) (fun x => x i)
+    (fun j x => x j) (· = i) read (fun _ _ _ _ _ eq => eq i rfl)
+    (by rintro _ rfl; exact ⟨u,v,hu,hv,rfl,ne,same⟩)
 
 /-- 相同的正外延不能保证明否或未记也可互换。与全表中两项见肝病对应。 -/
 theorem positive_only :
@@ -102,7 +95,7 @@ theorem missing_one {good : (I → V) → Prop} {v : I → V} (bad : ¬good v)
 
 /-! 从输入推得的结论。每个支持集是一组原表外给项，可以包含明否。 -/
 abbrev Facts (A : Type) := A → Prop
-def Sub (s t : Facts A) := ∀ a, s a → t a
+abbrev Sub (s t : Facts A) := Within s t
 def Join (s t : Facts A) : Facts A := fun a => s a ∨ t a
 
 structure Support (valid : Facts A → Prop) (result : I → Facts A → Prop) where
@@ -144,11 +137,10 @@ theorem support_exact (r : Law A → Prop) (e : Facts A)
     (sound : ∀ a, covers a → Derived r e a)
     (step : ∀ l, r l → ∀ a, l.gives = some a → contains covers l.needs → covers a) :
     ∀ a, Derived r e a ↔ covers a := by
-  refine fun a => ⟨?_,sound a⟩
-  intro h
-  induction h with
-  | input a given => exact inputs a given
-  | step l a hl ha _ ih => exact step l hl a ha ih
+  have full : Relevant r (fun _ => True) :=
+    ⟨fun _ _ _ _ _ => trivial,fun _ _ _ _ _ _ _ => trivial⟩
+  exact fun a => ⟨fun h => support_bound full (fun i _ => inputs i)
+    (fun l i hl hi _ => step l hl i hi) h trivial,sound a⟩
 
 def combine (pick : I → Facts A) (q : I → Prop) : Facts A :=
   fun a => ∃ i, q i ∧ pick i a
@@ -164,17 +156,16 @@ theorem exact_answers (d : Support valid result)
     (closed : ∀ q, allow q → ∀ i s, d.keys i s → Sub s (combine pick q) → q i)
     (q : I → Prop) :
     (∃ t, valid t ∧ ∀ i, result i t ↔ q i) ↔ allow q := by
-  constructor
-  · rintro ⟨t,ht,hq⟩
-    have e : (fun i => result i t) = q := funext fun i => propext (hq i)
-    exact e ▸ upper t ht
-  · intro h
-    have ok := joint q h
-    refine ⟨_,ok,fun i => (d.explains i _ ok).trans ⟨?_,?_⟩⟩
-    · rintro ⟨s,hs,k⟩
-      exact closed q h i s hs k
-    · intro hi
-      exact ⟨pick i,picked q h i hi,fun _ ha => ⟨i,hi,ha⟩⟩
+  suffices Global.ExactProjection allow valid (fun t i => result i t) by
+    simpa only [funext_iff,eq_iff_iff] using (this q).symm
+  apply Core.projection _ _ _ upper
+  intro y h
+  have ok := joint y h
+  refine ⟨_,ok,funext fun i => propext ((d.explains i _ ok).trans ⟨?_,?_⟩)⟩
+  · rintro ⟨s,hs,k⟩
+    exact closed y h i s hs k
+  · intro hi
+    exact ⟨pick i,picked y h i hi,fun _ ha => ⟨i,hi,ha⟩⟩
 
 /-- 这里收窄的是允许提供的资料，而非全局规律。给定一份输入时，
     不能因另一个菜单允许提供更多项就改变该输入的推论。 -/
@@ -232,14 +223,9 @@ theorem decision_obstruction {r : Law Int → Prop} {given m : Facts Int}
     (ban : r ⟨[33854,33957],none⟩) :
     ¬(m 48724 ∧ m 38699) := by
   rintro ⟨a,b⟩
-  have note : ∀ x y, r ⟨[x],some y⟩ → m x → m y := by
-    intro x y link yes
-    obtain ⟨v,eq,hv⟩ := h.2 _ link (by simp [contains,yes])
-    exact (Option.some.inj eq) ▸ hv
-  have w := note _ _ wu a
-  have s := note _ _ sh b
-  obtain ⟨_,e,_⟩ := h.2 _ ban (by simp [contains,w,s])
-  cases e
+  have w := Interface.force h wu (by simp [contains,a])
+  have s := Interface.force h sh (by simp [contains,b])
+  exact Interface.deny h ban (by simp [contains,w,s])
 
 /-- 无预填作用域时，暑温的两组可行极小支持都要求面赤，或可推出面赤。
     假令得心脉且原例各证明否时才用这里的非心判断。引入“暑”与偏热的

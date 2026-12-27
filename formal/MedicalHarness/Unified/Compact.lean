@@ -99,23 +99,15 @@ def Tail (p : List J → Prop) := ∃ F, ∀ G, F ⊆ G → p G
 
 theorem tails : Intersects (Tail (J := J)) := by
   intro l
-  suffices h : ∃ F, ∀ G, F ⊆ G → ∀ p ∈ l, Tail p → p G by
-    obtain ⟨F,f⟩ := h
-    exact ⟨F,f F (fun _ => id)⟩
-  induction l with
-  | nil => exact ⟨[],by simp⟩
-  | cons p l ih =>
-    obtain ⟨F,h⟩ := ih
+  let batch (p : List J → Prop) (F : List J) := Tail p → ∀ G, F ⊆ G → p G
+  have each (p) : ∃ F, batch p F := by
     by_cases t : Tail p
-    · obtain ⟨K,hk⟩ := t
-      refine ⟨K ++ F,fun G sub q m => ?_⟩
-      rcases List.mem_cons.mp m with rfl|hl
-      · exact fun _ => hk G (fun _ u => sub (List.mem_append_left _ u))
-      · exact h G (fun _ u => sub (List.mem_append_right _ u)) q hl
-    · refine ⟨F,fun G sub q m => ?_⟩
-      rcases List.mem_cons.mp m with rfl|hl
-      · exact fun a => (t a).elim
-      · exact h G sub q hl
+    · obtain ⟨F,h⟩ := t
+      exact ⟨F,fun _ => h⟩
+    · exact ⟨[],fun h => (t h).elim⟩
+  obtain ⟨start,h⟩ := (Core.fixed batch).mpr each
+  exact ⟨l.flatMap start,fun p m t =>
+    h p t _ (fun _ y => List.mem_flatMap.mpr ⟨p,m,y⟩)⟩
 
 /-- 每个有限值读数至少有一个取值可以保留在同一极大族中。
     允许有限批检验以后才出现这个界。 -/
@@ -151,12 +143,12 @@ theorem limit (x : List J → Values V)
     intro i
     obtain ⟨pool,h⟩ := bound i
     exact cell maximal (fun F => x F i) pool (big _ h)
-  let y := fun i => Classical.choose (each i)
+  obtain ⟨y,hy⟩ := (Core.fixed (Y := V) (fun i v => B (fun F => x F i = v))).mpr each
   let event (i : I) (F : List J) := x F i = y i
   refine ⟨y,fun F L => ?_⟩
   obtain ⟨G,g⟩ := (encode B).mpr maximal.1 ((fun G => F ⊆ G) :: L.map event)
   exact ⟨G,g _ List.mem_cons_self (big _ ⟨F,fun _ => id⟩),fun i m =>
-    g _ (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨i,m,rfl⟩)) (Classical.choose_spec (each i))⟩
+    g _ (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨i,m,rfl⟩)) (hy i)⟩
 
 end Selection
 
@@ -164,8 +156,8 @@ end Selection
 theorem compact {C : J → Values V → Prop} (bound : Tight C) (closed : ∀ j, Closed (C j)) :
     (∃ x, ∀ j, C j x) ↔ Trials C := by
   refine ⟨fun ⟨x,h⟩ _ => ⟨x,fun j _ => h j⟩,fun h => ?_⟩
-  let x := fun F => Classical.choose (h F)
-  have ok : ∀ F, ∀ j ∈ F, C j (x F) := fun F => Classical.choose_spec (h F)
+  obtain ⟨x,ok⟩ := (Core.fixed (Y := fun _ : List J => Values V)
+    (fun F x => ∀ j ∈ F, C j x)).mpr h
   have b : ∀ i, ∃ pool : List (V i), Selection.Tail (fun F => x F i ∈ pool) := by
     intro i
     obtain ⟨pool,F,sub⟩ := bound i
@@ -182,25 +174,19 @@ theorem obstruction {C : J → Values V → Prop} (bound : Tight C) (closed : �
       ∀ j ∈ F, ∃ x, ∀ i ∈ F, i ≠ j → C i x := by
   classical
   obtain ⟨l,hl⟩ := Classical.not_forall.mp (mt (compact bound closed).mpr bad)
-  suffices reduce : ∀ n, ∀ l : List J, l.length ≤ n → (¬∃ x, ∀ j ∈ l, C j x) →
-      ∃ F : List J, (¬∃ x, ∀ j ∈ F, C j x) ∧
-        ∀ j ∈ F, ∃ x, ∀ i ∈ F, i ≠ j → C i x from
-    reduce l.length l (Nat.le_refl _) hl
-  intro n
-  induction n with
-  | zero =>
-    intro a len h
-    have e : a = [] := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero len)
-    exact ⟨a,h,by simp [e]⟩
-  | succ n ih =>
-    intro a len h
-    by_cases clear : ∀ j ∈ a, ∃ x, ∀ i ∈ a, i ≠ j → C i x
-    · exact ⟨a,h,clear⟩
+  induction l using (measure (fun F : List J => F.length)).wf.induction with
+  | h F ih =>
+    by_cases clear : ∀ j ∈ F, ∃ x, ∀ i ∈ F, i ≠ j → C i x
+    · exact ⟨F,hl,clear⟩
     obtain ⟨j,d⟩ := Classical.not_forall.mp clear
-    have mem : j ∈ a := Classical.byContradiction fun no => d fun y => (no y).elim
-    apply ih (a.erase j) (by rw [List.length_erase_of_mem mem]; omega)
-    rintro ⟨x,hx⟩
-    exact d fun _ => ⟨x,fun i hi ne => hx i ((List.mem_erase_of_ne ne).mpr hi)⟩
+    have mem : j ∈ F := Classical.byContradiction fun no => d fun y => (no y).elim
+    apply ih (F.erase j)
+    · change (F.erase j).length < F.length
+      rw [List.length_erase_of_mem mem]
+      have := List.length_pos_of_mem mem
+      omega
+    · rintro ⟨x,hx⟩
+      exact d fun _ => ⟨x,fun i hi ne => hx i ((List.mem_erase_of_ne ne).mpr hi)⟩
 
 /-- P 可固定整份旧模型。即使没有一条新增律，也须先满足 P。 -/
 theorem fiber (sm : Small V) {P : Values V → Prop} (p : Closed P)
@@ -227,12 +213,8 @@ def Readable (f : Values V → Values W) :=
 
 theorem pinned {f : Values V → Values W} (r : Readable f) (y : Values W) :
     Closed (fun x => f x = y) := by
-  intro x a
-  funext k
-  apply r k (y k) x
-  intro L
-  obtain ⟨t,e,m⟩ := a L
-  exact ⟨t,congrFun e k,m⟩
+  simp only [funext_iff]
+  exact closed_all (fun k => r k (y k))
 
 theorem image_closed (sm : Small V) {f : Values V → Values W} (r : Readable f)
     {P : Values V → Prop} (p : Closed P) :
@@ -257,13 +239,10 @@ theorem extension_iff {M : Type z} (sm : Small V) (old : M → Prop) (f : Values
   · intro h m hm F
     obtain ⟨x,hx,e⟩ := (h m).mp hm
     exact ⟨x,e,fun j _ => hx j⟩
-  · intro h m
-    constructor
-    · intro hm
-      obtain ⟨x,e,hx⟩ := (fiber sm (pin m hm) c).mpr (h m hm)
-      exact ⟨x,hx,e⟩
-    · rintro ⟨x,hx,rfl⟩
-      exact sound x hx
+  · intro h
+    refine Core.projection _ _ _ sound (fun m hm => ?_)
+    obtain ⟨x,e,hx⟩ := (fiber sm (pin m hm) c).mpr (h m hm)
+    exact ⟨x,hx,e⟩
 
 /-- 同时固定整张参数表，而后允许每份输入使用各自的补全。
     有共同隐量的记录须放在同一输入内，或把该量放入参数表。 -/
@@ -278,7 +257,7 @@ theorem uniform {S : Type _} (sm : Small V) (params : Small W)
     obtain ⟨x,e,g⟩ := h s
     exact ⟨x,e,fun j _ => g j⟩
   · intro t
-    let D := fun (k : S × List J) θ => ∃ x, (∀ j ∈ k.2, C k.1 j x) ∧ f x = θ
+    let D := fun (k : S × List J) => Core.image (fun x => ∀ j ∈ k.2, C k.1 j x) f
     have c : ∀ k, Closed (D k) := by
       intro k
       apply image_closed sm r
@@ -348,13 +327,18 @@ theorem at_visible {k : Family B A} {x y : A → Prop} (e : view k x = view k y)
   have t := congrFun (congrFun e i) a
   simpa [view,h] using t
 
+private theorem row_readable (k : Family B A) (i : B) :
+    Readable (V := fun _ : A => Prop) (W := fun _ : A => Prop) (fun v => view k v i) := by
+  intro a _ x h
+  obtain ⟨y,e,p⟩ := h [a]
+  exact (congrArg (fun b => k.visible i a ∧ b) (p a List.mem_cons_self).symm).trans e
+
 theorem keep (k : Family B A) (r : Row B A) :
     Closed (V := fun _ : A => Prop) (fun v => view k v = r) := by
-  intro x h
-  funext i a
-  obtain ⟨y,e,p⟩ := h [a]
-  rw [← e]
-  exact congrArg (fun b => k.visible i a ∧ b) (p a List.mem_cons_self).symm
+  have e : (fun v => view k v = r) = fun v => ∀ i, view k v i = r i :=
+    funext fun _ => propext funext_iff
+  rw [e]
+  exact closed_all fun i => pinned (row_readable k i) (r i)
 
 theorem closed_line (k : Family B A) (h : FiniteHidden k) (r : Row B A) (t : Line k) :
     Closed (V := fun _ : A => Prop) (fun v => view k v = r ∧ sat v t.val) := by
@@ -411,18 +395,10 @@ theorem simultaneous (k : Family B A) (h : FiniteHidden k) :
 theorem full (k : Family B A) (h : FiniteHidden k) (i : B) :
     ExactProjection (whole k i) (fits k) (fun v => view k v i) ↔
     ∀ m, whole k i m → ∃ r, allowed k r ∧ r i = m := by
-  constructor
-  · intro f m ok
-    obtain ⟨v,t,e⟩ := (f m).mp ok
-    exact ⟨_,(simultaneous k h _).mpr ⟨v,t,rfl⟩,e⟩
-  · intro f m
-    constructor
-    · intro ok
-      obtain ⟨r,t,e⟩ := f m ok
-      obtain ⟨v,d,g⟩ := (simultaneous k h r).mp t
-      exact ⟨v,d,(congrFun g i).trans e⟩
-    · rintro ⟨v,t,rfl⟩
-      exact ⟨t.1 i,fun _ p => p.1⟩
+  change (∀ m, whole k i m ↔ Core.image (fits k) ((fun r => r i) ∘ view k) m) ↔ _
+  rw [Core.image_eq (simultaneous k h) (fun r => r i)]
+  exact ⟨fun p m => (p m).mp, fun lift =>
+    Core.projection _ _ _ (fun _ t => ⟨t.1.1 i,t.1.2.1 i⟩) lift⟩
 
 /-- 任意候选若保持各家意义和桥律，就只能实现通过上述检验的行。 -/
 theorem upper {M : Type} (k : Family B A) (h : FiniteHidden k)
@@ -448,23 +424,8 @@ end Bridges
 theorem finite_cover (sm : Small V) {P : Values V → Prop} (p : Closed P)
     (Q : J → Values V → Prop) (q : ∀ j, Closed (fun x => ¬Q j x)) :
     (∀ x, P x → ∃ j, Q j x) ↔ ∃ F : List J, ∀ x, P x → ∃ j ∈ F, Q j x := by
-  constructor
-  · intro h
-    apply Classical.byContradiction
-    intro no
-    have each : ∀ F : List J, ∃ x, P x ∧ ∀ j ∈ F, ¬Q j x := by
-      intro F
-      apply Classical.byContradiction
-      intro fail
-      apply no
-      refine ⟨F,fun x hx => Classical.byContradiction ?_⟩
-      exact fun n => fail ⟨x,hx,fun j m a => n ⟨j,m,a⟩⟩
-    obtain ⟨x,hx,negative⟩ := (fiber sm p q).mpr each
-    obtain ⟨j,a⟩ := h x hx
-    exact negative j a
-  · rintro ⟨F,f⟩ x hx
-    obtain ⟨j,_,a⟩ := f x hx
-    exact ⟨j,a⟩
+  simpa only [not_exists,not_and,Classical.not_forall,Classical.not_not,exists_prop]
+    using not_congr (fiber sm p q)
 
 namespace Signed
 open Projection
@@ -499,17 +460,15 @@ theorem direct (R : (A → Prop) → Prop) (h : Closed (V := fun _ : A => Prop) 
   · funext x
     apply propext
     constructor
-    · rintro ok _ ⟨L,p,no,rfl⟩
+    · classical
+      rintro ok _ ⟨L,p,no,rfl⟩
       apply Classical.byContradiction
       intro n
       refine no ⟨x,ok,fun a m => ?_⟩
-      by_cases hx : x a
-      · have hp : p a ↔ true = true := Classical.byContradiction fun fail =>
-          n ⟨a,true,⟨m,fail⟩,by simp [hx]⟩
-        exact propext ((show x a ↔ true = true by simp [hx]).trans hp.symm)
-      · have hp : p a ↔ false = true := Classical.byContradiction fun fail =>
-          n ⟨a,false,⟨m,fail⟩,by simp [hx]⟩
-        exact propext ((show x a ↔ false = true by simp [hx]).trans hp.symm)
+      have hx : x a ↔ decide (x a) = true := decide_eq_true_iff.symm
+      have hp : p a ↔ decide (x a) = true := Classical.byContradiction fun fail =>
+        n ⟨a,_,⟨m,fail⟩,hx⟩
+      exact propext (hx.trans hp.symm)
     · intro m
       apply h x
       intro L
@@ -528,13 +487,7 @@ theorem expressible_iff (R : (A → Prop) → Prop) :
     exact fun x y e hx => (e (j a) List.mem_cons_self).symm.trans hx
   · intro h
     obtain ⟨s,e⟩ := direct R h
-    refine ⟨A,id,clauses R,s,?_⟩
-    funext x
-    apply propext
-    constructor
-    · exact fun hx => ⟨x,congrFun e x ▸ hx,rfl⟩
-    · rintro ⟨y,m,rfl⟩
-      exact (congrFun e y).symm ▸ m
+    exact ⟨A,id,clauses R,s,by simpa [Function.comp_def] using e⟩
 
 /-- 有界记录下的单后件障碍来自合取闭包。有限析取没有这项限制。 -/
 theorem alternatives (i : A) (both : Prop) :
@@ -558,43 +511,36 @@ variable {A : Type}
 theorem horn_iff {R : (A → Prop) → Prop} (h : Expressible R) :
     Representable R ↔ ∀ x y, R x → R y → R (fun i => x i ∧ y i) := by
   refine ⟨fun p _ _ => both_models p,fun both => ?_⟩
-  have cl := (expressible_iff R).mp h
-  apply representable_iff.mpr
-  constructor
-  · rintro F sub ⟨x,hx⟩
-    apply cl
-    intro L
-    suffices merge : ∃ y, R y ∧ (∀ i, meet F i → y i) ∧ (∀ i ∈ L, y i → meet F i) by
-      obtain ⟨y,ok,lo,hi⟩ := merge
-      exact ⟨y,ok,fun i m => propext ⟨hi i m,lo i⟩⟩
-    induction L with
-    | nil => exact ⟨x,sub x hx,fun i b => b x hx,by simp⟩
-    | cons i L ih =>
-      obtain ⟨y,ok,lo,hi⟩ := ih
-      by_cases p : meet F i
-      · refine ⟨y,ok,lo,fun j m => ?_⟩
-        rcases List.mem_cons.mp m with rfl|n
-        · exact fun _ => p
-        · exact hi j n
-      · obtain ⟨z,hz,n⟩ : ∃ z, F z ∧ ¬z i := Classical.byContradiction fun fail =>
-          p fun z a => Classical.byContradiction fun r => fail ⟨z,a,r⟩
-        refine ⟨_,both y z ok (sub z hz),fun j b => ⟨lo j b,b z hz⟩,fun j m a => ?_⟩
-        rcases List.mem_cons.mp m with rfl|m'
-        · exact (n a.2).elim
-        · exact hi j m' a.1
-  · intro F sub d
-    apply cl
-    intro L
-    have witnesses : ∀ i ∈ L, ∃ x, F x ∧ (Expansion.Tower.Union F i → x i) := by
-      intro i _
-      by_cases p : Expansion.Tower.Union F i
-      · obtain ⟨x,hx,xi⟩ := p
-        exact ⟨x,hx,fun _ => xi⟩
-      · obtain ⟨x,hx⟩ := d.1
-        exact ⟨x,hx,fun h => (p h).elim⟩
-    obtain ⟨x,hx,v⟩ := finite_bound d L (fun s i => Expansion.Tower.Union F i → s i)
-      (fun _ _ _ st i a p => st i (a p)) witnesses
-    exact ⟨x,sub x hx,fun i m => propext ⟨fun a => ⟨x,hx,a⟩,v i m⟩⟩
+  classical
+  suffices sub : Expansion.Tower.Sub (envelope R) R by
+    exact (Expansion.Tower.antisymm contains_original sub).symm ▸ tight.1
+  intro x hx
+  apply (expressible_iff R).mp h x
+  intro L
+  -- 保留清单中的全部肯定项。每个其余位置若无法单独排除，就已有一条有效律强迫它。
+  let pos := L.filter (fun i => decide (x i))
+  have yes : contains x pos := fun _ m => of_decide_eq_true (List.mem_filter.mp m).2
+  have exclude (a : Option A) (no : ¬read x a) : ∃ y, R y ∧ contains y pos ∧ ¬read y a :=
+    Classical.byContradiction fun fail => no (hx pos a (fun y hy hits =>
+      Classical.byContradiction fun n => fail ⟨y,hy,hits,n⟩) yes)
+  suffices merge : ∀ F : List A, ∃ y, R y ∧ contains y pos ∧ ∀ i ∈ F, y i → x i by
+    obtain ⟨y,hy,lo,hi⟩ := merge L
+    exact ⟨y,hy,fun i m => propext ⟨hi i m,fun p =>
+      lo i (List.mem_filter.mpr ⟨m,decide_eq_true p⟩)⟩⟩
+  intro F
+  induction F with
+  | nil =>
+    obtain ⟨y,hy,lo,_⟩ := exclude none id
+    exact ⟨y,hy,lo,by simp⟩
+  | cons i F ih =>
+    obtain ⟨y,hy,lo,hi⟩ := ih
+    by_cases p : x i
+    · exact ⟨y,hy,lo,by simpa [p] using hi⟩
+    obtain ⟨z,hz,keep,n⟩ := exclude (some i) p
+    refine ⟨_,both _ _ hy hz,fun j m => ⟨lo _ m,keep _ m⟩,fun j m k => ?_⟩
+    rcases List.mem_cons.mp m with rfl|m'
+    · exact (n k.2).elim
+    · exact hi j m' k.1
 
 end Signed
 
@@ -607,14 +553,9 @@ theorem fixed (n : I → Nat) (C : J → Values (fun i => Fin (n i)) → Prop)
   compact (small_tight C (fun i => ⟨List.finRange (n i),List.mem_finRange⟩)) h
 
 theorem in_sum {i : Nat} {F : List Nat} (m : i ∈ F) : i ≤ F.sum := by
-  induction F with
-  | nil => contradiction
-  | cons a l ih =>
-    rw [List.sum_cons]
-    rcases List.mem_cons.mp m with rfl|n
-    · omega
-    · have := ih n
-      omega
+  obtain ⟨l,r,rfl⟩ := List.append_of_mem m
+  rw [List.sum_append_nat,List.sum_cons]
+  omega
 
 /-- 即使只看一格，放开该格的取值域也可失去紧致性。 -/
 theorem escaping :
@@ -859,20 +800,12 @@ theorem forced_iff (sm : Small V) {C : J → Values V → Prop} (c : ∀ j, Clos
     (Q : Values V → Prop) (neg : Closed (fun x => ¬Q x)) :
     Forced (fun x => ∀ j, C j x) Q ↔ Trials C ∧
       ∃ F : List J, ∀ x, (∀ j ∈ F, C j x) → Q x := by
-  have all := compact (small_tight C sm) c
-  constructor
-  · rintro ⟨live,h⟩
-    refine ⟨all.mp live,Classical.byContradiction ?_⟩
-    intro no
-    have t : ∀ F : List J, ∃ x, ¬Q x ∧ ∀ j ∈ F, C j x := by
-      intro F
-      apply Classical.byContradiction
-      intro bad
-      exact no ⟨F,fun x ok => Classical.byContradiction fun z => bad ⟨x,z,ok⟩⟩
-    obtain ⟨x,n,a⟩ := (fiber sm neg c).mpr t
-    exact n (h x a)
-  · rintro ⟨trials,F,f⟩
-    exact ⟨all.mpr trials,fun x hx => f x (fun j _ => hx j)⟩
+  refine and_congr (compact (small_tight C sm) c) ?_
+  -- 违反目标的解释必须落入某条要求的违例集。由有限覆盖一次选定这些要求。
+  have cover := finite_cover sm neg (fun j x => ¬C j x) (by
+    simpa only [Classical.not_not] using c)
+  classical
+  simpa only [← Classical.not_forall,← Classical.not_imp,Decidable.not_imp_not] using cover
 
 namespace Search
 variable [DecidableEq I]
@@ -1057,16 +990,11 @@ theorem one_finite (k : Family B A) (i : B) (short : Signed.Short k.bridge)
       obtain ⟨L,s⟩ := short _ t.property
       obtain ⟨y,⟨a,b,l,e⟩,p⟩ := h L
       exact ⟨a,b,l,(p a (s a b l)) ▸ e⟩
-  have pin : ∀ m, Closed (V := fun _ : A => Prop) (fun v => view k v i = m) := by
-    intro m x h
-    funext a
-    obtain ⟨y,e,p⟩ := h [a]
-    rw [← e]
-    exact congrArg (fun q => k.visible i a ∧ q) (p _ List.mem_cons_self).symm
   have e : fits k = fun x => ∀ j, condition k j x :=
     funext fun x => propext (all_conditions k x).symm
   rw [e]
-  exact extension_iff truth_small (whole k i) (fun v => view k v i) (fun m _ => pin m) c
+  exact extension_iff truth_small (whole k i) (fun v => view k v i)
+    (fun m _ => pinned (row_readable k i) m) c
     (fun x h => ⟨h (.inl i),fun _ p => p.1⟩)
 
 open TreeExtension TreeExtension.Wuling in

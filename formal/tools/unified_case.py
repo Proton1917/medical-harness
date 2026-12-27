@@ -23,8 +23,20 @@ HISTORY = {"history", "pulse_history", "before", "order", "reaction", "happened"
            "response", "follow_up", "exposure", "time", "treatment_window"}
 SUPPLEMENT = {"observed", "observed_on", "pulse_feature", "exam"} | HISTORY
 MODES = {"advised", "permitted", "forbidden", "required", "indication", "general_advice"}
+CANDIDATES = ("candidate", "scoped")
 LIMIT = ("只验同一人同诊、原有病史实参与离散条件。未解专门数值、连续时轴、多诊或多病程。"
          "许可、建议和禁令是所选读法的形式判断，不提供处方或临床建议。")
+TRIALS = {
+    "trial/WB02A.3/warm": (["WB02A.3@2"], "试以吴氏阳明温病单向推出吴氏温病，不反推各项症候。"),
+    "trial/WB02A.3/current": (["WB02A.3@1", "WB02A.3@2"], "试以吴氏阳明温病单向推出本诊中焦，不延至他诊。"),
+}
+SWEAT_SCOPE = ["WB00A.9@7", "WB01D.17@8", "WB01D.17@13"]
+LIMITS = {35980: SWEAT_SCOPE, 36068: SWEAT_SCOPE,
+          35987: ["WB01A.12@1", "WB01A.12@4", "WB01A.12@5", "WB01A.12@6", "WB01A.12@7"]}
+
+
+def profile(reading):
+    return "joint" if reading in ("indication", *CANDIDATES) else reading
 
 
 class InputError(ValueError):
@@ -42,7 +54,7 @@ def unique(pairs):
     return result
 
 
-def parse(data, atoms):
+def parse(data, atoms, *, candidate=False):
     if type(data) is not dict:
         raise InputError("需一份 JSON 对象")
     fields = ("observations", "history", "assumptions", "ask")
@@ -50,14 +62,15 @@ def parse(data, atoms):
     if extra:
         raise InputError("未支持字段 " + ", ".join(sorted(extra)), "unsupported")
     readings = data.get("readings", ["joint"])
+    allowed = (*CONFIGS, "indication", *CANDIDATES) if candidate else (*CONFIGS, "indication")
     if (type(readings) is not list or not readings or
-            any(x not in (*CONFIGS, "indication") for x in readings) or
+            any(x not in allowed for x in readings) or
             len(set(readings)) != len(readings)):
-        raise InputError("readings 须列出不重复的 original、adopted、joint、strict 或 indication")
+        raise InputError("readings 须列出不重复的 " + "、".join(allowed))
 
     def row(xs, key):
         if type(xs) is not list or any(type(x) is not int or not 0 < abs(x) < len(atoms) for x in xs):
-            raise InputError(key + " 须为原表非零有号原子编号数组")
+            raise InputError(key + " 须为所选读法内非零有号原子编号数组")
         return list(dict.fromkeys(xs))
     case = {k: row(data.get(k, []), k) for k in fields}
     together = data.get("together", [])
@@ -87,8 +100,21 @@ class Corpus:
         self.readings = {r["id"]: r for r in doc["research"]["readings"]}
         self.links = {r["id"]: r for r in self.g["correspondences"]}
 
+    @cached_property
+    def candidate(self):
+        from unified_reading import build
+        return build(self.g)
+
+    @cached_property
+    def scoped(self):
+        from unified_reading import scope
+        return scope(self.g, self.candidate)
+
     def origin(self, ref):
         kind, _, name = ref.partition("/")
+        if ref in TRIALS:
+            items, reading = TRIALS[ref]
+            return dict(kind="trial", items=items, hypothesis=reading)
         if kind == "link":
             link = self.links[name]
             return dict(kind=kind, items=link["sources"], link=link)
@@ -116,14 +142,35 @@ class Corpus:
                 "readings": self.g["reading_map"]["items"].get(key, [])}
 
     def find(self, text):
-        atoms = self.p["atoms"]
-        if text in self.g["citations"]:
+        candidate = self.candidate
+        p = candidate["table"]["program"]
+        atoms = p["atoms"]
+        if text in self.g["citations"] or text in TRIALS:
             rules = {j: dict(body=xs, head=y, kind=kind,
                              readings=[cfg for i, cfg in enumerate(CONFIGS)
                                        if refs[text] & (1 << i)])
                      for j, (xs, y, kind, refs) in enumerate(self.p["laws"]) if text in refs}
-            used = {abs(x) for r in rules.values() for x in [*r["body"], r["head"]] if x}
-            return dict(item=text, source=self.item(text, "joint"), rules=rules,
+            trials = {k for k, (items, _) in TRIALS.items() if text == k or text in items}
+            relevant_refs = trials | {text}
+            changed = {}
+            for j in candidate["table"]["profiles"]["joint"]["active"]:
+                body, head, kind, refs = p["laws"][j]
+                links = [k for k, flag in refs.items() if k in relevant_refs and flag & 4]
+                if links:
+                    changed[j] = dict(body=body, head=head, kind=kind, refs=links)
+            used = {abs(x) for r in (*rules.values(), *changed.values()) for x in [*r["body"], r["head"]] if x}
+            scoped = changed.copy()
+            basis = set()
+            for j in changed.keys() & LIMITS.keys():
+                body = self.scoped["table"]["program"]["laws"][j][0]
+                scoped[j] = dict(changed[j], body=body, trial_basis=LIMITS[j])
+                used.update(map(abs, body))
+                basis.update(LIMITS[j])
+            source = self.origin(text) if text in TRIALS else self.item(text, "joint")
+            cited = basis | {k for ref in trials for k in TRIALS[ref][0]}
+            return dict(item=text, source=source, rules=rules, candidate_rules=changed, scoped_rules=scoped,
+                        trials={k: self.origin(k) for k in sorted(trials)},
+                        trial_sources={k: self.item(k, "joint") for k in sorted(cited)},
                         atoms={x: atoms[x] for x in sorted(used)}, limit=LIMIT)
         term, positive = sign(text)
         matches = {}
@@ -132,18 +179,58 @@ class Corpus:
                 matches[i] = i if positive else -i
             elif text == str(i) or text in json.dumps(a, ensure_ascii=False):
                 matches[i] = None
+        replacements = candidate["slots"]
+        for (old, _), new in replacements.items():
+            if old in matches:
+                matches.setdefault(new, None)
         hits = {i: dict(term=atoms[i], observed_match=v, external={}) for i, v in matches.items()}
         for cfg in CONFIGS[:3]:
             ext = relevant(self.p["laws"], self.g["profiles"][cfg]["active"])[0]
             for i, hit in hits.items():
-                hit["external"][cfg] = [x for x in (i, -i) if x in ext]
+                if i < len(self.p["atoms"]):
+                    hit["external"][cfg] = [x for x in (i, -i) if x in ext]
+        ext = relevant(p["laws"], candidate["table"]["profiles"]["joint"]["active"])[0]
+        for i, hit in hits.items():
+            for variant in CANDIDATES:
+                hit["external"][variant] = [x for x in (i, -i) if x in ext]
+            if i >= len(self.p["atoms"]):
+                hit["candidate_only"] = True
+        for (old, subject), new in replacements.items():
+            if old in hits:
+                hits[old].setdefault("retired_in_candidate", {})[subject] = new
         return dict(matches=hits, limit=LIMIT)
 
+    def input_atoms(self, data):
+        """先按请求中最宽的词表验格式。各读法的可用编号随后分别检查。"""
+        readings = data.get("readings") if type(data) is dict else None
+        if type(readings) is list and any(r in CANDIDATES for r in readings):
+            return self.candidate["table"]["program"]["atoms"]
+        return self.p["atoms"]
+
+    def key_error(self, reading, used):
+        if reading in CANDIDATES:
+            retired = sorted(used & {x for x, _ in self.candidate["slots"]})
+            if retired:
+                return dict(status="invalid_input", retired=retired,
+                            reason="旧词未指定受事，须按 --find 所列候选另给有据的所指。")
+        else:
+            added = sorted(i for i in used if i >= len(self.p["atoms"]))
+            if added:
+                return dict(status="invalid_input", candidate_only=added,
+                            reason="候选合读新增号不能送入旧表，请分读法提问。")
+        return None
+
     def run(self, data):
-        case = parse(data, self.p["atoms"])
+        case = parse(data, self.input_atoms(data), candidate=True)
+        used = {abs(x) for k in ("observations", "history", "assumptions", "ask") for x in case[k]}
+        used.update(abs(x) for row in case["together"] for x in row)
         results = {}
         for reading in case["readings"]:
-            cfg = "joint" if reading == "indication" else reading
+            error = self.key_error(reading, used)
+            if error:
+                results[reading] = error
+                continue
+            cfg = profile(reading)
             meta = self.g["joint_witness"]["profiles"][cfg]
             if meta["overall"] != "model":
                 results[reading] = dict(status="no_common_model", blocked_by=meta["blocked_by"])
@@ -158,13 +245,26 @@ class Diagnosis:
         g = corpus.g
         self.mask = 1 << CONFIGS.index(cfg)
         self.p, edits = corpus.p, []
+        view = g
+        candidate = None
         if reading == "indication":
             self.p, _, _, meta = change(g, "components")
             edits = meta["edits"]
             require({j for _, j, _, _ in edits} == {25168, 25170}, "指征试读波及其他判断")
+        elif reading in CANDIDATES:
+            candidate = corpus.scoped if reading == "scoped" else corpus.candidate
+            view = candidate["table"]
+            self.p = view["program"]
+            for j in candidate["changed"] + candidate["added"]:
+                body, head, _, refs = self.p["laws"][j]
+                ref, = [key for key, mask in refs.items() if mask & self.mask]
+                edits.append([ref, j, body, head])
+            require({ref for ref, j, _, _ in edits if j in candidate["added"]} == set(TRIALS),
+                    "两条试接关系缺出处")
+        self.table = view
         self.atoms, self.laws = self.p["atoms"], self.p["laws"]
         self.active = list(accepted(self.laws, cfg))
-        require(self.active == g["profiles"][cfg]["active"] and
+        require(self.active == view["profiles"][cfg]["active"] and
                 all(self.laws[j][0] for j in self.active), "配置或非空前件检查失败")
         self.indices = set(self.active)
         self.external = relevant(self.laws, self.active)[0]
@@ -190,8 +290,13 @@ class Diagnosis:
         require(count == main["total_facts"], "规定列与已验共同见证不一致")
         if edits:
             # 换读法后重新计算所有规定列，不能只改单诊一列。
-            ids, p, _ = expand(g, cfg)
-            inputs = [sorted(self.fixed | set(xs)) for xs in p["inputs"]]
+            if candidate is not None:
+                ids, inputs = candidate["required_ids"], candidate["required"]
+                require(self.person == candidate["topic"] and self.fixed == candidate["fixed"] and
+                        self.shared == candidate["shared"], "候选合读改变共同参数或受诊者")
+            else:
+                ids, p, _ = expand(g, cfg)
+                inputs = [sorted(self.fixed | set(xs)) for xs in p["inputs"]]
             plan = _solve(self.p, self.active, inputs, cfg)
             _audit(self.p, self.active, dict(plan, inputs=inputs), cfg)
             require(ids == main["columns"] and not plan["bad"] and
@@ -202,6 +307,18 @@ class Diagnosis:
                          checked_facts=count, active_laws=len(self.active), option_count=len(self.options),
                          external_size=len(self.external), edits=edits,
                          fixed_readings=dict(zip(product["coordinates"], main["choice_branch"])))
+        if candidate is not None:
+            self.info["candidate"] = dict(
+                subjects=candidate["mapping"], required_changes=candidate["moved"],
+                trial_laws=candidate["added"], scope=candidate["excess"],
+                indication=candidate["indication"], general_advice=candidate["general"],
+                note="分项与公式路径指向原表。候选合读另分受事，〔51〕〔52〕限处置并分指征，"
+                     "吴氏最喜发汗另作一般建议。阳明温病的两条单向对应是试设。")
+        if reading == "scoped":
+            self.info["scoped"] = dict(
+                trial_basis=LIMITS,
+                note="两条汗禁另须明排暑温、湿温。桂枝汤许可另须手太阴及明排四例外，"
+                     "未要求正文四温之一。保留别处禁令，不从未记补明否。")
 
     def same_fixed(self, m):
         return {x for x in m if abs(x) in self.shared} == self.fixed
@@ -210,7 +327,13 @@ class Diagnosis:
     def groups(self):
         active, groups, owners, rows = grouping(self.p, self.cfg, self.corpus.g["citations"])
         require(active == self.active, "分组依据与当前配置不合")
-        return groups, owners, {k: dict(sources=refs, parameters=extra) for k, _, refs, extra in rows}
+        origins = {k: dict(sources=refs, parameters=extra) for k, _, refs, extra in rows}
+        if "candidate" in self.info:
+            for j in self.info["candidate"]["trial_laws"]:
+                ref, = self.laws[j][3]
+                key, = owners[j]
+                origins[key] = dict(sources=[ref], parameters=[], **self.corpus.origin(ref))
+        return groups, owners, origins
 
     def solve(self, facts, omit=(), selected=None):
         """正向闭包及全阻断证书。omit 仅禁止列中出现某个有号值。"""
@@ -387,16 +510,19 @@ class Diagnosis:
 
     def annotate(self, result):
         rules, references, sources, decisions = {}, {}, {}, {}
+        limits = self.info.get("scoped", {}).get("trial_basis", {})
         for i in self.used_options:
             self.used.add(self.options[i]["denial"])
         for j in sorted(self.used):
             need, head, kind, refs = self.laws[j]
             live = [k for k, mask in refs.items() if mask & self.mask]
             rules[j] = dict(body=need, head=head, kind=kind, refs=live)
+            if j in limits:
+                rules[j]["trial_basis"] = limits[j]
             self.terms.update(need)
             if head:
                 self.terms.add(head)
-            for ref in live:
+            for ref in [*live, *limits.get(j, ())]:
                 if ref not in references:
                     references[ref] = self.corpus.origin(ref)
                 for key in references[ref]["items"]:
@@ -508,9 +634,58 @@ def controls(corpus):
     contrast = corpus.run(dict(data, readings=["indication", "strict"]))["results"]
     require(outcomes(contrast["indication"]) == [["negative", "neither"], yes] and
             contrast["strict"]["status"] == "no_common_model", "读法对照失效")
+    # 与有据联合共用原坐标。本诊甲有脉浮及风温或咽干，本诊乙另试溢饮兼阳明温病。
+    alt = Diagnosis(corpus, "joint", "candidate")
+    def candidate(xs, ask=(), together=()):
+        return alt.answer(parse(dict(observations=xs, ask=list(ask), together=list(together)), alt.atoms))
+    for given in ([3289, 49490], [3289, 36411]):
+        check = candidate(given, [35952, 33957, 34667])
+        require(run(observations=given)["status"] == "incompatible" and
+                outcomes(check) == [yes, yes, ["negative", "neither"]], ("脉浮的同诊反证", given))
+    given = [3191, 53140]
+    blocked = candidate(given)
+    require(run(observations=given)["status"] == "model" and blocked["status"] == "incompatible",
+            "溢饮兼阳明温病的试设未区分")
+    core = blocked["base"]["core"]["grouped"]
+    ref = "trial/WB02A.3/warm"
+    require(any(r.get("sources") == [ref] and r.get("kind") == "trial" for r in core["origins"].values())
+            and "WB02A.3@2" in blocked["sources"], "试设与温病条文的来源混淆")
+    c = corpus.candidate
+    only = candidate([53140], [48727, 71933], [[-48727], [-71933]])
+    require(outcomes(only) == [yes, yes] and all(t["result"]["status"] == "incompatible"
+            for t in only["together"]), "分类未限于两条单向试设")
+    full = candidate([3289, 33836, -721, c["excess"]], [c["indication"], 35713, 34667])
+    require(outcomes(full) == [yes, yes, open_], "本诊可汗指征被提升为许可")
+    gait = c["slots"][30960, "病人行走"]
+    flow = c["slots"][30960, "疟中气行"]
+    require(outcomes(candidate([gait], [34193])) == [yes] and
+            outcomes(candidate([flow], [34193])) == [open_], "气行迟借成病人行迟")
+    for prior_id in {x for x, _ in c["slots"]}:
+        test = corpus.run(dict(readings=["candidate"], together=[[-prior_id]]))["results"]["candidate"]
+        require(test.get("retired") == [prior_id], "旧号未经受事限定进入试读")
+    limited = Diagnosis(corpus, "joint", "scoped")
+    require(limited.atoms is alt.atoms and limited.external == alt.external and
+            limited.fixed == alt.fixed and corpus.scoped["required"] is c["required"],
+            "限读改变了词号、输入或共同参数")
+    def scoped(xs, ask):
+        return limited.answer(parse(dict(observations=xs, ask=ask), limited.atoms))
+    liang = [48727, 3289, 35505]
+    require(outcomes(candidate(liang, [33957])) == [yes] and
+            all(outcomes(scoped(liang + exclude, [33957])) == [open_]
+                for exclude in ([], [-49493], [-49494])) and
+            outcomes(scoped(liang + [-49493, -49494], [33957])) == [yes],
+            "未记暑温、湿温被读为明否")
+    require(outcomes(scoped([3289, 49490], [33957])) == [yes] and
+            outcomes(scoped([gait], [34193])) == [yes] and
+            outcomes(scoped([6046, 36559, 48727], [35214])) == [open_],
+            "独立禁汗、分受事或桂枝汤许可错位")
     return dict(status="checked", clinical_columns=len(old["inputs"]), models=len(models),
                 contradictory=len(old["inputs"]) - len(models), active_laws=len(d.active),
-                options=len(d.options), required_columns=d.info["required_columns"])
+                options=len(d.options), required_columns=d.info["required_columns"],
+                candidate=dict(active_laws=len(alt.active), required_columns=alt.info["required_columns"],
+                               external_size=len(alt.external), subjects=len(c["slots"])),
+                scoped=dict(active_laws=len(limited.active), required_columns=limited.info["required_columns"],
+                            external_size=len(limited.external)))
 
 
 def brief(data):
@@ -524,6 +699,9 @@ def brief(data):
             proof = r["base"]["core"]["grouped"]
             data["results"][key] = dict(status=r["status"], input=proof["proof"]["input"],
                                         groups=proof["groups"], reasons=proof["proof"]["reasons"])
+            if key in CANDIDATES:
+                data["results"][key]["trials"] = {n: ref for n, ref in proof["origins"].items()
+                                                 if ref.get("kind") == "trial"}
     data["format"] = "unified_case/brief"
     return data
 
@@ -531,8 +709,8 @@ def brief(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmd = parser.add_mutually_exclusive_group(required=True)
-    cmd.add_argument("--case", metavar="JSON", help="单诊对象。用 - 读取标准输入")
-    cmd.add_argument("--find", metavar="术语或分项", help="查原子编号、类型、可外给的方向或分项的原律")
+    cmd.add_argument("--case", metavar="JSON", help="单诊对象。readings 默认 joint，可加 candidate、scoped。用 - 读取标准输入")
+    cmd.add_argument("--find", metavar="术语或分项", help="查原表及候选合读的编号、受事、可外给方向和分项来源")
     cmd.add_argument("--replay", action="store_true", help="从标准输入读完整结果，重算并逐字段比较")
     cmd.add_argument("--check", action="store_true", help="核对同诊原列、病史、析取、撤项及异读")
     parser.add_argument("--brief", action="store_true", help="仅用于 --case，省去完整证书")

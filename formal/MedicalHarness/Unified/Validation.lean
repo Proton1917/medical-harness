@@ -1,4 +1,4 @@
-import Std
+import MedicalHarness.Unified.Core
 
 /-! 配对评定、预测集合的代价与干预结局的不可识别性。
     数值前提只取发表的汇总数。校读和资料真实性由文献对照负责。 -/
@@ -87,6 +87,20 @@ theorem pulse_bounds (k j : Nat) :
   simp only [joint_iff]
   omega
 
+/-- 同一次补表至多增加 up 例、减少 down 例，合计至多 cap 例。
+    只问净变化时，反向构造只需补一侧。两个名额独立时可取 cap = up + down。 -/
+theorem correction (base : Int) (up down cap : Nat) :
+    Global.ExactProjection
+      (fun d : Int => base - min down cap ≤ d ∧ d ≤ base + min up cap)
+      (fun p : Nat × Nat => p.1 ≤ up ∧ p.2 ≤ down ∧ p.1 + p.2 ≤ cap)
+      (fun p => base + p.1 - p.2) := by
+  apply Core.projection
+  · rintro ⟨x,y⟩ h
+    simp only at h ⊢
+    omega
+  · intro d h
+    exact ⟨((d-base).toNat,(base-d).toNat),by simp only; omega⟩
+
 /-- 能否以给定分母得到发表百分比的百分之一，分别试四舍五入和截断。 -/
 def displayed (p n a : Nat) : Prop :=
   (2*p*n ≤ 20000*a+n ∧ 20000*a < (2*p+1)*n) ∨
@@ -119,16 +133,22 @@ def margins (n treated control harmed : Nat) : Prop :=
     both + helped + harmed + neither = n ∧
     both + helped = treated ∧ both + harmed = control
 
+/-- 受损恰为“对照好”和“干预不好”的交集。显式保留人数上限，防止自然数减法截断。 -/
+theorem margins_joint (n treated control harmed : Nat) :
+    margins n treated control harmed ↔
+      treated ≤ n ∧ joint n control (n-treated) harmed := by
+  constructor
+  · rintro ⟨both,helped,neither,h⟩
+    exact ⟨by omega,both,neither,helped,by omega⟩
+  · rintro ⟨_,both,neither,helped,h⟩
+    exact ⟨both,helped,neither,by omega⟩
+
 /-- 即使两种干预下的总体边际已完全知道，受损人数仍只有如下精确界。 -/
 theorem harm_iff (n treated control harmed : Nat) :
     margins n treated control harmed ↔
       control ≤ treated + harmed ∧ harmed ≤ control ∧ treated + harmed ≤ n := by
-  constructor
-  · rintro ⟨_, _, _, _, _, _⟩
-    omega
-  · intro h
-    exact ⟨control - harmed, treated + harmed - control, n - (treated + harmed),
-      by omega, by omega, by omega⟩
+  rw [margins_joint, joint_iff]
+  omega
 
 /-- 边际内部有余量时，可实现受损人数的两个不同取值。 -/
 theorem harm_ambiguous (n treated control : Nat)

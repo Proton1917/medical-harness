@@ -1,5 +1,6 @@
 import MedicalHarness.Unified.Expansion
 import MedicalHarness.Unified.Chronology
+import MedicalHarness.Unified.Core
 
 /-!
 固定旧结构、释读和观察资料。考察有限正前件、至多一个正后件的新增律，
@@ -26,8 +27,7 @@ def DirectedUnions (R : Family X) :=
 
 /-- 每个可见问项读一个指定位置。未读位置可以有自己的相互依赖。 -/
 def projected (j : X → Y) (T : Rules Unit Y) : Family X :=
-  fun s => ∃ m, Fits T (fun _ => True) (fun _ => False) m ∧
-    ∀ x, m (some (j x)) ↔ s x
+  Core.image (Fits T (fun _ => True) (fun _ => False)) (fun m x => m (some (j x)))
 
 def Representable (R : Family X) :=
   ∃ (Y : Type u) (j : X → Y) (T : Rules Unit Y), R = projected j T
@@ -41,13 +41,13 @@ def generated (j : X → Y) (T : Rules Unit Y) (s : X → Prop) :=
 theorem completion {s} (h : projected j T s) :
     Fits T (fun _ => True) (push j s) (generated j T s) ∧
     ∀ x, generated j T s (some (j x)) ↔ s x := by
-  obtain ⟨m,mok,read⟩ := h
-  have ext : Fits T (fun _ => True) (push j s) m := by
+  obtain ⟨m,mok,rfl⟩ := h
+  have ext : Fits T (fun _ => True) (push j (fun x => m (some (j x)))) m := by
     refine ⟨mok.1,?_,mok.2.2⟩
     rintro _ ⟨x,hx,rfl⟩
-    exact (read x).mpr hx
+    exact hx
   exact ⟨canonical (extension_iff.mp ⟨_,ext⟩),
-    fun x => ⟨fun d => (read x).mp (least d ext), fun hx => .given _ ⟨x,hx,rfl⟩⟩⟩
+    fun x => ⟨fun d => least d ext, fun hx => .given _ ⟨x,hx,rfl⟩⟩⟩
 
 theorem grows {s t} (ht : projected j T t) (sub : Tower.Sub s t) :
     Tower.Sub (generated j T s) (generated j T t) := by
@@ -81,8 +81,8 @@ theorem projected_closed (j : X → Y) (T : Rules Unit Y) :
     · exact fun f => (completion (h s hs)).1.1 (f s hs)
     · exact fun i k b a law body t ht =>
         (completion (h t ht)).1.2.2 i k b a law (fun y hy => body y hy t ht)
-    · exact fun x => ⟨fun f t ht => ((completion (h t ht)).2 x).mp (f t ht),
-        fun f t ht => ((completion (h t ht)).2 x).mpr (f t ht)⟩
+    · exact funext fun x => propext (forall_congr' fun t =>
+        imp_congr_right fun ht => (completion (h t ht)).2 x)
   · intro B h d
     refine ⟨fun a => ∃ t, B t ∧ generated j T t a, ⟨?_,by simp,?_⟩,?_⟩
     · rintro ⟨t,ht,bad⟩
@@ -91,12 +91,8 @@ theorem projected_closed (j : X → Y) (T : Rules Unit Y) :
       obtain ⟨t,ht,bound⟩ := finite_bound d b (fun t y => generated j T t (some y))
         (fun _ t ht sub _ => grows (h t ht) sub _) body
       exact ⟨t,ht,(completion (h t ht)).1.2.2 i k b a law bound⟩
-    · intro x
-      constructor
-      · rintro ⟨t,ht,hx⟩
-        exact ⟨t,ht,((completion (h t ht)).2 x).mp hx⟩
-      · rintro ⟨t,ht,hx⟩
-        exact ⟨t,ht,((completion (h t ht)).2 x).mpr hx⟩
+    · exact funext fun x => propext (exists_congr fun t =>
+        and_congr_right fun ht => (completion (h t ht)).2 x)
 
 def read (s : X → Prop) : Option X → Prop
   | none => False
@@ -115,15 +111,14 @@ theorem contains_original : Tower.Sub R (envelope R) :=
   fun t ht _ _ law => law t ht
 
 theorem direct : envelope R = projected id (valid R) := by
-  funext s
-  apply propext
-  constructor
-  · exact fun h => ⟨read s,⟨id,by simp,fun _ _ => h⟩,fun _ => Iff.rfl⟩
-  · rintro ⟨m,mok,reads⟩ b a law body
-    have h := mok.2.2 () trivial b a law fun x hx => (reads x).mpr (body x hx)
-    cases a with
-    | none => exact (mok.1 h).elim
-    | some x => exact (reads x).mp h
+  refine funext fun s => propext (Core.projection (envelope R)
+    (Fits (valid R) (fun _ => True) (fun _ => False)) (fun m x => m (some x))
+    ?_ (fun t h => ⟨read t,⟨id,by simp,fun _ _ => h⟩,rfl⟩) s)
+  intro m mok b a law body
+  have h := mok.2.2 () trivial b a law body
+  cases a with
+  | none => exact (mok.1 h).elim
+  | some x => exact h
 
 def above (R : Family X) (b : List X) : Family X := fun t => R t ∧ contains t b
 
@@ -289,8 +284,8 @@ theorem branches (both : Prop) :
     · intro h
       have atLeast : ∀ i, ∃ b, s (i,b) := fun i =>
         (h i).1.elim (fun v => ⟨false,v⟩) (fun v => ⟨true,v⟩)
-      exact ⟨fun i => Classical.choose (atLeast i),
-        fun i => Classical.choose_spec (atLeast i),fun i => (h i).2⟩
+      obtain ⟨f,hf⟩ := (Core.fixed (Y := fun _ : I => Bool) (fun i b => s (i,b))).mpr atLeast
+      exact ⟨f,hf,fun i => (h i).2⟩
     · rintro ⟨f,h,k⟩ i
       refine ⟨?_,k i⟩
       have hi := h i
@@ -303,17 +298,14 @@ theorem necessary {C : Type v} (part : C → Family (I × Bool))
     (ok : ∀ c, Representable (part c))
     (cover : ∀ s, allowed I both s ↔ ∃ c, part c s) :
     ∃ code : (I → Bool) → C, ∀ f g, code f = code g → f = g := by
-  have pick : ∀ f : I → Bool, ∃ c, part c (single f) :=
-    fun f => (cover _).mp (live f)
-  let code := fun f => Classical.choose (pick f)
-  have hcode : ∀ f, part (code f) (single f) := fun f => Classical.choose_spec (pick f)
-  refine ⟨code,fun f g e => ?_⟩
-  have bothOne := both_models (ok (code g)) (e ▸ hcode f) (hcode g)
-  have together := (cover _).mpr ⟨_,bothOne⟩
-  funext i
-  rcases (together i).1 with ⟨a,b⟩|⟨a,b⟩
-  · exact a.symm.trans b
-  · exact a.symm.trans b
+  have apart : ∀ f g c, part c (single f) → part c (single g) → f = g := by
+    intro f g c hf hg
+    have together := (cover _).mpr ⟨c,both_models (ok c) hf hg⟩
+    funext i
+    rcases (together i).1 with ⟨a,b⟩|⟨a,b⟩ <;> exact a.symm.trans b
+  obtain ⟨code,inj,_⟩ := Core.matching (fun f c => part c (single f))
+    (fun f => (cover _).mp (live f)) apart
+  exact ⟨code,fun _ _ e => inj e⟩
 
 open MedicalHarness.Global.Solver.Options in
 /-- 旧表真析取的语义可以保留这项区别。触发和两项未被排除均为试验前提。 -/

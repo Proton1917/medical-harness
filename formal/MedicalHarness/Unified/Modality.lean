@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Global.Interpretation.ActionDomains
 import MedicalHarness.Global.Moisture
 import MedicalHarness.Studies.X16
@@ -85,11 +86,14 @@ theorem greatest_domain {S : Type} (D : S → Prop) (r : Reading)
     (a b f : S → X) (e : S → Y) (p d : S → Prop) :
     (∃ v : S → World X Y, ∀ s, D s → Sweat r (a s) (b s) (f s) (e s) (p s) (d s) (v s)) ↔
       Included D (fun s => ¬Blocked r (a s) (b s) (p s) (d s)) := by
-  constructor
-  · exact fun ⟨v,h⟩ s k bad => obstruct bad ⟨v s,h s k⟩
-  · intro h
-    exact ⟨fun s => leastSweat r (a s) (b s) (f s) (e s) (p s) (d s) (fun _ => False),
-      fun s k => sweat_extension _ _ (h s k) _⟩
+  -- 独立病例只共用 r，给证域以外不要求任何结果。
+  rw [Unified.Core.fixed (fun s v => D s →
+    Sweat r (a s) (b s) (f s) (e s) (p s) (d s) v)]
+  refine ⟨fun all s k bad => ?_,fun h s => ?_⟩
+  · obtain ⟨v,hv⟩ := all s
+    exact obstruct bad ⟨v,hv k⟩
+  · exact ⟨leastSweat r (a s) (b s) (f s) (e s) (p s) (d s) (fun _ => False),
+      fun k => sweat_extension _ _ (h s k) _⟩
 
 /-- 不要求候选内部使用本章的类型。只要有从模型到这几种判断的保真投影，
     就能排除整类候选。甚至不必要求“病在表”或方的翻译。 -/
@@ -236,30 +240,29 @@ theorem shared_records {S : Type} (D : S → Prop) (r : Reading)
     (∃ m : World X Y, ∀ i, D i → Sweat r (a i) (b i) (f i) (e i) (p i) (d i) m) ↔
       ∀ i j, D i → D j → ¬Blocked r (a i) (b j) (p i) (d j) := by
   constructor
-  · rintro ⟨m,h⟩ i j di dj ⟨pi,dj',same,ex,path⟩
+  · rintro ⟨m,h⟩ i j di dj
     obtain ⟨l,_,u,v,ok⟩ := h i di
-    apply ok.1.2 ex (a i)
-    · exact path.elim (fun k => u k (l pi).2.1) (fun k => v k (l pi).2.2)
-    · rw [same]
-      exact (h j dj).2.1 dj'
+    exact fun bad => obstruct bad ⟨m,l,(h j dj).2.1,u,v,ok⟩
   · intro safe
-    let seed : X → Prop := fun x => ∃ i, D i ∧ p i ∧ a i = x
+    -- 每个结论按自己的实参取像。指征和宜方同源，禁令可以来自另一份记录。
+    let pos := fun i => D i ∧ p i
+    let seed := Unified.Core.image pos a
     let m : World X Y := {
-      advice := fun x => ∃ i, D i ∧ p i ∧ f i = x
+      advice := Unified.Core.image pos f
       permit := fun x => seed x ∧ (r.settle ∨ r.viaFormula)
-      ban := fun x => ∃ i, D i ∧ d i ∧ b i = x
+      ban := Unified.Core.image (fun i => D i ∧ d i) b
       done := fun _ => False
       indication := seed
       required := fun _ => False
       forecast := fun _ => False
-      holds := fun x => ∃ i, D i ∧ p i ∧ e i = x }
+      holds := Unified.Core.image pos e }
     refine ⟨m,?_⟩
     intro i di
-    refine ⟨fun pi => ⟨⟨i,di,pi,rfl⟩,⟨i,di,pi,rfl⟩,i,di,pi,rfl⟩,
-      fun hi => ⟨i,di,hi,rfl⟩,fun k x => ⟨x,.inl k⟩,?_,⟨False.elim,?_⟩,False.elim⟩
-    · rintro k ⟨j,dj,pj,same⟩
-      exact ⟨⟨j,dj,pj,link k j i dj di same⟩,.inr k⟩
-    · rintro ex x ⟨⟨j,dj,pj,eq⟩,path⟩ ⟨k,dk,hk,ek⟩
+    refine ⟨fun pi => ⟨⟨i,⟨di,pi⟩,rfl⟩,⟨i,⟨di,pi⟩,rfl⟩,i,⟨di,pi⟩,rfl⟩,
+      fun hi => ⟨i,⟨di,hi⟩,rfl⟩,fun k x => ⟨x,.inl k⟩,?_,⟨False.elim,?_⟩,False.elim⟩
+    · rintro k ⟨j,⟨dj,pj⟩,same⟩
+      exact ⟨⟨j,⟨dj,pj⟩,link k j i dj di same⟩,.inr k⟩
+    · rintro ex x ⟨⟨j,⟨dj,pj⟩,eq⟩,path⟩ ⟨k,⟨dk,hk⟩,ek⟩
       exact safe j k dj dk ⟨pj,hk,eq.trans ek.symm,ex,path⟩
 
 /-- 同一次决定拆成两份报告时，两份各有见证，合并无解。
@@ -499,8 +502,8 @@ theorem refined_iff (direct scope authorize belongs : Prop) (a f : X) (e : Y)
       ¬(p ∧ d ∧ ((direct ∧ scope) ∨ (authorize ∧ belongs))) := by
   constructor
   · rintro ⟨m,⟨l,h,u,_,ok⟩,v,w⟩ ⟨x,y,path⟩
-    exact ok.1.2 trivial a (path.elim (fun z => u z (l x).2.1)
-      (fun z => w z.2 (v z.1 (l x).2.2))) (h y)
+    exact obstruct (r := ⟨direct ∧ scope,authorize ∧ belongs,True⟩)
+      (f := f) (e := e) ⟨x,y,rfl,trivial,path⟩ ⟨m,l,h,u,fun z t => w z.2 (v z.1 t),ok⟩
   · intro safe
     let r : Reading := ⟨direct ∧ scope,authorize ∧ belongs,True⟩
     have good : ¬Blocked r a a p d := fun k => safe ⟨k.1,k.2.1,k.2.2.2.2⟩
@@ -526,22 +529,22 @@ def Maximal (K : Item → Prop) :=
 theorem maximal_options :
     (∀ i, core false i → core true i → Maximal (fun j => j ≠ i)) ∧
     Maximal (fun j => core false j ∧ core true j) := by
-  classical
+  -- 固定两路推论，仅撤去给定项，所以任一可行方案的子集也可行。
+  have down (S T : Item → Prop) (sub : Included S T) (h : Feasible T) : Feasible S :=
+    (cores_iff _).mpr fun ⟨v,k⟩ => (cores_iff _).mp h ⟨v,included_trans k sub⟩
   constructor
   · intro i a b
+    apply (Unified.Core.maximal_iff Feasible down _).mp
     refine ⟨(frontier _).mpr (.inl ⟨i,a,b,fun h => h rfl⟩),?_⟩
-    intro k missing h
-    have ki := Classical.byContradiction missing
-    subst k
-    exact (cores_iff _).mp h ⟨false,fun j _ => (Classical.em (j = i)).symm⟩
-  · refine ⟨(frontier _).mpr (.inr (by simp [core])),?_⟩
-    intro i missing h
-    apply (cores_iff _).mp h
-    cases i <;> simp [core] at missing
-    · refine ⟨false,?_⟩
-      intro j; cases j <;> simp [core]
-    · refine ⟨true,?_⟩
-      intro j; cases j <;> simp [core]
+    rintro T sub ok j hj rfl
+    exact (cores_iff _).mp ok ⟨false,fun k _ =>
+      (Classical.em (k = j)).elim (fun e => e.symm ▸ hj) (sub k)⟩
+  · apply (Unified.Core.maximal_iff Feasible down _).mp
+    refine ⟨(frontier _).mpr (.inr (by simp [core])),?_⟩
+    intro T sub ok i hi
+    rcases (frontier T).mp ok with ⟨j,a,b,n⟩ | ⟨d,f⟩
+    · exact (n (sub j ⟨a,b⟩)).elim
+    · cases i <;> simp_all [core]
 
 end Core
 

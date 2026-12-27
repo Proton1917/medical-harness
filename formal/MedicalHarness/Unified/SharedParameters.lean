@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Interpretation.Instantiation
 import MedicalHarness.Global.Solver.Options
+import MedicalHarness.Unified.Core
 
 /-! 共存列的共享参数与真析取的联合投影。
     固定有向律、每列输入和显式正反证据，允许未给定的局部事实有不同补全。 -/
@@ -29,12 +30,17 @@ structure Shape (R : Law Int → Prop) (G : I → Int → Prop)
       ∃ p ∈ o.members, p.1 ∈ r.needs ∧ p.2 ∈ r.needs)
   clean : ∀ i a, V a → ¬Derived R (G i) (-a)
 
-/-- 在所有列中按同一个 u 核对共享量。q 指整个可见投影，允许一次取多个成员。 -/
+private def column (R : Law Int → Prop) (G : I → Int → Prop)
+    (S V : Int → Prop) (O : Choice → Prop) (q : I → Int → Prop)
+    (i : I) (u m : Int → Prop) :=
+  fits R (G i) m ∧ Replay.consistent m ∧ (∀ o, O o → realizes m o) ∧
+  (∀ a, S a → (m a ↔ u a)) ∧ (∀ a, V a → (m a ↔ q i a))
+
+/-- 固定整组析取答案 q，取所有列能同时读回的共享向量 u。 -/
 def Realized (R : Law Int → Prop) (G : I → Int → Prop)
     (S V : Int → Prop) (O : Choice → Prop) (u : Int → Prop) (q : I → Int → Prop) :=
-  (∀ a, u a → S a) ∧ ∃ m : I → Int → Prop, ∀ i,
-    fits R (G i) (m i) ∧ Replay.consistent (m i) ∧ (∀ o, O o → realizes (m i) o) ∧
-    (∀ a, S a → (m i a ↔ u a)) ∧ (∀ a, V a → (m i a ↔ q i a))
+  Core.image (fun z : (Int → Prop) × (I → Int → Prop) =>
+    (∀ a, z.1 a → S a) ∧ ∀ i, column R G S V O q i z.1 (z.2 i)) Prod.fst u
 
 /-- 消去其余局部变量。这里的 Derived 只从输入出发，不借用交付的共存见证。 -/
 structure Test (R : Law Int → Prop) (G : I → Int → Prop)
@@ -51,7 +57,7 @@ structure Test (R : Law Int → Prop) (G : I → Int → Prop)
 
 theorem necessary (i₀ : I) (s : Shape R G S V O) (h : Realized R G S V O u q) :
     Test R G S V O u q := by
-  obtain ⟨sub,m,hm⟩ := h
+  obtain ⟨⟨u,m⟩,⟨sub,hm⟩,rfl⟩ := h
   have common := (hm i₀).2.2.2.1
   refine ⟨sub,?_,?_,fun i => (joint_iff _ _).mp ⟨_,(hm i).1⟩,?_,?_,?_,?_,?_⟩
   · intro a ha hn
@@ -81,38 +87,38 @@ theorem necessary (i₀ : I) (s : Shape R G S V O) (h : Realized R G S V O u q) 
 /-- 同时补回所有指定的共享量与析取读数，无须为不同的成员另挑模型。 -/
 theorem sufficient (s : Shape R G S V O) (h : Test R G S V O u q) :
     Realized R G S V O u q := by
-  let d i := Derived R (G i)
-  let b i := Global.Interpretation.extend (d i) u
-  let m i a := b i a ∨ (V a ∧ q i a)
-  refine ⟨h.supported,m,?_⟩
-  intro i
-  obtain ⟨base,fixed⟩ := shared_extension R S u (G i) (d i) (canonical (h.safe i))
+  rw [Realized,Core.fibres (fun v => ∀ a, v a → S a) (column R G S V O q)]
+  refine ⟨h.supported,fun i => ?_⟩
+  let d := Derived R (G i)
+  let b := Global.Interpretation.extend d u
+  let m a := b a ∨ (V a ∧ q i a)
+  obtain ⟨base,fixed⟩ := shared_extension R S u (G i) d (canonical (h.safe i))
     h.boundary (h.fixed i) h.supported
-  have safe : Replay.consistent (b i) := shared_signed S u (d i) (h.signed i)
+  have safe : Replay.consistent b := shared_signed S u d (h.signed i)
     h.coherent (h.fixed i) (fun a ha => s.both _ (h.supported a ha))
-  have vis : ∀ a, V a → (m i a ↔ q i a) := by
+  have vis : ∀ a, V a → (m a ↔ q i a) := by
     intro a ha
     exact ⟨fun hx => hx.elim (fun k => k.elim (h.localFacts i a ha)
       (fun y => (s.separate a ha (h.supported a y)).elim)) And.right,
       fun k => .inr ⟨ha,k⟩⟩
-  have free : ∀ o, O o → ∀ p ∈ o.members, m i p.1 → ¬m i p.2 := by
+  have free : ∀ o, O o → ∀ p ∈ o.members, m p.1 → ¬m p.2 := by
     intro o ho p hp ha hb
     obtain ⟨a,nv,ns⟩ := s.pair _ ho _ hp
     exact h.unblocked i _ ho _ hp ((vis _ a).mp ha)
       ((hb.resolve_right fun k => nv k.1).resolve_right fun k => ns (h.supported _ k))
-  have actual : ∀ o, O o → realizes (m i) o := by
+  have actual : ∀ o, O o → realizes m o := by
     intro o ho ht
     obtain ⟨p,hp,a⟩ := h.selected i _ ho ((vis _ (s.trigger _ ho)).mp ht)
     have hit := (vis _ (s.pair _ ho _ hp).1).mpr a
     exact ⟨p,hp,hit,free _ ho _ hp hit⟩
-  have clean : ∀ a, V a → ¬m i (-a) := by
+  have clean : ∀ a, V a → ¬m (-a) := by
     rintro a va ((ha|ha)|⟨na,_⟩)
     · exact s.clean i a va ha
     · exact s.separate _ va (by simpa using s.both _ (h.supported _ ha))
     · have := s.positive a va
       have := s.positive (-a) na
       omega
-  refine ⟨⟨fun a ha => .inl (base.1 _ ha),?_⟩,?_,actual,?_,vis⟩
+  refine ⟨m,⟨fun a ha => .inl (base.1 _ ha),?_⟩,?_,actual,?_,vis⟩
   · intro r hr ready
     by_cases hit : ∃ a ∈ r.needs, V a
     · obtain ⟨o,ho,⟨ht,all⟩|⟨p,hp,x,y⟩⟩ := s.guard _ hr hit
@@ -123,7 +129,7 @@ theorem sufficient (s : Shape R G S V O) (h : Test R G S V O u q) :
         (ready x hx).resolve_right fun y => hit ⟨x,hx,y.1⟩
       exact ⟨a,e,.inl ha⟩
   · rintro a (ha|ha) hn
-    · exact safe a ha (hn.resolve_right fun k => clean _ k.1 (by simpa using (Or.inl ha : m i a)))
+    · exact safe a ha (hn.resolve_right fun k => clean _ k.1 (by simpa using (Or.inl ha : m a)))
     · exact clean _ ha.1 hn
   · intro a sa
     exact ⟨fun k => (fixed _ sa).mp (k.resolve_right fun w => s.separate _ w.1 sa),
@@ -143,8 +149,8 @@ theorem recombine (i₀ : I) (s : Shape R G S V O) {u' : Int → Prop} {q' : I �
 
 theorem restrict {T : Law Int → Prop} (sub : ∀ r, R r → T r)
     (h : Realized T G S V O u q) : Realized R G S V O u q := by
-  obtain ⟨scope,m,ok⟩ := h
-  exact ⟨scope,m,fun i => ⟨⟨(ok i).1.1,fun r hr => (ok i).1.2 r (sub _ hr)⟩,(ok i).2⟩⟩
+  obtain ⟨z,⟨scope,ok⟩,e⟩ := h
+  exact ⟨z,⟨scope,fun i => ⟨⟨(ok i).1.1,fun r hr => (ok i).1.2 r (sub _ hr)⟩,(ok i).2⟩⟩,e⟩
 
 /-- 上界有实例且未增加任何读数限制时，区间内所有规则组有完全相同的联合投影。
     与只查两个端点都有模型相比，还要求共享律不变，逐列核对成员、触发项及阻挡。 -/
@@ -203,6 +209,47 @@ end Columns
 section Coordinates
 variable {A : Type}
 
+/-- 逐格约束下，可把任意一个许可值放进已知的整份赋值，保持其余各格。
+    同一构造给出单格投影的逆向扩充和最少补查所需的成对见证。 -/
+theorem replace_cell {I : Type u} {V : Type v} (cell : I → V → Prop)
+    {x : I → V} (base : ∀ j, cell j (x j)) (i : I) (a : V) (ok : cell i a) :
+    ∃ y : I → V, (∀ j, cell j (y j)) ∧ y i = a ∧ ∀ j, j ≠ i → y j = x j := by
+  classical
+  refine ⟨fun j => if j = i then a else x j,?_,if_pos rfl,fun _ ne => if_neg ne⟩
+  intro j
+  by_cases e : j = i
+  · simpa [e] using ok
+  · simpa [e] using base j
+
+/-- 每个问题可在给定背景下读一个坐标，同一坐标可反复被问。
+    恰须观察那些确能改变至少一个回答的坐标。 -/
+theorem read_cells {I : Type u} {J : Type v} {V : Type w} {W : Type z}
+    (cell : I → V → Prop) (sample : ∃ x : I → V, ∀ i, cell i (x i))
+    (key : J → I) (ask : J → V → W) (seen : I → Prop) :
+    (∀ x y : I → V, (∀ i, cell i (x i)) → (∀ i, cell i (y i)) →
+      (∀ i, seen i → x i = y i) → ∀ j, ask j (x (key j)) = ask j (y (key j))) ↔
+    ∀ j a b, cell (key j) a → cell (key j) b → ask j a ≠ ask j b → seen (key j) := by
+  let need i := ∃ j, key j = i ∧ ∃ a b, cell i a ∧ cell i b ∧ ask j a ≠ ask j b
+  let q (x : I → V) j := ask j (x (key j))
+  refine Iff.trans ?_ ((Core.least (fun x : I → V => ∀ i, cell i (x i)) (fun _ => ()) q
+    (Y := fun _ : I => V) (fun i x => x i) need seen ?_ ?_).trans ?_)
+  · simp [q,funext_iff]
+  · intro x y hx hy _ same
+    funext j
+    exact Classical.byContradiction fun ne => ne (congrArg (ask j)
+      (same _ ⟨j,rfl,_,_,hx _,hy _,ne⟩))
+  · rintro i ⟨j,rfl,a,b,ha,hb,ne⟩
+    obtain ⟨z,hz⟩ := sample
+    obtain ⟨x,hx,ex,sx⟩ := replace_cell cell hz _ a ha
+    obtain ⟨y,hy,ey,sy⟩ := replace_cell cell hz _ b hb
+    refine ⟨x,y,hx,hy,rfl,?_,fun k n => (sx k n).trans (sy k n).symm⟩
+    intro e
+    exact ne (by simpa [q,ex,ey] using congrFun e j)
+  · constructor
+    · exact fun h j a b ha hb ne => h _ ⟨j,rfl,a,b,ha,hb,ne⟩
+    · rintro h _ ⟨j,rfl,a,b,ha,hb,ne⟩
+      exact h j a b ha hb ne
+
 /-- 每条对齐要求把一个分量固定为多或少。不选对齐时允许两向都不作取值。 -/
 def pins (p : A → Bool → Prop) (x : A → Option Bool) :=
   ∀ i b, p i b → x i = some b
@@ -210,43 +257,28 @@ def pins (p : A → Bool → Prop) (x : A → Option Bool) :=
 theorem pins_iff (p : A → Bool → Prop) :
     (∃ x, pins p x) ↔ ∀ i, ¬(p i true ∧ p i false) := by
   classical
+  refine (Core.fixed (Y := fun _ : A => Option Bool)
+    (fun i x => ∀ b, p i b → x = some b)).trans (forall_congr' fun i => ?_)
   constructor
-  · rintro ⟨x,h⟩ i ⟨a,b⟩
-    exact Bool.noConfusion (Option.some.inj ((h i _ a).symm.trans (h i _ b)))
+  · rintro ⟨x,h⟩ ⟨a,b⟩
+    exact Bool.noConfusion (Option.some.inj ((h _ a).symm.trans (h _ b)))
   · intro ok
-    refine ⟨fun i => if p i true then some true else if p i false then some false else none,?_⟩
-    intro i b hb
-    cases b with
-    | false => simp [hb,show ¬p i true from fun ht => ok i ⟨ht,hb⟩]
-    | true => simp [hb]
+    refine ⟨some (decide (p i true)),?_⟩
+    rintro (_|_) hb
+    · simp [show ¬p i true from fun ht => ok ⟨ht,hb⟩]
+    · simp [hb]
 
 /-- 固定参数的可识别性。要恢复整份参数，且每次只读一个原坐标，
     恰须读遍所有未被要求固定的坐标。 -/
 theorem identify_iff (p : A → Bool → Prop) (seen : A → Prop) (sample : ∃ x, pins p x) :
     (∀ x y, pins p x → pins p y → (∀ i, seen i → x i = y i) → x = y) ↔
       ∀ i, (∀ b, ¬p i b) → seen i := by
-  classical
-  constructor
-  · rintro recover i free
-    apply Classical.byContradiction
-    intro no
-    obtain ⟨z,hz⟩ := sample
-    let w (b : Bool) j := if j = i then some b else z j
-    have ok : ∀ b, pins p (w b) := by
-      intro b j a ha
-      have ne : j ≠ i := by rintro rfl; exact free _ ha
-      simp [w,ne,hz j a ha]
-    have eq := recover _ _ (ok true) (ok false) (by
-      intro j hj
-      have ne : j ≠ i := by rintro rfl; exact no hj
-      simp [w,ne])
-    simpa [w] using congrFun eq i
-  · intro read x y hx hy same
-    funext i
-    by_cases h : ∃ b, p i b
-    · obtain ⟨b,hb⟩ := h
-      exact (hx _ _ hb).trans (hy _ _ hb).symm
-    · exact same i (read i fun b hb => h ⟨b,hb⟩)
+  have test := read_cells (fun i v => ∀ b, p i b → v = some b) sample id (fun _ => id) seen
+  simp only [pins,funext_iff]
+  refine test.trans ⟨?_,?_⟩
+  · exact fun h i free => h i (some true) (some false)
+      (fun b hb => (free b hb).elim) (fun b hb => (free b hb).elim) (by decide)
+  · exact fun h i _ _ a b ne => h i fun c hc => ne ((a c hc).trans (b c hc).symm)
 
 /-- 前两篇同向，第三篇同向或异向。低三位依次控制三次投射。 -/
 def widths (agree : Bool) :=
@@ -340,13 +372,9 @@ theorem forced_iff (ok : ∃ x, pins p x) (i : A) (b : Bool) :
   · obtain ⟨a,ha⟩ := h
     have e := Option.some.inj ((hz i a ha).symm.trans (all z hz))
     exact e ▸ ha
-  · let w j := if j = i then none else z j
-    have hw : pins p w := by
-      intro j a ha
-      have ne : j ≠ i := by rintro rfl; exact h ⟨a,ha⟩
-      simp [w,ne,hz j a ha]
-    have bad := all w hw
-    simp [w] at bad
+  · obtain ⟨w,hw,e,_⟩ := replace_cell (fun j v => ∀ c, p j c → v = some c)
+      hz i none (fun c hc => (h ⟨c,hc⟩).elim)
+    cases e.symm.trans (all w hw)
 
 theorem same_image_iff (left : ∃ x, pins p x) (right : ∃ x, pins q x) :
     (∀ x, pins p x ↔ pins q x) ↔ ∀ i b, p i b ↔ q i b := by

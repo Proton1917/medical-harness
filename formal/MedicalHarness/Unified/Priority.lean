@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Global.Moisture
 import MedicalHarness.Studies.Conflict
 import MedicalHarness.Studies.WBPassagesAutumn
@@ -14,10 +15,14 @@ structure Graph (I : Type) where
   active : I → Prop
   defeats : I → I → Prop
 
+/-- 输入上位节点的取值，计算每项本轮能否保留。 -/
+def step (g : Graph I) (w : I → Prop) (i : I) :=
+  g.active i ∧ ∀ j, g.defeats j i → ¬w j
+
 /-- 可撤回项的稳定选择。直接有效的上位依据排除下位依据。
     永久有效的要求在选择之外另行检验。 -/
 def Stable (g : Graph I) (w : I → Prop) :=
-  ∀ i, w i ↔ g.active i ∧ ∀ j, g.defeats j i → ¬w j
+  ∀ i, w i ↔ step g w i
 
 /-- 各项分述的局部版本。保留了谁原本可用，谁被谁压下。 -/
 def Local (g : Graph I) (w : I → Prop) :=
@@ -50,22 +55,26 @@ structure Table (I : Type) where
 
 def graph (t : Table I) : Graph I := ⟨fun i => t.enabled i,fun j i => t.edge j i⟩
 
+def stepB (t : Table I) (w : I → Bool) (i : I) :=
+  t.enabled i && t.keys.all fun j => !t.edge j i || !w j
+
+theorem step_iff (t : Table I) (w : I → Bool) (p : I → Prop) (h : ∀ j, w j ↔ p j)
+    (i : I) : stepB t w i ↔ step (graph t) p i := by
+  simp [stepB,step,graph,List.all_eq_true,t.full]
+  grind
+
 variable [DecidableEq I]
 
 def accepts (t : Table I) (xs : List I) :=
-  t.keys.all fun i => xs.contains i ==
-    (t.enabled i && t.keys.all fun j => !t.edge j i || !xs.contains j)
+  t.keys.all fun i => xs.contains i == stepB t xs.contains i
 
 def solutions (t : Table I) := (subsets t.keys).filter (accepts t)
 
 theorem accepts_iff (t : Table I) (xs : List I) :
     accepts t xs ↔ Stable (graph t) (fun i => i ∈ xs) := by
-  simp only [accepts,List.all_eq_true,t.full,true_implies,beq_iff_eq,Stable,graph]
-  apply forall_congr'
-  intro i
-  rw [Bool.eq_iff_iff]
-  simp [List.all_eq_true,t.full]
-  grind
+  have run := step_iff t xs.contains (fun i => i ∈ xs) (fun _ => by simp)
+  simp only [accepts,List.all_eq_true,t.full,true_implies,beq_iff_eq,Stable]
+  exact forall_congr' fun i => by rw [Bool.eq_iff_iff,run]; simp
 
 /-- 只要保留整份选择，任何附加限制、联合问题及反事实对照均可复用此式。 -/
 theorem complete (t : Table I) (w : I → Prop) :
@@ -89,14 +98,9 @@ def uniqueB (t : Table I) :=
     t.keys.all fun i => x.contains i == y.contains i
 
 theorem exists_iff (t : Table I) : existsB t ↔ Possible (Stable (graph t)) := by
-  have aux : Possible (Stable (graph t)) ↔ ∃ x, x ∈ solutions t := by
-    constructor
-    · rintro ⟨w,h⟩
-      obtain ⟨x,m,_⟩ := (complete _ _).mp h
-      exact ⟨x,m⟩
-    · rintro ⟨x,m⟩
-      exact ⟨_,(complete _ _).mpr ⟨x,m,rfl⟩⟩
-  rw [aux]
+  simp only [Possible,complete]
+  rw [exists_comm]
+  simp only [exists_and_left]
   unfold existsB
   cases solutions t <;> simp
 
@@ -136,11 +140,11 @@ def Trace (g : Graph I) : Nat → I → Prop → Prop
   | 0,i,value => value → g.active i
   | n+1,i,value => ∃ choices : I → Prop,
       (∀ j, g.defeats j i → Trace g n j (choices j)) ∧
-      (value ↔ g.active i ∧ ∀ j, g.defeats j i → ¬choices j)
+      (value ↔ step g choices i)
 
 def unfoldAt (g : Graph I) : Nat → I → Prop
   | 0,_ => False
-  | n+1,i => g.active i ∧ ∀ j, g.defeats j i → ¬unfoldAt g n j
+  | n+1,i => step g (unfoldAt g n) i
 
 theorem trace_canonical (g : Graph I) (n : Nat) (i : I) : Trace g n i (unfoldAt g n i) := by
   induction n generalizing i with
@@ -168,20 +172,6 @@ theorem trace_stable {g : Graph I} {w : I → Prop} (ok : Stable g w) (n : Nat) 
   | zero => exact fun h => ((ok i).mp h).1
   | succ n ih => exact ⟨w,fun j _ => ih j,ok i⟩
 
-/-- 无任意长活动链足以保证存在且唯一。反向一般不成立。 -/
-theorem bounded_unique {g : Graph I} {n : Nat} (bound : ∀ i, ¬Path g n i) :
-    Stable g (unfoldAt g n) ∧ ∀ w, Stable g w → w = unfoldAt g n := by
-  constructor
-  · intro i
-    suffices ∀ (k : Nat) (x : I), Trace g k x (unfoldAt g (k+1) x) from
-      (all_paths (bound i) (this n i)).symm
-    intro k
-    induction k with
-    | zero => exact fun _ => And.left
-    | succ k ih => exact fun _ => ⟨_,fun y _ => ih y,Iff.rfl⟩
-  · intro w ok
-    exact funext fun i => propext (all_paths (bound i) (trace_stable ok n i))
-
 namespace Finite
 
 def pathB (t : Table I) : Nat → I → Bool
@@ -198,16 +188,20 @@ def pending (t : Table I) (n : Nat) := t.keys.filter (pathB t n)
 theorem pending_iff (t : Table I) (n : Nat) (i : I) :
     i ∈ pending t n ↔ Path (graph t) n i := by simp [pending,t.full,path_iff]
 
-theorem decline (t : Table I) (n : Nat) : (pending t (n+1)).Sublist (pending t n) := by
-  have keep : (pending t n).filter (pathB t (n+1)) = pending t (n+1) := by
-    unfold pending
+-- 两轮筛选在同一清单上进行，保留原次序和重复节点。
+private theorem filter_step {p q : I → Bool} (xs : List I) (keep : ∀ i, q i → p i) :
+    (xs.filter q).Sublist (xs.filter p) := by
+  have eq : (xs.filter p).filter q = xs.filter q := by
     rw [List.filter_filter]
     congr 1
     funext i
-    rw [Bool.eq_iff_iff]
-    simp only [Bool.and_eq_true,path_iff]
-    exact ⟨And.left,fun h => ⟨h,shorter _ _ _ h⟩⟩
-  exact keep ▸ (List.filter_sublist (p := pathB t (n+1)) (l := pending t n))
+    rw [Bool.eq_iff_iff,Bool.and_eq_true]
+    exact ⟨And.left,fun h => ⟨h,keep i h⟩⟩
+  rw [← eq]
+  exact List.filter_sublist
+
+theorem decline (t : Table I) (n : Nat) : (pending t (n+1)).Sublist (pending t n) :=
+  filter_step t.keys fun _ h => (path_iff _ _ _).mpr (shorter _ _ _ ((path_iff _ _ _).mp h))
 
 theorem persistent (t : Table I) {n : Nat} (stuck : pending t (n+1) = pending t n)
     (m : Nat) (i : I) : i ∈ pending t n → Path (graph t) m i := by
@@ -221,19 +215,26 @@ theorem persistent (t : Table I) {n : Nat} (stuck : pending t (n+1) = pending t 
     obtain ⟨a,j,e,p⟩ := (pending_iff t (n+1) i).mp (stuck.symm ▸ k)
     exact ⟨a,j,e,ih j ((pending_iff _ _ _).mpr p)⟩
 
+/-- 两种终止检验共用的长度界。非空时不能停在原清单，原因各自另证。 -/
+private theorem length_bound (xs : Nat → List I) (limit : Nat)
+    (start : (xs 0).length ≤ limit) (step : ∀ n, (xs (n+1)).Sublist (xs n))
+    (moves : ∀ n i, i ∈ xs n → xs (n+1) ≠ xs n) (n : Nat) (i : I) (yes : i ∈ xs n) :
+    (xs n).length + n ≤ limit := by
+  induction n with
+  | zero => exact start
+  | succ n ih =>
+    have sub := step n
+    have le := ih (sub.subset yes)
+    have lt := Nat.lt_of_le_of_ne sub.length_le
+      (fun e => moves n i (sub.subset yes) (sub.eq_of_length e))
+    omega
+
 theorem size_drop (t : Table I) (finite : ∃ m, ∀ i, ¬Path (graph t) m i)
     (n : Nat) (i : I) (yes : i ∈ pending t n) :
     (pending t n).length + n ≤ t.keys.length := by
-  induction n with
-  | zero => exact List.length_filter_le _ _
-  | succ n ih =>
-    have sub := decline t n
-    have le := ih (sub.subset yes)
-    have lt : (pending t (n+1)).length < (pending t n).length := by
-      apply Nat.lt_of_le_of_ne sub.length_le
-      obtain ⟨m,h⟩ := finite
-      exact fun eq => h i (persistent t (sub.eq_of_length eq) m i (sub.subset yes))
-    omega
+  refine length_bound (pending t) _ (List.length_filter_le _ _) (decline t) ?_ n i yes
+  obtain ⟨m,h⟩ := finite
+  exact fun _ j y stuck => h j (persistent t stuck m j y)
 
 def boundedB (t : Table I) := (pending t t.keys.length).isEmpty
 
@@ -256,9 +257,6 @@ end Finite
 
 /-- 上界代表至少一种分支选择能保留，下界代表所有选择都保留。
     每向上一步，高位的上界决定低位的下界，反之亦然。 -/
-def step (g : Graph I) (w : I → Prop) (i : I) :=
-  g.active i ∧ ∀ j, g.defeats j i → ¬w j
-
 def bounds (g : Graph I) : Nat → (I → Prop) × (I → Prop)
   | 0 => (fun _ => False,g.active)
   | n+1 => (step g (bounds g n).2,step g (bounds g n).1)
@@ -322,19 +320,22 @@ theorem settled_unique {g : Graph I} {n : Nat} (ok : Settles g n) :
     obtain ⟨l,r⟩ := (trace_bounds _ _ _ _).mp (trace_stable h n i)
     exact propext ⟨same i ∘ r,l⟩
 
-namespace Finite
+/-- 无任意长活动链使每份展开都由规范取值决定。因此可用上下界的一般唯一性证明。 -/
+theorem bounded_unique {g : Graph I} {n : Nat} (bound : ∀ i, ¬Path g n i) :
+    Stable g (unfoldAt g n) ∧ ∀ w, Stable g w → w = unfoldAt g n := by
+  have settle : Settles g n := fun i _ _ p q =>
+    (all_paths (bound i) p).trans (all_paths (bound i) q).symm
+  obtain ⟨ok,unique⟩ := settled_unique settle
+  have eq : (bounds g n).1 = unfoldAt g n :=
+    funext fun i => propext (all_paths (bound i) (trace_stable ok n i))
+  rw [← eq]
+  exact ⟨ok,unique⟩
 
-def stepB (t : Table I) (w : I → Bool) (i : I) :=
-  t.enabled i && t.keys.all fun j => !t.edge j i || !w j
+namespace Finite
 
 def limits (t : Table I) : Nat → (I → Bool) × (I → Bool)
   | 0 => (fun _ => false,t.enabled)
   | n+1 => (stepB t (limits t n).2,stepB t (limits t n).1)
-
-theorem step_iff (t : Table I) (w : I → Bool) (p : I → Prop) (h : ∀ j, w j ↔ p j)
-    (i : I) : stepB t w i ↔ step (graph t) p i := by
-  simp [stepB,step,graph,List.all_eq_true,t.full]
-  grind
 
 theorem limits_iff (t : Table I) (n : Nat) (i : I) :
     ((limits t n).1 i ↔ (bounds (graph t) n).1 i) ∧
@@ -355,17 +356,11 @@ theorem open_iff (t : Table I) (n : Nat) (i : I) :
   simp
 
 theorem incl (t : Table I) (n : Nat) : (unresolved t (n+1)).Sublist (unresolved t n) := by
-  have keep : (unresolved t n).filter (openB t (n+1)) = unresolved t (n+1) := by
-    unfold unresolved
-    rw [List.filter_filter]
-    congr 1
-    funext i
-    rw [Bool.eq_iff_iff,Bool.and_eq_true]
-    refine ⟨And.left,fun x => ⟨x,?_⟩⟩
-    obtain ⟨u,l⟩ := (open_iff t (n+1) i).mp (List.mem_filter.mpr ⟨t.full _,x⟩)
-    exact (List.mem_filter.mp ((open_iff t n i).mpr
-      ⟨(narrower _ _ _).2 u,fun y => l ((narrower _ _ _).1 y)⟩)).2
-  exact keep ▸ (List.filter_sublist (p := openB t (n+1)) (l := unresolved t n))
+  apply filter_step
+  intro i x
+  obtain ⟨u,l⟩ := (open_iff t (n+1) i).mp (List.mem_filter.mpr ⟨t.full _,x⟩)
+  exact (List.mem_filter.mp ((open_iff t n i).mpr
+    ⟨(narrower _ _ _).2 u,fun y => l ((narrower _ _ _).1 y)⟩)).2
 
 theorem plateau (t : Table I) {n : Nat} (stuck : unresolved t (n+1) = unresolved t n) :
     bounds (graph t) (n+1) = bounds (graph t) n := by
@@ -401,20 +396,13 @@ theorem settles_later (g : Graph I) {n : Nat} (h : Settles g n) (m : Nat) :
 theorem progress (t : Table I) (terminates : ∃ m, Settles (graph t) m)
     (n : Nat) (i : I) (yes : i ∈ unresolved t n) :
     (unresolved t n).length + n ≤ t.keys.length := by
-  induction n with
-  | zero => exact List.length_filter_le _ _
-  | succ n ih =>
-    have sub := incl t n
-    have le := ih (sub.subset yes)
-    have lt : (unresolved t (n+1)).length < (unresolved t n).length := by
-      apply Nat.lt_of_le_of_ne sub.length_le
-      obtain ⟨m,h⟩ := terminates
-      intro eq
-      have later := (settles_iff _ _).mp (settles_later _ h n) i
-      rw [Nat.add_comm m n,fixed t (sub.eq_of_length eq)] at later
-      obtain ⟨u,l⟩ := (open_iff _ _ _).mp (sub.subset yes)
-      exact l (later u)
-    omega
+  refine length_bound (unresolved t) _ (List.length_filter_le _ _) (incl t) ?_ n i yes
+  obtain ⟨m,h⟩ := terminates
+  intro k j y stuck
+  have later := (settles_iff _ _).mp (settles_later _ h k) j
+  rw [Nat.add_comm m k,fixed t stuck] at later
+  obtain ⟨u,l⟩ := (open_iff _ _ _).mp y
+  exact l (later u)
 
 def allB (t : Table I) := (unresolved t t.keys.length).isEmpty
 
@@ -510,7 +498,7 @@ def pair (general special override : Prop) : Graph Bool where
 
 theorem pair_iff (p q e : Prop) (w : Bool → Prop) :
     Stable (pair p q e) w ↔ (w true ↔ q) ∧ (w false ↔ p ∧ ¬(q ∧ e)) := by
-  simp [Stable,pair,Bool.forall_bool]
+  simp [Stable,step,pair,Bool.forall_bool]
   grind
 
 def choose (p q e : Prop) (i : Bool) := if i then q else p ∧ ¬(q ∧ e)
@@ -1014,18 +1002,17 @@ theorem conservative (g : Graph I) (D : I → Prop)
     (closed : ∀ j i, D i → g.defeats j i → D j)
     (settles : ∀ w, Stable (restrict g D) w → ∃ n, Settles (residual g D w) n) :
     ExactProjection (Stable (restrict g D)) (Stable g) (project D) := by
-  intro w
-  constructor
-  · intro h
-    obtain ⟨n,s⟩ := settles w h
-    have r := (settled_unique s).1
-    exact (extend h).mpr ⟨_,r,fun i a j e b =>
-      ((r j).mp b).1.2.1 (closed j i ((h i).mp a).1.2 e)⟩
-  · rintro ⟨v,h,rfl⟩
+  apply Core.projection
+  · intro v h
     apply (preserved h D).mpr
     intro i d a n
     obtain ⟨j,y,e⟩ := ((recover _ _).mp h).2.2 i a n
     exact ⟨j,closed j i d e,y,e⟩
+  · intro w h
+    obtain ⟨n,s⟩ := settles w h
+    have r := (settled_unique s).1
+    exact (extend h).mpr ⟨_,r,fun i a j e b =>
+      ((r j).mp b).1.2.1 (closed j i ((h i).mp a).1.2 e)⟩
 
 /-- 两个节点均有依据，新增高位项撤回唯一旧项。
     新理论有唯一选择，却不能保守地扩充旧理论。 -/
@@ -1037,10 +1024,10 @@ theorem unique_changes_view :
   dsimp only
   have final : Stable (pair True True True) (· = true) := by simp [pair_iff]
   refine ⟨final,?_,?_⟩
-  · simp [Stable,restrict,pair]
+  · simp [Stable,step,restrict,pair]
   · intro eq
     have h := (eq _).mpr ⟨_,final,rfl⟩
-    simp [Stable,restrict,project,pair,Bool.forall_bool] at h
+    simp [Stable,step,restrict,project,pair,Bool.forall_bool] at h
 
 end Expansion
 end MedicalHarness.Unified.Priority

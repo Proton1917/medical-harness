@@ -1,0 +1,11 @@
+{
+  "path": "formal/application/modern_textbook.json",
+  "fields": {
+    "signs": {"name":"signs"},
+    "method": {"name":"method","split":"，、。"},
+    "formula": {"name":"formula","split":"合","keep":["马齿苋合剂"],"skip":["或"]},
+    "whole": {"name":"formula","skip":["或"]}
+  },
+  "outcome":"members",
+  "drop_partial":true
+}

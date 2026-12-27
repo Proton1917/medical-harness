@@ -1,3 +1,5 @@
+import MedicalHarness.Unified.Core
+import MedicalHarness.Global.Books.SW
 import MedicalHarness.Studies.X15
 import MedicalHarness.Studies.X19
 import MedicalHarness.Studies.LS11
@@ -26,16 +28,14 @@ def observed (s : String) :=
 theorem finest_amount {A : Type} (q : String → A) :
     (∀ alt, concordant q alt) ↔
     ∃ f : Bool → A, ∀ s, observed s → q s = f (s == "多血多气") := by
+  letI : Nonempty A := ⟨q "多血多气"⟩
+  have swap (f : Bool → A) (s : String) :
+      q s = f (s == "多血多气") ↔ f (s == "多血多气") = q s := eq_comm
+  simp only [amount_iff,forall_const,swap]
+  rw [Core.recover_iff observed (fun s => s == "多血多气") q]
   constructor
-  · intro h
-    refine ⟨fun b => if b then q "多血多气" else q "少血多气", ?_⟩
-    rintro s (rfl | rfl | rfl)
-    · exact (amount_iff q false).mp (h false)
-    · rfl
-    · rfl
-  · rintro ⟨f,h⟩ alt
-    exact (amount_iff q alt).mpr
-      ((h _ (.inl rfl)).trans (h _ (.inr (.inl rfl))).symm)
+  · rintro h _ _ (rfl|rfl|rfl) (rfl|rfl|rfl) <;> simp [h]
+  · exact fun h => h _ _ (.inl rfl) (.inr (.inl rfl)) rfl
 
 theorem robust_names (keep : String → Prop) :
     (∀ alt, X19.common (X19.compare alt) keep) ↔
@@ -104,16 +104,36 @@ theorem band_exact (xs : List Band) (n : Nat) :
 theorem joint_band (xs : List Band) (t : Band) :
     (∃ ys, Allocation xs ys ∧ inside t ys.sum) ↔
     (totalBand xs).1 ≤ t.1+t.2 ∧ t.1 ≤ (totalBand xs).1+(totalBand xs).2 := by
+  have project : Global.ExactProjection (inside (totalBand xs)) (Allocation xs) List.sum :=
+    band_exact xs
+  refine (Global.projection_reachable project (inside t)).symm.trans ?_
   constructor
-  · rintro ⟨ys,h,k⟩
-    have g := (band_exact xs _).mpr ⟨ys,h,rfl⟩
+  · rintro ⟨n,h,k⟩
     unfold inside at *
     omega
   · intro h
-    let n := max (totalBand xs).1 t.1
-    have g : inside (totalBand xs) n ∧ inside t n := by unfold n inside; omega
-    obtain ⟨ys,p,q⟩ := (band_exact xs n).mp g.1
-    exact ⟨ys,p,q.symm ▸ g.2⟩
+    exact ⟨max (totalBand xs).1 t.1,by unfold inside; omega,by unfold inside; omega⟩
+
+/-- 每项独立决定是否保留原值。撤去的分项仍须取非负整数，s 是此前的累计值。 -/
+def optionalSum (fixed : Prop) (n : Nat) : List (Prop × Nat) → Nat → Prop
+  | [], s => fixed → s = n
+  | p :: ps, s => ∃ x, (p.1 → x = p.2) ∧ optionalSum fixed n ps (s+x)
+
+/-- 若原合计超过目标的差额不大于任一项，撤去任何一项即能独自吸收差额。
+    首个未固定项取目标减去其余项，后面各项仍按原数。 -/
+theorem optional_sum_iff (fixed : Prop) (n : Nat) (ps : List (Prop × Nat)) (s : Nat)
+    (room : ∀ p ∈ ps, s + (ps.map Prod.snd).sum ≤ n+p.2) :
+    optionalSum fixed n ps s ↔ ((∀ p ∈ ps, p.1) → fixed → s + (ps.map Prod.snd).sum = n) := by
+  induction ps generalizing s with
+  | nil => simp [optionalSum]
+  | cons p ps ih =>
+    simp only [List.forall_mem_cons,List.map_cons,List.sum_cons,← Nat.add_assoc] at room ⊢
+    by_cases keep : p.1
+    · simpa [optionalSum,keep] using ih (s+p.2) room.2
+    · simp [optionalSum,keep]
+      let x := n - (s + (ps.map Prod.snd).sum)
+      have e : s+x+(ps.map Prod.snd).sum = n := by unfold x; omega
+      exact ⟨x,(ih _ (fun _ _ => by omega)).mpr (fun _ _ => e)⟩
 
 /-- 六项逐一开关，另加原总数、可加性。撤去一项时该项保持非负。 -/
 def ledger (a b c d e f written add : Prop) (t : Nat) :=
@@ -126,32 +146,14 @@ def ledger (a b c d e f written add : Prop) (t : Nat) :=
 theorem capacity_core (a b c d e f written add : Prop) (t : Nat) :
     ledger a b c d e f written add t ↔
     (a → b → c → d → e → f → written → add → t = 19) := by
-  constructor
-  · rintro ⟨u,v,w,x,y,z,n,h,i,j,k,l,m,o,p⟩ ha hb hc hd he hf ht hp
-    have r := p hp
-    rw [h ha,i hb,j hc,k hd,l he,m hf,o ht] at r
-    change 22123 = 22104+t at r
-    omega
-  · intro h
-    unfold ledger
-    by_cases hw : written
-    · by_cases hs : add
-      · by_cases ha : a
-        · by_cases hb : b
-          · by_cases hc : c
-            · by_cases hd : d
-              · by_cases he : e
-                · by_cases hf : f
-                  · rw [h ha hb hc hd he hf hw hs]
-                    exact ⟨8400,5760,1528,2400,1800,2235,22123,by simp [LS30.capacity,NJ42.stated]⟩
-                  · exact ⟨8400,5760,1528,2400,1800,2216+t,22104+t,by simp [hf,LS30.capacity,NJ42.stated]; omega⟩
-                · exact ⟨8400,5760,1528,2400,1781+t,2235,22104+t,by simp [he,LS30.capacity,NJ42.stated]; omega⟩
-              · exact ⟨8400,5760,1528,2381+t,1800,2235,22104+t,by simp [hd,LS30.capacity,NJ42.stated]; omega⟩
-            · exact ⟨8400,5760,1509+t,2400,1800,2235,22104+t,by simp [hc,LS30.capacity,NJ42.stated]; omega⟩
-          · exact ⟨8400,5741+t,1528,2400,1800,2235,22104+t,by simp [hb,LS30.capacity,NJ42.stated]; omega⟩
-        · exact ⟨8381+t,5760,1528,2400,1800,2235,22104+t,by simp [ha,LS30.capacity,NJ42.stated]; omega⟩
-      · exact ⟨8400,5760,1528,2400,1800,2235,22104+t,by simp [hs,LS30.capacity,NJ42.stated]⟩
-    · exact ⟨8400,5760,1528,2400,1800,2235,22123,by simp [hw,LS30.capacity]⟩
+  have endSum (s : Nat) :
+      (∃ n, (written → n = NJ42.stated t) ∧ (add → s=n)) ↔ (written ∧ add → s=NJ42.stated t) := by
+    simpa [and_imp,eq_comm] using alignment_core (NJ42.stated t) s written add True
+  have sum := optional_sum_iff (written ∧ add) (NJ42.stated t)
+    [(a,8400),(b,5760),(c,1528),(d,2400),(e,1800),(f,2235)] 0
+    (by simp [NJ42.stated]; omega)
+  have total : 22123 = NJ42.stated t ↔ t = 19 := by unfold NJ42.stated; omega
+  simpa [ledger,LS30.capacity,endSum,optionalSum,and_imp,total] using sum
 
 /-- 按整合向下取整仅为一种观察投影。它能忽略余分，不能反推出精确值。 -/
 theorem whole_he :
@@ -376,3 +378,101 @@ theorem grouping_loss :
   exact ⟨trivial,trivial,fun g => by omega⟩
 
 end MedicalHarness.Unified.Measurement
+
+/-! 《太素》卷十与卷十九的表里关系。复用血、气两项，取真为多，取假为少。
+    两卷「多血氣」按各自杨注作俱多。没有把这一释义推广给其他语句。 -/
+namespace MedicalHarness.Unified.Measurement.Channels
+open MedicalHarness.Studies
+
+abbrev Level := Bool × Bool
+abbrev Triple := Level × Level × Level
+
+def blood : Level := (true,false)
+def qi : Level := (false,true)
+def both : Level := (true,true)
+
+/-- 按原有表里关系排列。阳列为太阳、少阳、阳明，阴列依次为少阴、厥阴、太阴。 -/
+def exterior : Triple := (blood,qi,both)
+def ren : Triple := (blood,qi,both)
+def shape : Triple := (qi,blood,both)
+def source : Triple := (qi,blood,qi)
+def voices (early : Bool) : Triple := (if early then blood else qi,qi,blood)
+def needles : Triple := (qi,blood,blood)
+
+def words (z : Triple) :=
+  [Global.Books.SW.wording z.1,Global.Books.SW.wording z.2.1,Global.Books.SW.wording z.2.2]
+
+/-- 连接既有分项，未经表里模型改写。换本只改变《五音五味》少阴。
+    early 为真指本题采用胡氏元刻所见的三阴行，未指认原作年代。 -/
+theorem original (early : Bool) :
+    (X19.compare early).map (·.2.1) = words exterior ++ words source ∧
+    (X19.compare early).map (·.2.2.1) = words exterior ++ words (voices early) ∧
+    (X19.compare early).map (·.2.2.2) = words exterior ++ words needles := by
+  rw [(X19.from_tables early).2.2.2.2.2]
+  cases early <;> decide
+
+def turn (swap : Bool) (x : Level) : Level := if swap then x.swap else x
+def applyPair (swap : Bool) (x : Triple) : Triple :=
+  (turn swap x.1, turn swap x.2.1, turn swap x.2.2)
+
+/-- 同一取法能否从表经恢复里经。任一非对称格都能辨别两种取法。 -/
+theorem distinguish (x : Level) (p r : Bool) :
+    turn p x = turn r x ↔ p = r ∨ x.1 = x.2 := by
+  rcases x with ⟨_|_,_|_⟩ <;> cases p <;> cases r <;> decide
+
+/-- 分两段建模后，两种取法各自唯一。卷十九太阴是俱多，互换不改变它。 -/
+theorem paired (p r : Bool) :
+    (applyPair p exterior = ren ∧ applyPair r exterior = shape) ↔
+      p = false ∧ r = true := by
+  cases p <;> cases r <;> decide
+
+/-- 用少阴定取法，检验厥阴；再独立检验太阴，不能只挑符合的格。 -/
+theorem held_out (early : Bool) :
+    ((∃ s : Bool, turn s exterior.1 = (voices early).1 ∧
+       turn s exterior.2.1 = (voices early).2.1) ↔ early = true) ∧
+    (∀ s : Bool, turn s exterior.2.2 ≠ (voices early).2.2 ∧
+       turn s exterior.2.2 ≠ source.2.2 ∧ turn s exterior.2.2 ≠ needles.2.2) := by
+  cases early <;> decide
+
+/-- 两处注文都指手足。即使任许手足有别，仅靠部位也不能复原各自的原数。
+    此处 limb 表示任一实际论及的部位，不要求两个不同的受诊者或诊次。 -/
+theorem site_fails {S : Type} (limb : S) :
+    ¬∃ f : S → Level, f limb = ren.2.1 ∧ f limb = shape.2.1 := by
+  rintro ⟨f,h,g⟩
+  exact (by decide : ren.2.1 ≠ shape.2.1) (h.symm.trans g)
+
+/-- 这里的布尔值只问该段有没有对应的逐经出血气、出血或出气条目。
+    对《甲乙经》另取两本卷一第十六的同段。CM042 本与文渊阁本表值有别。 -/
+def contextRows (cm : Bool) : List (Bool × Level) :=
+  [(true,source.2.1),(false,(voices false).2.1),(false,(voices true).2.1),
+   (true,needles.2.1),(false,ren.2.1),(true,shape.2.1),(false,if cm then blood else qi)]
+
+theorem context_iff (cm : Bool) :
+    (∃ f : Bool → Level, ∀ x ∈ contextRows cm, f x.1 = x.2) ↔ cm = false := by
+  rw [Core.recover_iff (fun a => a ∈ contextRows cm) Prod.fst Prod.snd]
+  constructor
+  · intro h
+    cases cm with
+    | false => rfl
+    | true =>
+      have k := h (false,qi) (false,blood) (by decide) (by decide) rfl
+      exact False.elim ((by decide : qi ≠ blood) k)
+  · rintro rfl
+    have pairedRead : ∀ x ∈ contextRows false, turn x.1 qi = x.2 := by decide
+    exact (Core.recover_iff (fun a => a ∈ contextRows false) Prod.fst Prod.snd).mp
+      ⟨fun b => turn b qi,pairedRead⟩
+
+/-- 三篇中只用血气二值可保留“两者是否皆多”；加入太素的太阴后边界改变。
+    若仍要求每篇在同一经上同答，且读数不看经名，则在实见三种取值上只能给常量。 -/
+theorem joint_readout {Y : Type} (q : String → Y) :
+    ((∀ alt, concordant q alt) ∧
+      q (Global.Books.SW.wording source.2.2) = q (Global.Books.SW.wording shape.2.2)) ↔
+    ∀ x y, observed x → observed y → q x = q y := by
+  have extra : Global.Books.SW.wording source.2.2 = "少血多气" := by decide
+  have other : Global.Books.SW.wording shape.2.2 = "多血多气" := by decide
+  simp only [amount_iff, forall_const, extra, other]
+  constructor
+  · rintro ⟨a,b⟩ x y (rfl|rfl|rfl) (rfl|rfl|rfl) <;> simp [a,b]
+  · exact fun h => ⟨h _ _ (.inl rfl) (.inr (.inl rfl)),h _ _ (.inr (.inl rfl)) (.inr (.inr rfl))⟩
+
+end MedicalHarness.Unified.Measurement.Channels

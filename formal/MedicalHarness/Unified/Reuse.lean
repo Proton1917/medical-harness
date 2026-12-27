@@ -1,5 +1,5 @@
 import MedicalHarness.Unified.Transmission
-import MedicalHarness.Global.Joint
+import MedicalHarness.Unified.Rounds
 
 /-! 平行条文的来源、整律及作用域。位置不充当病人属性。
 以下定理处理给定解释所产生的单向约束，异文及引述者的采纳另给。 -/
@@ -14,6 +14,15 @@ def Sent (d : Transmission.Register L (Law A) O)
     (use : L → Law A → Prop) (sites : L → Prop) (r : Law A) :=
   ∃ origin, Transmission.Applied d r origin sites use
 
+/-- 给足一条律的前件时，随有号证据增加而保持的问题只须在最小模型上查一次。
+    此处也允许问题恒假，空后件据此检验前件能否实现。 -/
+private theorem on_closure (rules : Law A → Prop) (needs : List A)
+    (P : (A → Prop) → Prop) (up : Irredundance.Queries.increasing P) :
+    (∀ m, fits rules (· ∈ needs) m → P m) ↔
+      (Safe rules (· ∈ needs) → P (Derived rules (· ∈ needs))) :=
+  ⟨fun h ok => h _ (canonical ok), fun h m hm =>
+    up _ m (fun _ => least hm) (h ((joint_iff _ _).mp ⟨m,hm⟩))⟩
+
 /-- 对所有初始资料和全部赋值，少一批来源后保持模型不变的充要条件。
     把每条待回收的律的全部前件放入较小系统。若仍可满足，就必须有正向证明。
     即使没有字面相同的律，其他路径也可能已经给出该证明。 -/
@@ -21,19 +30,18 @@ theorem preservation_iff (small big : Law A → Prop) (sub : ∀ r, small r → 
     (∀ (input m : A → Prop), fits small input m ↔ fits big input m) ↔
     ∀ r, big r → Safe small (· ∈ r.needs) →
       ∃ a, r.gives = some a ∧ Derived small (· ∈ r.needs) a := by
+  have test (r : Law A) := on_closure small r.needs
+    (fun m => ∃ a, r.gives = some a ∧ m a)
+    (fun _ _ sub ⟨a,e,h⟩ => ⟨a,e,sub a h⟩)
   constructor
-  · intro h r hr ok
-    have model := (h _ _).mp (canonical ok)
-    exact model.2 r hr (fun x hx => Derived.input _ hx)
+  · intro h r hr
+    exact (test r).mp fun m hm => ((h _ m).mp hm).2 r hr hm.1
   · intro h input m
     constructor
     · intro hm
       refine ⟨hm.1, ?_⟩
       intro r hr ready
-      have localModel : fits small (· ∈ r.needs) m := ⟨ready, hm.2⟩
-      have ok := (joint_iff small (· ∈ r.needs)).mp ⟨m,localModel⟩
-      obtain ⟨a,e,hp⟩ := h r hr ok
-      exact ⟨a,e,least localModel hp⟩
+      exact (test r).mpr (h r hr) m ⟨ready,hm.2⟩
     · exact fun hm => ⟨hm.1, fun r hr => hm.2 r (sub r hr)⟩
 
 theorem after_deletion (d : Transmission.Register L (Law A) O)
@@ -58,8 +66,9 @@ theorem lost_support (small big : Law A → Prop) (r : Law A) (target : A)
 /-- 比较同后件两律，先停用待比的两律。给足甲的前件后，乙能否在每个模型中
     启动，取决于背景下能否推出乙的所有前件。要求甲前件在背景下有例。 -/
 theorem forward_test (bg : Law A → Prop) (a b : List A) (ok : Safe bg (· ∈ a)) :
-    (∀ m, fits bg (· ∈ a) m → contains m b) ↔ contains (Derived bg (· ∈ a)) b :=
-  ⟨fun h => h _ (canonical ok),fun h _ hm x hx => least hm (h x hx)⟩
+    (∀ m, fits bg (· ∈ a) m → contains m b) ↔ contains (Derived bg (· ∈ a)) b := by
+  rw [on_closure bg a (fun m => contains m b) (fun _ _ sub h x hx => sub x (h x hx))]
+  exact ⟨fun h => h ok,fun h _ => h⟩
 
 /-! 固定同一人、同一次太阳中热、脉微弱及身热疼重的记录。
 0、1 从伤寒或金匮称名转入太阳中暍范围。2 至 5 投影汗、恶寒、身热、渴。
@@ -94,17 +103,16 @@ theorem exact_answers (k : Links) (a b u : Prop) :
     exact ⟨fun r => f r.1 r.2.1 (hy r.2.2.1) r.2.2.2,
            fun r => g (sx r.1) (hy r.2.1) r.2.2.1 r.2.2.2,fun z => l (sx z)⟩
   · rintro ⟨f,g,l⟩
-    exact ⟨scope k,heat k,Or.inl,Or.inr,Or.inl,fun z h => .inr ⟨z,h⟩,
-      fun s c y t => f ⟨s,c,y,t⟩,fun x y p w => g ⟨x,y,p,w⟩,l⟩
+    obtain ⟨d,e,h,v,p,q,u⟩ := canonical_model k
+    exact ⟨scope k,heat k,d,e,h,v,fun s c y t => f (p s c y t),
+      fun x y a b => g (q x y a b),fun z => l (u z)⟩
 
 /-- 两处称名任一路已够。取消其中一个位置与取消整项解释会得到不同结果。 -/
 theorem no_isolated_second (k : Links) :
     (∀ x y a b u, Model k x y a b u → b) →
     (∀ x y a b u, Model k x y a b u → u) := by
-  intro h _ _ _ _ _ m
-  have s := (h _ _ _ _ _ (canonical_model k)).1
-  exact s.elim (fun d => m.2.2.2.2.2.2 (m.1 d))
-    (fun e => m.2.2.2.2.2.2 (m.2.1 e))
+  intro h x y a b u m
+  exact ((exact_answers k a b u).mp ⟨x,y,m⟩).2.2 (h _ _ _ _ _ (canonical_model k)).1
 
 /-- 留下第一支而关闭两处称名，既有第一支正面见证，又可不给第二支和吴氏许可。 -/
 theorem partial_use : ∃ k, first k ∧ Model k False True True False False := by
@@ -205,7 +213,8 @@ theorem decision_iff (s d e n f z r h a p q aligned : Prop) :
 theorem thirst_history :
     ¬∃ decode : Prop → Prop, ∀ earlier now, decode now ↔ earlier ∧ ¬now := by
   rintro ⟨f,h⟩
-  exact ((h False False).mp ((h True False).mpr ⟨trivial,id⟩)).1
+  exact Rounds.indistinguishable (Prod.snd : Prop × Prop → Prop) (fun p => p.1 ∧ ¬p.2)
+    (True,False) (False,False) rfl (by simp) ⟨f,fun p => propext (h p.1 p.2)⟩
 
 /-- 对照方案把同次身热分成两份互不相通的输入。
     第一支只认开关 4，第二支只认开关 6。 -/
@@ -215,13 +224,12 @@ def split (k : Links) :=
 theorem split_minimum (k : Links) (h : split k) (xs : Packet)
     (record : ∀ i, k i → i ∈ xs) : 8 ≤ xs.length := by
   obtain ⟨⟨s,c,u,t⟩,n,v,p,w⟩ := h
-  rcases n with a|a
-  · apply Transmission.distinct_bound ([0,2,3,4,5,6,7,8] : Packet) _ (by decide)
-    simp [record _ a,record _ s,record _ c,record _ u,record _ t,
-          record _ v,record _ p,record _ w]
-  · apply Transmission.distinct_bound ([1,2,3,4,5,6,7,8] : Packet) _ (by decide)
-    simp [record _ a,record _ s,record _ c,record _ u,record _ t,
-          record _ v,record _ p,record _ w]
+  obtain ⟨i,hi,a⟩ : ∃ i, (i = 0 ∨ i = 1) ∧ k i :=
+    n.elim (fun a => ⟨0,.inl rfl,a⟩) (fun a => ⟨1,.inr rfl,a⟩)
+  apply Transmission.distinct_bound ([i,2,3,4,5,6,7,8] : Packet) _
+    (by rcases hi with rfl|rfl <;> decide)
+  simp [record _ a,record _ s,record _ c,record _ u,record _ t,
+        record _ v,record _ p,record _ w]
 
 theorem saving :
     (∃ xs : Packet, xs.length = 8 ∧ split (· ∈ xs)) ∧

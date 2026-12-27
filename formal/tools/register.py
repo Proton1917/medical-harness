@@ -8,6 +8,7 @@ PKG=FORMAL/"MedicalHarness"
 STUDIES=PKG/"Studies"
 AGGREGATE=PKG/"Studies.lean"
 UNIFIED=PKG/"Unified.lean"
+APPLICATION=PKG/"Application.lean"
 AUDIT=FORMAL/"Audit.lean"
 BREAK="-- 全书研究与逐条证据"
 SOURCE=re.compile(r"(?m)^\s*import MedicalHarness.Studies\.(\w+)\b")
@@ -72,16 +73,19 @@ def render(ids):
     s+="def groups : List Review.Group := initial.map fun (k,rows) =>\n  (k,rows ++ additions.filter (fun r => r.id.startsWith (k ++ \".\")))\n\n"
     s+="#guard (groups.map (·.2.length)).sum == (initial.map (·.2.length)).sum + additions.length\n\nend MedicalHarness.Studies\n"
     chapters=sorted((PKG/"Unified").glob("*.lean"))
+    contents=sorted((PKG/"Unified").rglob("*.lean"))
     unified="".join(f"import MedicalHarness.Unified.{p.stem}\n" for p in chapters)
+    applications=sorted((PKG/"Application").glob("*.lean"))
+    application="".join(f"import MedicalHarness.Application.{p.stem}\n" for p in applications)
     extra=list(public_names([PKG/"Evidence.lean",PKG/"Concordance.lean",PKG/"Vocabulary.lean",
                            PKG/"Semantics.lean",PKG/"SemanticBridge.lean",PKG/"SemanticAudit.lean"]+
                            [STUDIES/(k+".lean") for k in sorted(known)] +
-                           sorted((PKG/"Global").rglob("*.lean")) + chapters))
+                           sorted((PKG/"Global").rglob("*.lean")) + contents + applications))
     a=AUDIT.read_text(encoding="utf-8").split(BREAK)[0].rstrip()+"\n\n"+BREAK+"\n"
     existing=set(re.findall(r"^#print axioms (\S+)",a,re.M))
     a+="".join("#print axioms "+name+"\n" for name in extra if name not in existing)
     a+="#eval MedicalHarness.Review.audit MedicalHarness.Studies.groups\n"
-    return ((AGGREGATE,s),(UNIFIED,unified),(AUDIT,a))
+    return ((AGGREGATE,s),(UNIFIED,unified),(APPLICATION,application),(AUDIT,a))
 
 def update(ids):
     for p,data in render(ids):

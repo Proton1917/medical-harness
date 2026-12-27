@@ -9,5 +9,6 @@ import MedicalHarness.SemanticAudit
 import MedicalHarness.Studies
 import MedicalHarness.Global
 import MedicalHarness.Unified
+import MedicalHarness.Application
 
-/-! 首阶段五题、各分书、校读、全局检验与统一理论的公共构建入口。 -/
+/-! 各分书、校读、全局检验、统一理论与应用研究的公共构建入口。 -/

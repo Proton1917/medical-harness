@@ -1,0 +1,13 @@
+{
+  "references": ["base", "other", "repeat"],
+  "volume_fields": {
+    "portions": "合方",
+    "water": "用水量",
+    "yield": "煎取量",
+    "dose": "服量",
+    "combined": "合量",
+    "serving": "合服量"
+  },
+  "equal_servings": {"分再服": 2, "頓服": 1},
+  "volume_dimension": "capacity"
+}

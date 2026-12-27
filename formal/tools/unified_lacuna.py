@@ -172,7 +172,7 @@ def author_pairs(g):
     family = g["open_models"]["product"]
     require(family["coordinates"][2:4] == ["JG.2428.reading","JG.2947.reading"], "缺方坐标")
     counts = Counter(r[2:4] for r in product(*family["allowed"]))
-    require(len(counts) == 12 and set(counts.values()) == {10080} and
+    require(set(counts) == set(product(range(3), range(4))) and set(counts.values()) == {10080} and
             len(set(PAIRS)) == 4 and set(x for x,_ in PAIRS) == {0,1,2} and
             set(y for _,y in PAIRS) == {0,1,2,3}, "书内配对")
     print("四书同源拟方大类保留行", sum(counts[p] for p in PAIRS))

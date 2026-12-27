@@ -1,4 +1,4 @@
-import MedicalHarness.Unified.Measurement
+import MedicalHarness.Unified.VolumeGeometry
 import MedicalHarness.Studies.LSMorePartC
 import Std
 
@@ -39,23 +39,19 @@ theorem maximal_ranges (head back breast upper middle lower : Prop) :
     ¬(breast ∧ upper) ∧ ¬(breast ∧ middle) := by
   constructor
   · rintro ⟨f,mono,_,_,_,b,u,m,_⟩
-    constructor
-    · rintro ⟨i,j⟩
-      have bad := mono 90 95 (by decide +kernel)
-      rw [u j,b i] at bad
-      exact (by decide +kernel : ¬(84:Rat) < 80) bad
-    · rintro ⟨i,j⟩
-      have bad := mono 80 95 (by decide +kernel)
-      rw [m j,b i] at bad
-      exact (by decide +kernel : ¬(80:Rat) < 80) bad
+    have upperOrder := mono 90 95 (by decide +kernel)
+    have middleOrder := mono 80 95 (by decide +kernel)
+    grind
   · rintro ⟨bu,bm⟩
     by_cases b : breast
-    · exact ⟨second,second_strict,by decide +kernel,fun _ => by decide +kernel,
-        fun _ => by decide +kernel,fun _ => by decide +kernel,
-        fun u => (bu ⟨b,u⟩).elim,fun m => (bm ⟨b,m⟩).elim,fun _ => by decide +kernel⟩
-    · exact ⟨first,first_strict,by decide +kernel,fun _ => by decide +kernel,
-        fun _ => by decide +kernel,fun i => (b i).elim,fun _ => by decide +kernel,
-        fun _ => by decide +kernel,fun _ => by decide +kernel⟩
+    · refine ⟨second,second_strict,?_⟩
+      simp [show ¬upper from fun u => bu ⟨b,u⟩,show ¬middle from fun m => bm ⟨b,m⟩]
+      repeat' apply And.intro
+      all_goals intros; decide +kernel
+    · refine ⟨first,first_strict,?_⟩
+      simp [b]
+      repeat' apply And.intro
+      all_goals intros; decide +kernel
 
 /-- 同一个标准身长下，取古数每分的实长为 a。
 六个折量参照单位的实长需分别满足相应观测方程。 -/
@@ -97,33 +93,33 @@ def complete (bone eye finger : Prop) :=
 
 theorem three_measures (bone eye finger : Prop) :
     complete bone eye finger ↔ bone ∧ eye ∧ finger := by
-  constructor
-  · intro h
-    have ok : consistent 1 (model 1 1 1) := by unfold consistent model; decide +kernel
-    refine ⟨?_,?_,?_⟩
-    · by_cases k : bone
-      · exact k
-      · have bad := h 1 2 _ (model 2 1 1) ok (by unfold consistent model; decide +kernel)
-          (fun j => (k j).elim) (fun _ => rfl) (fun _ => rfl)
-        exact (by decide +kernel : (1:Rat) ≠ 2) (congrArg Units.back bad) |>.elim
-    · by_cases k : eye
-      · exact k
-      · have bad := h 1 1 _ (model 1 2 1) ok (by unfold consistent model; decide +kernel)
-          (fun _ => rfl) (fun j => (k j).elim) (fun _ => rfl)
-        exact (by decide +kernel : (1:Rat) ≠ 2) (congrArg Units.eye bad) |>.elim
-    · by_cases k : finger
-      · exact k
-      · have bad := h 1 1 _ (model 1 1 2) ok (by unfold consistent model; decide +kernel)
-          (fun _ => rfl) (fun _ => rfl) (fun j => (k j).elim)
-        exact (by decide +kernel : (1:Rat) ≠ 2) (congrArg Units.finger bad) |>.elim
-  · rintro ⟨k,l,m⟩ a b u v p q h i j
-    have ab : a = b := by
-      have := h k
-      unfold consistent at p q
+  let good (x : Rat × Units) := consistent x.1 x.2
+  let obs (i : Fin 3) (x : Rat × Units) : Rat :=
+    Fin.cases x.2.back (Fin.cases x.2.eye (fun _ => x.2.finger)) i
+  let keep : Fin 3 → Prop := Fin.cases bone (Fin.cases eye (fun _ => finger))
+  let row (a e f : Rat) := (a,model a e f)
+  let change : Fin 3 → Rat × Units :=
+    Fin.cases (row 2 1 1) (Fin.cases (row 1 2 1) (fun _ => row 1 1 2))
+  have lower : ∀ i, good (change i) ∧ obs i (row 1 1 1) ≠ obs i (change i) ∧
+      ∀ j, j ≠ i → obs j (row 1 1 1) = obs j (change i) := by
+    unfold good consistent
+    decide +kernel
+  have key := Core.least good (fun _ => ()) Prod.snd obs (fun _ => True) keep (by
+    rintro ⟨a,u⟩ ⟨b,v⟩ hu hv _ eq
+    have same : a = b := by
+      have back : u.back = v.back := eq 0 trivial
+      simp only [good,consistent] at hu hv
       grind
-    exact ((extension _ _).mp p).2.2.2.trans (by
-      rw [ab,i l,j m]
-      exact ((extension _ _).mp q).2.2.2.symm)
+    exact ((extension _ _).mp hu).2.2.2.trans (by
+      rw [same,show u.eye = v.eye from eq 1 trivial,show u.finger = v.finger from eq 2 trivial]
+      exact ((extension _ _).mp hv).2.2.2.symm)) (by
+    intro i _
+    refine ⟨row 1 1 1,change i,by unfold good consistent; decide +kernel,(lower i).1,rfl,?_,(lower i).2.2⟩
+    exact fun e => (lower i).2.1 (congrArg (fun u => obs i (1,u)) e))
+  simp [good,obs,keep,Prod.forall,Fin.forall_fin_succ] at key
+  unfold complete
+  rw [← key]
+  grind
 
 /-- 每寸百厘。张氏自记不足四厘。 -/
 def listed (n : Nat) :=
@@ -149,10 +145,6 @@ theorem concentrated (n total atIndex : Nat) (lo : 0 < atIndex) (hi : atIndex �
 
 /-- 给任意若干已测累计余数。存在整条非减分摊当且仅当已测点互相有序，
 且端点与总余量相符。端点预先列入观测。 -/
-def fill (known : Nat → Prop) [DecidablePred known] (v : Nat → Nat) : Nat → Nat
-  | 0 => v 0
-  | i+1 => if known (i+1) then v (i+1) else fill known v i
-
 theorem prefix_extension {n total : Nat} {known : Nat → Prop} [DecidablePred known]
     (zero : known 0) (last : known n) (v : Nat → Nat) :
     (∃ f, residual n total f ∧ ∀ i, i ≤ n → known i → f i = v i) ↔
@@ -166,37 +158,20 @@ theorem prefix_extension {n total : Nat} {known : Nat → Prop} [DecidablePred k
     rw [← h i (by omega) u,← h j b w]
     exact mon i j a b
   · rintro ⟨z,e,mon⟩
-    have hit : ∀ i, known i → fill known v i = v i := by
-      rintro (_|i) h
-      · rfl
-      · simp [fill,h]
-    have prior : ∀ i, ∃ j, j ≤ i ∧ known j ∧ fill known v i = v j := by
-      intro i
-      induction i with
-      | zero => exact ⟨0,by omega,zero,rfl⟩
-      | succ i ih =>
-        by_cases h : known (i+1)
-        · exact ⟨i+1,by omega,h,hit _ h⟩
-        · obtain ⟨j,w,k,eq⟩ := ih
-          exact ⟨j,by omega,k,by simp [fill,h,eq]⟩
-    refine ⟨fill known v,⟨z,(hit _ last).trans e,?_⟩,fun i _ => hit i⟩
-    intro i j a b
-    induction j with
-    | zero =>
-      have : i = 0 := by omega
-      subst i
-      exact Nat.le_refl _
-    | succ j ih =>
-      by_cases u : known (j+1)
-      · obtain ⟨k,w,s,r⟩ := prior i
-        rw [r,hit _ u]
-        exact mon k _ (by omega) b s u
-      · by_cases m : i ≤ j
-        · rw [fill,if_neg u]
-          exact ih m (by omega)
-        · have : i = j+1 := by omega
-          subst i
-          exact Nat.le_refl _
+    -- 以切点为横坐标，累计补数为纵坐标。用同组非减延拓处理全部已测点。
+    let sites := (List.range (n+1)).filter fun i => decide (known i)
+    have mem (i : Nat) : i ∈ sites ↔ i ≤ n ∧ known i := by
+      simp [sites,Nat.lt_succ_iff]
+    obtain ⟨f,ordered,hit⟩ := (VolumeGeometry.curve_iff
+      (fun i : {j // j ∈ sites} => i.val) (fun i => v i.val) (fun _ => ())
+      sites.attach (fun _ => List.mem_attach ..)).mpr (by
+        intro i j _ h
+        obtain ⟨hj,kj⟩ := (mem _).mp j.property
+        exact mon _ _ h hj ((mem _).mp i.property).2 kj)
+    have read (i) (hi : i ≤ n) (k : known i) : f () i = v i :=
+      hit ⟨i,(mem _).mpr ⟨hi,k⟩⟩
+    exact ⟨f (),⟨(read _ (Nat.zero_le _) zero).trans z,(read _ (Nat.le_refl _) last).trans e,
+      fun i j h _ => ordered () i j h⟩,read⟩
 
 /-- 当任一内点没有测时，将全部余量从该节移到下一节。
 两条轨迹只在这一内点不同。 -/
@@ -204,27 +179,28 @@ theorem minimal_prefix (n total : Nat) (pos : 0 < total) (observe : Nat → Prop
     (∀ f g, residual n total f → residual n total g →
       (∀ i, i ≤ n → observe i → f i = g i) → ∀ i, i ≤ n → f i = g i) ↔
     ∀ i, 0 < i → i < n → observe i := by
-  constructor
-  · intro h i lo hi
-    by_cases u : observe i
-    · exact u
-    · have e := h _ _ (concentrated n total i lo (by omega))
-        (concentrated n total (i+1) (by omega) (by omega))
-        (by
-          intro j hj obs
-          have ne : j ≠ i := by rintro rfl; contradiction
-          unfold jump
-          split <;> split <;> omega) i (by omega)
-      unfold jump at e
-      split at e <;> split at e <;> omega
-  · intro all f g hf hg eq i hi
-    by_cases z : i = 0
-    · subst i
-      exact hf.1.trans hg.1.symm
-    by_cases e : i = n
-    · subst i
-      exact hf.2.1.trans hg.2.1.symm
-    exact eq i hi (all i (by omega) (by omega))
+  let full (f : Nat → Nat) := fun i : {j // j ≤ n} => f i.val
+  have key := Core.least (residual n total) (fun _ => ()) full (fun i f => f i)
+    (fun i => 0 < i ∧ i < n) (fun i => i ≤ n ∧ observe i) (by
+      rintro f g ⟨fz,fn,_⟩ ⟨gz,gn,_⟩ _ same
+      funext ⟨i,hi⟩
+      change f i = g i
+      by_cases cut : 0 < i ∧ i < n
+      · exact same i cut
+      · grind) (by
+      rintro i ⟨lo,hi⟩
+      refine ⟨_,_,concentrated n total i lo (by omega),
+        concentrated n total (i+1) (by omega) (by omega),rfl,?_,?_⟩
+      · intro h
+        have e := congrFun h ⟨i,by omega⟩
+        simp [full,jump] at e
+        omega
+      · intro j ne
+        simp only [jump]
+        split <;> split <;> omega)
+  simp [full,funext_iff,Subtype.forall,and_imp] at key
+  rw [key]
+  grind
 
 /-- 对任一固定内点的可行实际位置给出完整投影。 -/
 theorem spine_interval (m i x : Nat) (lo : 0 < i) (hi : i < 21) :
@@ -235,38 +211,22 @@ theorem spine_interval (m i x : Nat) (lo : 0 < i) (hi : i < 21) :
     have := mon i 21 (by omega) (by omega)
     omega
   · intro h
-    refine ⟨fun k => if k = 0 then 0 else if k < 21 then x-m*listed i else 4*m,?_,?_⟩
-    · refine ⟨rfl,rfl,?_⟩
-      intro j k a b
-      dsimp only
-      repeat' split
-      all_goals omega
-    · dsimp only
-      repeat' split
-      all_goals omega
+    let v (j : Nat) := if j = 0 then 0 else if j = i then x-m*listed i else 4*m
+    obtain ⟨f,hf,hit⟩ := (prefix_extension (n := 21) (total := 4*m)
+      (known := fun j => j = 0 ∨ j = i ∨ j = 21) (.inl rfl) (by simp) v).mpr (by
+        unfold v
+        grind)
+    have e := hit i (by omega) (.inr (.inl rfl))
+    exact ⟨f,hf,by unfold v at e; grind⟩
 
 /-- 若将三个段小计也视作无余数的精确值，仍与总数冲突。 -/
 theorem exact_segments (top middle bottom whole : Prop) :
     (∃ x y z : Nat, (top → x = 987) ∧ (middle → y = 1127) ∧
       (bottom → z = 882) ∧ (whole → x+y+z = 3000)) ↔
     ¬(top ∧ middle ∧ bottom ∧ whole) := by
-  constructor
-  · rintro ⟨x,y,z,a,b,c,d⟩ ⟨p,q,r,s⟩
-    have := a p
-    have := b q
-    have := c r
-    have := d s
-    omega
-  · intro h
-    by_cases t : top
-    · by_cases m : middle
-      · by_cases b : bottom
-        · exact ⟨987,1127,882,fun _ => rfl,fun _ => rfl,fun _ => rfl,
-            fun w => (h ⟨t,m,b,w⟩).elim⟩
-        · exact ⟨987,1127,886,fun _ => rfl,fun _ => rfl,fun u => (b u).elim,fun _ => rfl⟩
-      · exact ⟨987,1131,882,fun _ => rfl,fun u => (m u).elim,fun _ => rfl,fun _ => rfl⟩
-    · exact ⟨991,1127,882,fun u => (t u).elim,fun _ => rfl,fun _ => rfl,fun _ => rfl⟩
-
+  simpa [Measurement.optionalSum,and_imp,not_and] using
+    Measurement.optional_sum_iff whole 3000 [(top,987),(middle,1127),(bottom,882)] 0
+      (by simp)
 
 open Measurement
 

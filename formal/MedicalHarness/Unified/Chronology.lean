@@ -1,3 +1,4 @@
+import MedicalHarness.Unified.Core
 import MedicalHarness.Studies.YearReading
 import MedicalHarness.Studies.SW68
 import MedicalHarness.Studies.LS15
@@ -76,14 +77,13 @@ theorem clock_injective {A : Type} (encode : Nat → A) (test : Nat → A → Pr
     (ht : ∀ r c, r < 30 → c < 4 → (test r (encode c) ↔ Fits r c))
     (hd : ∀ n, n < 60 → readYear (n%30) (encode (n%4)) = n)
     {c d : Nat} (hc : c < 4) (hd' : d < 4) (eq : encode c = encode d) : c = d := by
-  have hcd : Fits c d := by
-    rw [← ht c d (by omega) hd', ← eq, ht c c (by omega) hc]
-    exact ⟨c, by omega, by omega, by omega⟩
-  obtain ⟨n, hn, hr, hs⟩ := hcd
-  have x := hd c (by omega)
-  have y := hd n hn
-  rw [Nat.mod_eq_of_lt hc, Nat.mod_eq_of_lt (show c < 30 by omega), eq] at x
-  rw [hr, hs, x] at y
+  have compatibility := (Core.predicate (· < 4) encode (Fits c)).mp
+    ⟨test c,fun i hi => ht c i (by omega) hi⟩
+  obtain ⟨n,hn,hr,hs⟩ := (compatibility c d hc hd' eq).mp ⟨c,by omega,by omega,by omega⟩
+  have unique := (Core.recover_iff (· < 60) (fun y : Nat => (y%30,encode (y%4))) id).mp
+    ⟨Function.uncurry readYear,hd⟩
+  have same : c = n := unique c n (by omega) hn
+    (Prod.ext (by dsimp; omega) (by dsimp; rwa [hs,Nat.mod_eq_of_lt hc]))
   omega
 
 /-- 由岁位而定的正位关系。位置零为少阴，不改既有六气名称。 -/
@@ -154,14 +154,20 @@ theorem two_layouts (p : Layout) :
     · exact ⟨alternatives.1, alternatives.2.1⟩
     · exact ⟨alternatives.2.2.1, alternatives.2.2.2.1⟩
 
+/-- 只在前六格留下的两种排法上判别。 -/
+private theorem selects (p : Layout) (h : Anchored p ∧ Named p)
+    (test : Layout → Prop) (hit : test forward) (miss : ¬test exchanged) :
+    test p ↔ p = forward := by
+  rcases (two_layouts p).mp h with rfl|rfl
+  · exact iff_of_true hit rfl
+  · exact iff_of_false miss (Ne.symm alternatives.2.2.2.2)
+
 /-- 分别加方向或卯酉二气，辨别两解。后者只作独立试设。 -/
 theorem identifies (p : Layout) (h : Anchored p ∧ Named p) :
     (SW68.southRight (seat (p 1)) = seat (p 2) ↔ p = forward) ∧
-    (Fire p 3 1 ↔ p = forward) := by
-  rcases (two_layouts p).mp h with rfl|rfl
-  · exact ⟨iff_of_true (by decide) rfl, iff_of_true (by decide) rfl⟩
-  · exact ⟨iff_of_false (by decide) (Ne.symm alternatives.2.2.2.2),
-      iff_of_false (by decide) (Ne.symm alternatives.2.2.2.2)⟩
+    (Fire p 3 1 ↔ p = forward) :=
+  ⟨selects p h (fun r => SW68.southRight (seat (r 1)) = seat (r 2)) (by decide) (by decide),
+   selects p h (fun r => Fire r 3 1) (by decide) (by decide)⟩
 
 /-- 火位不能反推出该格列有温病。也不能从年位取代步位。 -/
 theorem fire_limits :
@@ -172,11 +178,9 @@ theorem fire_limits :
 /-- 不扩大“温病”的选词。另取丑未四气“畏火”与巳亥终气“畏火”同位，
 或取丑未二气“大火”与子午三气“大火”同位，分别查能否辨别两解。 -/
 theorem match_words (p : Layout) (h : Anchored p ∧ Named p) :
-    (1 + p 3 = 5 + p 5 ↔ p = forward) ∧ (1 + p 1 = 0 + p 2 ↔ p = forward) := by
-  rcases (two_layouts p).mp h with rfl|rfl
-  · exact ⟨iff_of_true (by decide) rfl, iff_of_true (by decide) rfl⟩
-  · exact ⟨iff_of_false (by decide) (Ne.symm alternatives.2.2.2.2),
-      iff_of_false (by decide) (Ne.symm alternatives.2.2.2.2)⟩
+    (1 + p 3 = 5 + p 5 ↔ p = forward) ∧ (1 + p 1 = 0 + p 2 ↔ p = forward) :=
+  ⟨selects p h (fun r => 1 + r 3 = 5 + r 5) (by decide) (by decide),
+   selects p h (fun r => 1 + r 1 = 0 + r 2) (by decide) (by decide)⟩
 
 /-- 二十四气日法、每步六十日又八十七刻半、太一八宫连续居日。
 用半刻为单位。四次重复是试算，不能据此断定实际历法无闰。 -/
@@ -290,10 +294,9 @@ theorem clinical_limits (d cut : Nat) :
   unfold observation
   simp only [Nat.lt_irrefl, if_false, if_true, Bool.false_eq_true, List.cons_append,
     List.nil_append]
-  split
-  · exact ⟨undecided (by decide), undecided (by decide), SW31.solstice.2, undecided (by decide)⟩
-  · split <;> exact ⟨undecided (by decide), undecided (by decide), SW31.solstice.2,
-      undecided (by decide)⟩
+  repeat' first | split
+  all_goals exact ⟨undecided (by decide), undecided (by decide), SW31.solstice.2,
+    undecided (by decide)⟩
 
 /-- 开区间沿用伤寒例旧读。二之气首日碰到春分界，余日还要给暴寒。 -/
 theorem cold_window {d : Nat} (h : InStep grid 1 d) (cold : Bool) :

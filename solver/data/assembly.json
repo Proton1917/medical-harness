@@ -1,0 +1,9 @@
+{
+  "equal_unmarked": false,
+  "hold_screened_pairs": true,
+  "scope": "同一决定合用。各原方仅改变全方的正倍率，同名、同单位、处理相同的药位试作一位。另煎合液和相加投料另算。",
+  "gaps": ["各方义能否在同一时段合用","相同显示名的基原和实际制品","合制工序、服次、复察及累计实服量"],
+  "unmarked": "试按未列处理的同名药位同制",
+  "positions": ["member"],
+  "simple": ["components"]
+}

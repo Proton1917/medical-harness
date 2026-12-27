@@ -1,6 +1,8 @@
 import MedicalHarness.Unified.PulseTensor
 import MedicalHarness.Unified.Medication
 import MedicalHarness.Unified.LabelTensor
+import MedicalHarness.Unified.Core
+import MedicalHarness.Unified.Irredundance
 
 /-! 两处只共享一个取值，各处在该值下独立选取本处读数。
     比较所有达到对角下界的表示，隐藏值允许改名，读数的身份保持不变。 -/
@@ -31,6 +33,14 @@ def rename (d : Box X H) (f : J → H) : Box X J :=
 def Iso (a : Box X J) (b : Box X H) :=
   ∃ f : J → H, Function.Injective f ∧ Function.Surjective f ∧ a = rename b f
 
+/-- 编号覆盖全部共享值时，任何只问有没有见证的问题都保持。 -/
+private theorem reindex {f : J → H} (onto : Function.Surjective f) (q : H → Prop) :
+    (∃ j, q (f j)) ↔ ∃ h, q h := by
+  refine ⟨fun ⟨j,h⟩ => ⟨f j,h⟩,?_⟩
+  rintro ⟨h,p⟩
+  obtain ⟨j,rfl⟩ := onto h
+  exact ⟨j,p⟩
+
 theorem box_eq {a b : Box X H} (l : ∀ x h, a.left x h ↔ b.left x h)
     (u : ∀ h y, a.right h y ↔ b.right h y) : a = b := by
   have le : a.left = b.left := funext fun x => funext fun h => propext (l x h)
@@ -41,13 +51,10 @@ theorem box_eq {a b : Box X H} (l : ∀ x h, a.left x h ↔ b.left x h)
 /-- 对角上的每个取值必须单独占用一个共享值。允许无限读数域。 -/
 theorem diagonal (ord : OrderLaws r) {d : Box X H} (ok : Exact r d) :
     ∃ f : X → H, Function.Injective f ∧ Anchors d f := by
-  have ex x := (ok x x).mp (ord.refl x)
-  let f := fun x => Classical.choose (ex x)
-  have a : Anchors d f := fun x => Classical.choose_spec (ex x)
-  refine ⟨f,?_,a⟩
-  intro x y e
-  exact ord.anti ((ok _ _).mpr ⟨_,(a x).1,e.symm ▸ (a y).2⟩)
-    ((ok _ _).mpr ⟨_,(a y).1,e ▸ (a x).2⟩)
+  refine Core.matching (fun x h => d.left x h ∧ d.right h x)
+    (fun x => (ok x x).mp (ord.refl x)) ?_
+  rintro x y h ⟨l,u⟩ ⟨l',u'⟩
+  exact ord.anti ((ok _ _).mpr ⟨h,l,u'⟩) ((ok _ _).mpr ⟨h,l',u⟩)
 
 def full (r : X → X → Prop) : Box X X := ⟨r,r⟩
 def byRight (r : X → X → Prop) : Box X X := ⟨r,Eq⟩
@@ -63,24 +70,17 @@ theorem attained (ord : OrderLaws r) :
 
 private theorem size {xs ys : List H} (nd : xs.Nodup) (inY : ∀ x ∈ xs, x ∈ ys) :
     xs.length ≤ ys.length ∧ (ys.length ≤ xs.length → ∀ y ∈ ys, y ∈ xs) := by
-  induction xs generalizing ys with
-  | nil => cases ys <;> simp
-  | cons x xs ih =>
-    obtain ⟨l,t,rfl⟩ := List.append_of_mem (inY x (by simp))
-    obtain ⟨diff,rest⟩ := List.pairwise_cons.mp nd
-    have sub : ∀ a ∈ xs, a ∈ l ++ t := by
-      intro a ha
-      have ne := diff a ha
-      have mem := inY a (by simp [ha])
-      simp at mem ⊢
-      grind
-    obtain ⟨le,rev⟩ := ih rest sub
-    simp only [List.length_append,List.length_cons] at le rev ⊢
-    refine ⟨by omega,?_⟩
-    intro h y hy
-    have back := rev (by omega) y
-    simp at hy back ⊢
-    grind
+  have bound (l : List H) (nodup : l.Nodup) (sub : ∀ x ∈ l, x ∈ ys) :=
+    Irredundance.count nodup Eq (fun x h => ⟨x,sub x h,rfl⟩)
+      (fun _ _ _ _ _ a b => a.trans b.symm)
+  refine ⟨bound xs nd inY,?_⟩
+  intro le y hy
+  apply Classical.byContradiction
+  intro outside
+  have bigger := bound (y::xs) (List.nodup_cons.mpr ⟨outside,nd⟩)
+    (fun x h => (List.mem_cons.mp h).elim (fun e => e ▸ hy) (inY x))
+  simp only [List.length_cons] at bigger
+  omega
 
 /-- 即使共享值有未用者，只要名册覆盖全部取值便有下界。取等时对角编号自动覆盖。 -/
 theorem finite_minimum (ord : OrderLaws r) {d : Box X H} (ok : Exact r d)
@@ -98,26 +98,22 @@ theorem finite_minimum (ord : OrderLaws r) {d : Box X H} (ok : Exact r d)
     obtain ⟨x,_,hx⟩ := List.mem_map.mp (rev max h (all h))
     exact ⟨x,hx⟩
   refine ⟨rename d f,⟨?_,pin⟩,f,inj,onto,rfl⟩
-  intro x y
-  rw [ok]
-  constructor
-  · rintro ⟨h,l,u⟩
-    obtain ⟨z,rfl⟩ := onto h
-    exact ⟨z,l,u⟩
-  · exact fun ⟨z,l,u⟩ => ⟨f z,l,u⟩
+  exact fun x y => (ok x y).trans (reindex onto (fun h => d.left x h ∧ d.right h y)).symm
 
 theorem bounds {a : Box X X} (n : Normal r a) (x y : X) :
     (a.left x y → r x y) ∧ (a.right x y → r x y) :=
   ⟨fun e => (n.1 x y).mpr ⟨y,e,(n.2 y).2⟩,fun e => (n.1 x y).mpr ⟨x,(n.2 x).1,e⟩⟩
+
+private theorem pinned (ord : OrderLaws r) {a : Box X X} (n : Normal r a)
+    {x h : X} (hit : a.left x h ∧ a.right h x) : h = x :=
+  ord.anti ((bounds n _ _).2 hit.2) ((bounds n _ _).1 hit.1)
 
 /-- 对角已编号后同构必须逐点相等。两次选取同一个最小实现的编号也服从此结论。 -/
 theorem iso_iff (ord : OrderLaws r) {a b : Box X X} (na : Normal r a) (nb : Normal r b) :
     Iso a b ↔ a = b := by
   constructor
   · rintro ⟨f,_,_,rfl⟩
-    have e : f = id := by
-      funext x
-      exact ord.anti ((bounds nb _ _).2 (na.2 x).2) ((bounds nb _ _).1 (na.2 x).1)
+    have e : f = id := funext fun x => pinned ord nb (na.2 x)
     rw [e]
     rfl
   · rintro rfl
@@ -133,23 +129,31 @@ theorem same_model (ord : OrderLaws r) {a b : Box X X} {d : Box X H}
     have s := na.2 x
     change d.left x (f x) ∧ d.right (f x) x at s
     rw [← hy] at s
-    have eq : y = x := ord.anti ((bounds nb y x).2 s.2) ((bounds nb x y).1 s.1)
-    exact hy.symm.trans (congrArg g eq)
+    exact hy.symm.trans (congrArg g (pinned ord nb (x := x) (h := y) s))
   rw [e]
 
 def Maximal (r : X → X → Prop) (a : Box X H) :=
   ∀ b : Box X H, Exact r b → (∀ x y, a.left x y → b.left x y) →
     (∀ x y, a.right x y → b.right x y) → a = b
 
-theorem maximal_iff (ord : OrderLaws r) {a : Box X X} (n : Normal r a) :
-    Maximal r a ↔ a = full r := by
+/-- 每个标记有一个对角见证。若按见证作中介仍然精确，这就是唯一极大表示。
+    有无出处时分别取固定出处的对角点和读数本身。 -/
+private theorem maximal_at {a : Box X H} (point : H → X) (ok : Exact r a)
+    (pin : ∀ h, a.left (point h) h ∧ a.right h (point h))
+    (top : Exact r (⟨fun x h => r x (point h),fun h y => r (point h) y⟩ : Box X H)) :
+    Maximal r a ↔ a = ⟨fun x h => r x (point h),fun h y => r (point h) y⟩ := by
   constructor
-  · exact fun m => m _ (attained ord).1.1 (fun x y => (bounds n x y).1)
-      (fun x y => (bounds n x y).2)
+  · exact fun m => m _ top
+      (fun x h e => (ok x (point h)).mpr ⟨h,e,(pin h).2⟩)
+      (fun h y e => (ok (point h) y).mpr ⟨h,(pin h).1,e⟩)
   · rintro rfl b ok l u
-    have nb : Normal r b := ⟨ok,fun x => ⟨l x x (ord.refl x),u x x (ord.refl x)⟩⟩
-    exact box_eq (fun x y => ⟨l x y,(bounds nb x y).1⟩)
-      (fun x y => ⟨u x y,(bounds nb x y).2⟩)
+    exact box_eq
+      (fun x h => ⟨l x h,fun e => (ok x (point h)).mpr ⟨h,e,u _ _ (pin h).2⟩⟩)
+      (fun h y => ⟨u h y,fun e => (ok (point h) y).mpr ⟨h,l _ _ (pin h).1,e⟩⟩)
+
+theorem maximal_iff (ord : OrderLaws r) {a : Box X X} (n : Normal r a) :
+    Maximal r a ↔ a = full r :=
+  maximal_at id n.1 n.2 (attained ord).1.1
 
 /-- 固定右侧证据，只让左侧读数变化。所有这些解释是否共用唯一一个值？ -/
 def Fixed (a : Box X X) :=
@@ -197,8 +201,8 @@ theorem redundant {d : Box X H} (ok : Exact r d) (x y : X) (e : r x y) :
       (duplicate d).left x k ∧ (duplicate d).right k y := by
   obtain ⟨h,l,u⟩ := (ok x y).mp e
   refine ⟨?_,(h,false),(h,true),fun k => Bool.noConfusion (congrArg Prod.snd k),l,u,l,u⟩
-  exact fun x y => ⟨fun e => let ⟨h,l,u⟩ := (ok x y).mp e; ⟨(h,true),l,u⟩,
-    fun ⟨h,l,u⟩ => (ok x y).mpr ⟨h.1,l,u⟩⟩
+  have onto : Function.Surjective (@Prod.fst H Bool) := fun i => ⟨(i,false),rfl⟩
+  exact fun x y => (ok x y).trans (reindex onto (fun i => d.left x i ∧ d.right i y)).symm
 
 section Metadata
 variable {O : Type}
@@ -211,17 +215,8 @@ def ignoreOrigin (r : X → X → Prop) : Box (O × X) X :=
 /-- 读数已判同义才可加任意来源。固定一个来源上的对角编号，最大表示自动消去来源。 -/
 theorem erase_origin (ord : OrderLaws r) (o : O) {d : Box (O × X) X}
     (ok : Exact (tagged r) d) (pin : ∀ x, d.left (o,x) x ∧ d.right x (o,x)) :
-    Maximal (tagged r) d ↔ d = ignoreOrigin r := by
-  have top : Exact (tagged r) (ignoreOrigin (O := O) r) :=
-    fun x y => (attained ord).1.1 x.2 y.2
-  constructor
-  · exact fun max => max _ top
-      (fun x y e => (ok x (o,y)).mpr ⟨y,e,(pin y).2⟩)
-      (fun x y e => (ok (o,x) y).mpr ⟨x,(pin x).1,e⟩)
-  · rintro rfl b fit l u
-    exact box_eq
-      (fun x y => ⟨l x y,fun e => (fit x (o,y)).mpr ⟨y,e,u _ _ (ord.refl y)⟩⟩)
-      (fun x y => ⟨u x y,fun e => (fit (o,x) y).mpr ⟨x,l _ _ (ord.refl x),e⟩⟩)
+    Maximal (tagged r) d ↔ d = ignoreOrigin r :=
+  maximal_at (fun x => (o,x)) ok pin (fun x y => (attained ord).1.1 x.2 y.2)
 
 end Metadata
 
@@ -506,17 +501,13 @@ theorem together_iff (ord : OrderLaws r) {a : Box X X} (n : Normal r a) (x y z :
     Together a x y z ↔ a.left x z ∧ a.right z y := by
   constructor
   · rintro ⟨h,l,u,p,q⟩
-    have e := ord.anti ((bounds n z h).1 p) ((bounds n h z).2 q)
-    exact e.symm ▸ And.intro l u
+    exact pinned ord n ⟨p,q⟩ ▸ And.intro l u
   · exact fun ⟨l,u⟩ => ⟨z,l,u,n.2 z⟩
 
 theorem invariant {a : Box X J} {b : Box X H} (e : Iso a b) (x y z : X) :
     Together a x y z ↔ Together b x y z := by
   obtain ⟨f,_,onto,rfl⟩ := e
-  refine ⟨fun ⟨i,l,u,p⟩ => ⟨f i,l,u,p⟩,?_⟩
-  rintro ⟨h,l,u,p⟩
-  obtain ⟨i,rfl⟩ := onto h
-  exact ⟨i,l,u,p⟩
+  exact reindex onto (fun h => b.left x h ∧ b.right h y ∧ b.left z h ∧ b.right h z)
 
 def Separates (r : X → X → Prop) (ask : X → X → X → Prop) :=
   ∀ a b, Normal r a → Normal r b →
@@ -558,35 +549,12 @@ private theorem moves (ord : OrderLaws r) {x y : X} (e : r x y) (ne : x ≠ y) (
     即使允许同时查看所有别的配对，也不能省去其中任意一问。 -/
 theorem minimum_tests (ord : OrderLaws r) (ask : X → X → X → Prop) :
     Separates r ask ↔ ∀ x y, r x y → x ≠ y → ask x y x ∧ ask x y y := by
-  constructor
-  · intro sep x y e ne
-    obtain ⟨l,u⟩ := moves ord e ne True
-    obtain ⟨l',u'⟩ := moves ord e ne False
-    constructor
-    · apply Classical.byContradiction
-      intro miss
-      have h : Iso (moveRight r x y True) (moveRight r x y False) := by
-        refine sep _ _ u u' ?_
-        intro i j k q
-        rw [together_iff ord u,together_iff ord u']
-        simp [moveRight]
-        grind
-      have on : (moveRight r x y True).right x y := ⟨e,by simp⟩
-      rw [(iso_iff ord u u').mp h] at on
-      exact on.2 rfl rfl
-    · apply Classical.byContradiction
-      intro miss
-      have h : Iso (moveLeft r x y True) (moveLeft r x y False) := by
-        refine sep _ _ l l' ?_
-        intro i j k q
-        rw [together_iff ord l,together_iff ord l']
-        simp [moveLeft]
-        grind
-      have on : (moveLeft r x y True).left x y := ⟨e,by simp⟩
-      rw [(iso_iff ord l l').mp h] at on
-      exact on.2 rfl rfl
-  · intro all a b na nb agree
-    apply (iso_iff ord na nb).mpr
+  let read (i : X × X × X) (a : Box X X) := Together a i.1 i.2.1 i.2.2
+  let need (i : X × X × X) := (i.2.2 = i.1 ∨ i.2.2 = i.2.1) ∧ r i.1 i.2.1 ∧ i.1 ≠ i.2.1
+  let keep (i : X × X × X) := ask i.1 i.2.1 i.2.2
+  -- 对角编号已固定，分别查一条边的两端，恰好给出两个局部关系。
+  have upper (a b) (na : Normal r a) (nb : Normal r b)
+      (agree : ∀ i, need i → read i a = read i b) : a = b := by
     have same x y : (a.left x y ↔ b.left x y) ∧ (a.right x y ↔ b.right x y) := by
       have p := na.2 x
       have q := nb.2 x
@@ -594,16 +562,45 @@ theorem minimum_tests (ord : OrderLaws r) (ask : X → X → X → Prop) :
       · subst y
         exact ⟨⟨fun _ => q.1,fun _ => p.1⟩,⟨fun _ => q.2,fun _ => p.2⟩⟩
       by_cases e : r x y
-      · obtain ⟨l,u⟩ := all x y e eq
-        have lq := agree x y x l
-        have uq := agree x y y u
-        rw [together_iff ord na,together_iff ord nb] at lq uq
+      · have lq := Iff.of_eq (agree (x,y,x) ⟨.inl rfl,e,eq⟩)
+        have uq := Iff.of_eq (agree (x,y,y) ⟨.inr rfl,e,eq⟩)
+        simp only [read,together_iff ord na,together_iff ord nb] at lq uq
         exact ⟨⟨fun h => (uq.mp ⟨h,(na.2 y).2⟩).1,fun h => (uq.mpr ⟨h,(nb.2 y).2⟩).1⟩,
           ⟨fun h => (lq.mp ⟨p.1,h⟩).2,fun h => (lq.mpr ⟨q.1,h⟩).2⟩⟩
       · have la := bounds na x y
         have lb := bounds nb x y
         grind
     exact box_eq (fun i j => (same i j).1) (fun i j => (same i j).2)
+  -- 每个端点都有只改变该回答的一对表示，其他所有问题仍然同答。
+  have lower : ∀ i, need i → ∃ a b, Normal r a ∧ Normal r b ∧ () = () ∧ a ≠ b ∧
+      ∀ j, j ≠ i → read j a = read j b := by
+    rintro ⟨x,y,z⟩ h
+    change (z = x ∨ z = y) ∧ r x y ∧ x ≠ y at h
+    obtain ⟨side,e,ne⟩ := h
+    obtain ⟨l,u⟩ := moves ord e ne True
+    obtain ⟨l',u'⟩ := moves ord e ne False
+    rcases side with toX|toY <;> subst z
+    · refine ⟨_,_,u,u',rfl,?_,?_⟩
+      · intro eq
+        have on : (moveRight r x y True).right x y := ⟨e,by simp⟩
+        rw [eq] at on
+        exact on.2 rfl rfl
+      · rintro ⟨i,j,k⟩ diff
+        simp only [read,together_iff ord u,together_iff ord u']
+        simp [moveRight] at diff ⊢
+        grind
+    · refine ⟨_,_,l,l',rfl,?_,?_⟩
+      · intro eq
+        have on : (moveLeft r x y True).left x y := ⟨e,by simp⟩
+        rw [eq] at on
+        exact on.2 rfl rfl
+      · rintro ⟨i,j,k⟩ diff
+        simp only [read,together_iff ord l,together_iff ord l']
+        simp [moveLeft] at diff ⊢
+        grind
+  simpa +contextual [Separates,iso_iff ord,read,keep,need,Prod.forall,eq_iff_iff,or_imp,forall_and]
+    using Core.least (Normal r) (fun _ => ()) id read need keep
+      (fun a b na nb _ => upper a b na nb) lower
 
 def tests : List (Pair × Pair × Pair) :=
   (Square.cross values values).flatMap fun t =>

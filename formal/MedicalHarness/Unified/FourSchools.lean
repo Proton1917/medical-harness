@@ -1,5 +1,6 @@
 import MedicalHarness.Global.Interpretation.ActionDomains
 import MedicalHarness.Studies.JG15
+import MedicalHarness.Unified.Core
 
 /-! 酒病的寒热、开通与复加，宿饮酒积、伤酒及酒疸的治法。
 每条病程的初见、当次反应和后访有序，长短不指定。各项都是局部条件。 -/
@@ -168,17 +169,7 @@ def Obstruction :=
 theorem exact_boundary : Possible (Theory r s) ↔ ¬Obstruction r s := by
   unfold Theory
   rw [valid_iff]
-  constructor
-  · rintro ⟨h,_⟩ ⟨e,a|b|c⟩
-    · exact h e _ (.inl ⟨a.1,rfl⟩) a.2
-    · exact h e _ (.inr (.inl ⟨b.1,rfl⟩)) b.2
-    · exact h e _ (.inr (.inr ⟨c.1,rfl⟩)) c.2
-  · intro h
-    refine ⟨?_,False.elim⟩
-    rintro e _ (⟨p,rfl⟩ | ⟨p,rfl⟩ | ⟨p,rfl⟩) b
-    · exact h ⟨e,.inl ⟨p,b⟩⟩
-    · exact h ⟨e,.inr (.inl ⟨p,b⟩)⟩
-    · exact h ⟨e,.inr (.inr ⟨p,b⟩)⟩
+  simp [disjoint_iff,Overlap,Advice,Requires,Obstruction,or_and_right,exists_or]
 
 theorem action_open (h : Possible (Theory r s)) (x : X) :
     Underdetermined (Theory r s) (fun m => m.done x) :=
@@ -389,18 +380,20 @@ theorem cited_warning (pulse ban : Prop) :
 
 
 /-- 任意状态编码只要同一时段的“已缓”和“转重”互斥，就必须区分两次所见。
-    反向用两个单点谓词给出一个精确表示，不限定状态的取值总数。 -/
+    反向在这两个状态上取相反读数，不限定状态的取值总数。 -/
 theorem separate_visits {Y : Type} (u v : Y) (c : Conditions) (e : Episode)
     {o : Prop} (m : Mechanism c e o) (f : ForcedOpen c) (d : c.overdrank) :
     (∃ eased worse : Region Y, Disjoint eased worse ∧
       (eased u ↔ e.eased) ∧ (worse v ↔ e.worseLater)) ↔ u ≠ v := by
   obtain ⟨g,b⟩ := relapse c e m f d
+  have separate : (∃ read : Region Y, read u ∧ ¬read v) ↔ u ≠ v := by
+    simpa using Core.signed (· = u) (· = v) id
+  rw [← separate]
   constructor
-  · rintro ⟨_,_,sep,x,y⟩ rfl
-    exact sep _ (x.mpr g) (y.mpr b)
-  · intro ne
-    exact ⟨(· = u),(· = v),fun _ x y => ne (x.symm.trans y),
-      ⟨fun _ => g,fun _ => rfl⟩,⟨fun _ => b,fun _ => rfl⟩⟩
+  · rintro ⟨a,_,sep,x,y⟩
+    exact ⟨a,x.mpr g,fun z => sep v z (y.mpr b)⟩
+  · rintro ⟨a,x,y⟩
+    exact ⟨a,fun t => ¬a t,fun _ z n => n z,iff_of_true x g,iff_of_true y b⟩
 
 
 /-- 只数六个独立开关。改换行动同一关系后不可沿用此数。 -/
